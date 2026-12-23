@@ -1,6 +1,6 @@
 /* Hors ligne : l'app et les données passent par le réseau d'abord (pour recevoir les mises à jour),
    l'audio par le cache d'abord. */
-const SHELL = 'thai24-shell-v6', AUDIO = 'thai24-audio-v2';
+const SHELL = 'thai24-shell-v7', AUDIO = 'thai24-audio-v2';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json',
   'data/items.json', 'data/meta.json', 'data/tones.json', 'data/tones-voix.json', 'data/dialogues.json', 'data/hymne.json', 'data/culture.json'];
 

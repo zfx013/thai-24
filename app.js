@@ -60,8 +60,9 @@ async function cloudPut(key, data) {
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, updated: Math.max(a.updated || 0, b.updated || 0) };
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, updated: Math.max(a.updated || 0, b.updated || 0) };
   for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
+  for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
   for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
   return o;
 }
@@ -404,6 +405,8 @@ function vHymne(mode = 'learn') {
   ctx = { mode: 'hymne', hm: mode, open: {} };
   const mask = ro => ro.split(' ').map(w => w[0] + '·'.repeat(Math.max(0, w.length - 1))).join(' ');
   render(`<h1>Phleng Châat Thai</h1>
+    ${hymnCard()}
+    <h2>Le texte complet</h2>
     <div class="chips">${[['learn', 'Apprendre'], ['mask', 'Premières lettres'], ['blind', 'Par cœur']].map(([k, t]) => `<button class="chip ${mode === k ? 'on' : ''}" data-act="hmode" data-m="${k}">${t}</button>`).join('')}</div>
     ${H.intro ? `<div class="card small">${esc(H.intro)}</div>` : ''}
     <div class="card">${H.lines.map((l, i) => `<div class="line"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="hplay" data-i="${i}">▶</button><div class="grow">
@@ -415,10 +418,126 @@ function vHymne(mode = 'learn') {
     ${recRow()}
     ${H.audio && H.audio.length ? `<h2>Chanté</h2><div class="card">${H.audio.map(a => `<p class="small">${esc(a.t)}</p><audio class="hsong" controls preload="none" src="${esc(a.file)}" style="width:100%"></audio>`).join('')}
       <div class="chips">${[['0.6', 'Très lent'], ['0.8', 'Lent'], ['1', 'Vitesse réelle']].map(([v, t]) => `<button class="chip ${v === '1' ? 'on' : ''}" data-act="hrate" data-v="${v}">${t}</button>`).join('')}</div></div>` : ''}
-    ${H.methode ? `<h2>Méthode</h2><div class="card small">${H.methode.map((m, i) => `<p>${i + 1}. ${esc(m)}</p>`).join('')}</div>` : ''}
     ${H.links && H.links.length ? `<h2>Versions chantées</h2><div class="card">${H.links.map(k => `<div class="task"><a target="_blank" rel="noopener" href="${esc(k.url)}">${esc(k.t)} ↗</a></div>`).join('')}</div>` : ''}
     ${H.etiquette ? `<h2>À savoir</h2><div class="card small">${esc(H.etiquette)}</div>` : ''}
-    <p><button class="primary wide" data-act="hdone">Séance d'hymne faite</button></p>`, 'hymne');
+`, 'hymne');
+}
+
+/* ----- Hymne : séance guidée -----
+   Chaque jour l'app déroule un cycle : rappel des vers déjà appris, puis pour chaque nouveau vers
+   découvrir → comprendre les mots → répéter → remettre dans l'ordre → réciter mot à mot, enfin enchaîner et chanter.
+   Tout est corrigé par l'app ; les vers suivent la même échelle de révision que le vocabulaire. */
+const HY = () => (S.hymne = S.hymne || {});
+function hymnPlan() {
+  const H = D.hymne.lines, st = HY(), n = dayN(), idx = H.map((_, i) => i);
+  const allowed = Math.min(H.length, n >= 9 ? 8 : n >= 7 ? 6 : n >= 3 ? 4 : 2);   // un distique tous les deux jours, avec une pause d'enchaînement au milieu
+  const known = idx.filter(i => st[i]), fresh = idx.filter(i => !st[i] && i < allowed).slice(0, 2);
+  let rev = known.filter(i => st[i].due <= tnum());
+  if (!rev.length && !fresh.length) rev = known.slice().sort((a, b) => st[a].step - st[b].step || Math.random() - .5).slice(0, 3);
+  return { known, fresh, rev: rev.slice(0, 4).sort((a, b) => a - b), allowed };
+}
+function hymnCard() {
+  const H = D.hymne.lines, P = hymnPlan(), done = logDay().hymne;
+  const what = [P.rev.length ? `rappel ${P.rev.length > 1 ? 'des vers' : 'du vers'} ${P.rev.map(i => i + 1).join(', ')}` : '', P.fresh.length ? `${P.fresh.length > 1 ? 'nouveaux vers' : 'nouveau vers'} ${P.fresh.map(i => i + 1).join(' et ')}` : '', P.known.length + P.fresh.length > 1 ? 'enchaînement' : '', 'chant'].filter(Boolean).join(' · ');
+  return `<div class="card"><b>Séance du jour</b> ${done ? '<span class="tag" style="color:var(--ok);border-color:var(--ok)">faite ✓</span>' : ''}
+    <div class="bar"><i style="width:${Math.round(P.known.length / H.length * 100)}%"></i></div>
+    <div class="small mut">${P.known.length} vers sur ${H.length} appris</div>
+    <p class="small">Au programme : ${what}. L'app te guide étape par étape et corrige tes réponses.</p>
+    <a class="btn primary" style="width:100%" href="#/hymne/go">${done ? 'Refaire une séance' : 'Commencer la séance'} (environ ${3 + P.fresh.length * 3 + P.rev.length} min)</a></div>`;
+}
+function vHymneGo() {
+  const H = D.hymne.lines; if (!H.length) return vHymne();
+  const P = hymnPlan(), steps = [];
+  for (const i of P.rev) steps.push({ t: 'suite', i });
+  for (const i of P.fresh) {
+    steps.push({ t: 'intro', i });
+    shuffle((H[i].words || []).filter(w => w.ro !== 'thai' && !/^\(/.test(w.fr))).slice(0, 4).forEach(w => steps.push({ t: 'sens', i, w }));
+    steps.push({ t: 'rep', i }, { t: 'ordre', i }, { t: 'suite', i });
+  }
+  const L = [...P.known, ...P.fresh], pairs = L.filter(i => L.includes(i + 1));
+  shuffle(pairs).sort((a, b) => (P.fresh.includes(b) || P.fresh.includes(b + 1)) - (P.fresh.includes(a) || P.fresh.includes(a + 1))).slice(0, 4).forEach(i => steps.push({ t: 'lien', i }));
+  steps.push({ t: 'chant' });
+  ctx = { mode: 'hs', steps, k: 0, errs: {}, fresh: P.fresh, rev: P.rev, upto: Math.max(-1, ...L) + 1 };
+  drawH();
+}
+const HTITLE = { suite: 'De mémoire', intro: 'Découvrir', sens: 'Comprendre', rep: 'Répéter', ordre: "Dans l'ordre", lien: 'Enchaîner', chant: 'Chanter' };
+const hymnTokens = () => [...new Set(D.hymne.lines.flatMap(l => toks(l.ro)))];
+function drawH() {
+  const st = ctx.steps[ctx.k], H = D.hymne.lines, l = st.i != null ? H[st.i] : null;
+  ctx.locked = false;
+  const head = `${back('#/hymne')}<div class="bar"><i style="width:${Math.round(ctx.k / ctx.steps.length * 100)}%"></i></div><div class="small mut">Hymne · étape ${ctx.k + 1} sur ${ctx.steps.length} · ${HTITLE[st.t]}${st.redo ? ' (on reprend)' : ''}</div>`;
+  const next = (t = 'Suivant') => `<button class="primary wide" data-act="hnext">${t}</button>`;
+  if (st.t === 'intro') {
+    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1}</div><div class="ro">${esc(l.ro)}</div><div class="th">${esc(l.th)}</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div>
+      ${l.words ? `<div class="words">${l.words.map(w => `<span><b>${esc(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}</div>
+      <div class="row" style="justify-content:center"><button data-act="hsay" data-r="0.85">▶ Écouter</button><button data-act="hsay" data-r="0.65">▶ Lent</button></div>
+      <p class="center small mut">Écoute deux fois en suivant le mot à mot. On vérifie les mots juste après.</p>${next()}`, 'hymne');
+    return play(l.id, l.th, 0.85);
+  }
+  if (st.t === 'sens') {
+    const others = shuffle([...new Set(H.flatMap(x => (x.words || []).map(w => w.fr)))].filter(f => f !== st.w.fr && !/^\(/.test(f))).slice(0, 3);
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — que veut dire ce mot ?</div><div class="ro">${esc(st.w.ro)}</div><div class="small mut">${esc(l.ro)}</div></div>
+      <div class="opts two">${shuffle([st.w.fr, ...others]).map(f => `<button data-act="hpick" data-ok="${f === st.w.fr ? 1 : 0}">${esc(f)}</button>`).join('')}</div><div id="nx"></div>`, 'hymne');
+    return;
+  }
+  if (st.t === 'rep') {
+    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1} — répète avec la voix</div><div class="ro">${esc(l.ro)}</div><div class="small">${esc(l.fr)}</div></div>
+      <div class="row" style="justify-content:center"><button data-act="hsay" data-r="0.65">▶ Lent</button><button data-act="hsay" data-r="0.85">▶ Normal</button></div>
+      <p class="center small mut">Trois fois à voix haute : d'abord en même temps que la voix, puis seul. Scande en rythme, sans chanter. Enregistre-toi pour comparer.</p>
+      ${recRow()}<div style="height:10px"></div>${next("C'est répété")}`, 'hymne');
+    return play(l.id, l.th, 0.65);
+  }
+  if (st.t === 'ordre') {
+    const t = toks(l.ro); let bank; do { bank = shuffle(t); } while (bank.join(' ') === l.ro);
+    ctx.bank = bank; ctx.sel = [];
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — remets les mots dans l'ordre</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+      <div class="bank" id="bank"></div><div class="row" id="bbtn" style="margin-top:12px"><button class="ghost" data-act="bclear">Effacer</button><button class="primary grow" data-act="bcheck" disabled>Valider</button></div><div id="nx"></div>`, 'hymne');
+    return drawBuild();
+  }
+  if (st.t === 'suite') {
+    ctx.toks = toks(l.ro); ctx.pos = 0; ctx.miss = 0;
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} de mémoire — quel mot vient ensuite ?</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+      <div class="opts" id="hw"></div><div id="nx"></div>`, 'hymne');
+    return drawSuite();
+  }
+  if (st.t === 'lien') {
+    const opts = shuffle([st.i + 1, ...shuffle(H.map((_, j) => j).filter(j => j !== st.i && j !== st.i + 1 && j < Math.max(ctx.upto, 3))).slice(0, 2)]);
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Quel vers vient juste après ?</div><div class="ro" style="font-size:1.25rem">${esc(l.ro)}</div></div>
+      <div class="opts">${opts.map(j => `<button data-act="hpick" data-ok="${j === st.i + 1 ? 1 : 0}" data-line="${j}"><b>${esc(H[j].ro)}</b></button>`).join('')}</div><div id="nx"></div>`, 'hymne');
+    return;
+  }
+  // chant
+  const A0 = (D.hymne.audio || [])[0], n = ctx.upto, rate = n < H.length ? '0.6' : dayN() < 18 ? '0.8' : '1';
+  render(`${head}<div class="card"><b>Chante ${n >= H.length ? "l'hymne en entier" : n > 1 ? `les vers 1 à ${n}` : 'le vers 1'}</b>
+      <p class="small">Lance le chœur et chante par-dessus${n < H.length ? ' ; arrête-toi après le vers ' + n : ''}. La mélodie écrase les tons, c'est normal.</p>
+      ${H.slice(0, n).map((x, i) => `<p class="small"><span class="mut">${i + 1}.</span> <b style="color:var(--acc)">${esc(dayN() >= 13 && HY()[i] && HY()[i].step >= 2 ? x.ro.split(' ').map(w => w[0] + '·'.repeat(Math.max(0, w.length - 1))).join(' ') : x.ro)}</b></p>`).join('')}
+      ${A0 ? `<audio class="hsong" controls preload="none" src="${esc(A0.file)}" style="width:100%"></audio><div class="chips">${[['0.6', 'Très lent'], ['0.8', 'Lent'], ['1', 'Vitesse réelle']].map(([v, t]) => `<button class="chip ${v === rate ? 'on' : ''}" data-act="hrate" data-v="${v}">${t}</button>`).join('')}</div>` : ''}</div>
+    <button class="primary wide" data-act="hfin">J'ai chanté — terminer la séance</button>`, 'hymne');
+  document.querySelectorAll('.hsong').forEach(x => { x.preservesPitch = true; x.defaultPlaybackRate = +rate; x.playbackRate = +rate; });
+}
+function drawSuite() {
+  const t = ctx.toks, cur = t[ctx.pos];
+  $('#ans').innerHTML = t.slice(0, ctx.pos).map(w => `<span class="word-done">${esc(w)}</span>`).join(' ') || '<span class="mut small">Premier mot ?</span>';
+  const pool = shuffle([...new Set([...t, ...hymnTokens()])].filter(w => w !== cur));
+  const near = pool.filter(w => t.includes(w)).slice(0, 1), far = pool.filter(w => !near.includes(w)).slice(0, 2 - near.length + 1);
+  $('#hw').innerHTML = shuffle([cur, ...near, ...far].slice(0, 4)).map(w => `<button data-act="hword" data-w="${esc(w)}"><b>${esc(w)}</b></button>`).join('');
+  $('#hw').className = 'opts two';
+}
+function hymnErr() { const st = ctx.steps[ctx.k]; ctx.errs[st.i] = (ctx.errs[st.i] || 0) + 1; }
+function hymnAgain() { const st = ctx.steps[ctx.k]; if (!st.redo) ctx.steps.splice(Math.min(ctx.steps.length - 1, ctx.k + 3), 0, { ...st, redo: true }); }
+function hymnFinish() {
+  const st = HY(), touched = new Set([...ctx.fresh, ...ctx.rev]);
+  for (const i of touched) {
+    const c = st[i] || { step: -1 }, clean = !ctx.errs[i];
+    if (st[i] && clean && c.due > tnum()) continue;   // séance refaite en avance : ça ne fait pas monter le vers plus vite
+    c.step = !st[i] ? 0 : clean ? Math.min(STEPS.length - 1, c.step + 1) : 0;
+    c.due = tnum() + STEPS[c.step]; c.last = Date.now(); st[i] = c;
+  }
+  markTask('hymne');
+  const n = Object.keys(st).length, T = D.hymne.lines.length, bad = [...touched].filter(i => ctx.errs[i]).map(i => i + 1);
+  render(`<h1>Séance terminée</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${n} / ${T}</div><div class="small mut">vers appris</div></div></div>
+    <p class="small">${bad.length ? `À consolider : vers ${bad.join(', ')}. ${bad.length > 1 ? 'Ils reviendront' : 'Il reviendra'} demain.` : 'Aucune erreur sur les vers du jour.'} ${n < T ? 'Les prochains vers arrivent selon le programme.' : 'Tu as tous les vers : place au par cœur.'}</p>
+    <a class="btn primary" href="#/">Retour au programme</a></div>`, 'hymne');
 }
 
 /* ----- Carnet : recherche ----- */
@@ -565,6 +684,39 @@ document.addEventListener('click', async e => {
   if (a === 'bw') { if (ctx.locked) return; ctx.sel.push(+b.dataset.k); return drawBuild(); }
   if (a === 'bdel') { if (ctx.locked) return; ctx.sel.splice(+b.dataset.n, 1); return drawBuild(); }
   if (a === 'bclear') { if (ctx.locked) return; ctx.sel = []; return drawBuild(); }
+  if (a === 'bcheck' && ctx.mode === 'hs') {
+    if (ctx.locked) return; ctx.locked = true;
+    const l = D.hymne.lines[ctx.steps[ctx.k].i], ok = ctx.sel.map(k => ctx.bank[k]).join(' ') === l.ro;
+    $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
+    if (!ok) { hymnErr(); hymnAgain(); }
+    $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — le bon ordre :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div>`;
+    $('#nx').innerHTML = `<p class="center small mut">Redis-le à voix haute.</p><button class="primary wide" data-act="hnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
+    return play(l.id, l.th, 0.85);
+  }
+  if (a === 'hsay') { const l = D.hymne.lines[ctx.steps[ctx.k].i]; return play(l.id, l.th, +b.dataset.r); }
+  if (a === 'hnext') { ctx.k++; return drawH(); }
+  if (a === 'hfin') return hymnFinish();
+  if (a === 'hpick') {
+    if (ctx.locked) { if (b.dataset.line) { const l = D.hymne.lines[+b.dataset.line]; play(l.id, l.th, 0.85); } return; }
+    ctx.locked = true; const ok = b.dataset.ok === '1', k0 = ctx.k;
+    b.classList.add(ok ? 'good' : 'wrong'); const g = view.querySelector('[data-ok="1"]'); if (g) g.classList.add('good');
+    if (ctx.steps[ctx.k].t === 'lien') { const l = D.hymne.lines[ctx.steps[ctx.k].i + 1]; play(l.id, l.th, 0.85); }
+    if (ok && ctx.steps[ctx.k].t === 'sens') { setTimeout(() => { if (ctx !== c0 || ctx.k !== k0) return; halt(); ctx.k++; drawH(); }, 700); return; }
+    if (!ok) { if (ctx.steps[ctx.k].t === 'lien') hymnErr(); hymnAgain(); }
+    $('#nx').innerHTML = `<div style="height:10px"></div><button class="primary wide" data-act="hnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
+    return;
+  }
+  if (a === 'hword') {
+    if (ctx.locked) return;
+    if (b.dataset.w !== ctx.toks[ctx.pos]) { b.classList.add('wrong'); b.disabled = true; if (!b.dataset.c) { b.dataset.c = 1; ctx.miss++; } return; }
+    if (++ctx.pos < ctx.toks.length) return drawSuite();
+    ctx.locked = true; const l = D.hymne.lines[ctx.steps[ctx.k].i], m = ctx.miss;
+    if (m) hymnErr(); if (m >= 2) hymnAgain();
+    $('#ans').innerHTML = `<span class="ro" style="font-size:1.2rem">${esc(l.ro)}</span>`; $('#hw').innerHTML = '';
+    $('#fb').innerHTML = `<div class="verdict ${m ? 'ko' : 'ok'}">${m ? `${m} hésitation${m > 1 ? 's' : ''}` : 'Sans faute ✓'}</div>`;
+    $('#nx').innerHTML = `<p class="center small mut">Redis le vers en entier, à voix haute.</p><button class="primary wide" data-act="hnext">${m >= 2 && !ctx.steps[ctx.k].redo ? 'Suivant (on y reviendra)' : 'Suivant'}</button>`;
+    return play(l.id, l.th, 0.85);
+  }
   if (a === 'bcheck') {
     if (ctx.locked) return;
     const ok = ctx.sel.map(k => ctx.bank[k]).join(' ') === byId[ctx.ans].ro;
@@ -608,7 +760,6 @@ document.addEventListener('click', async e => {
   if (a === 'hall') { for (const l of D.hymne.lines) { await play(l.id, l.th, 0.85); if (s !== scene) return; await wait(300); if (s !== scene) return; } return; }
   if (a === 'hrate') { document.querySelectorAll('.hsong').forEach(x => { x.preservesPitch = true; x.playbackRate = +b.dataset.v; x.defaultPlaybackRate = +b.dataset.v; }); document.querySelectorAll('[data-act=hrate]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (a === 'hreveal') { b.textContent = b.dataset.ro; return; }
-  if (a === 'hdone') { markTask('hymne'); location.hash = '#/'; return; }
   if (a === 'cdone') { markTask('cult'); location.hash = '#/'; return; }
   if (a === 'cdom') { ctx.dom = ctx.cdom = b.dataset.d; return drawCarnet(); }
   if (a === 'exp') { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#code').value = c; try { await navigator.clipboard.writeText(c); b.textContent = 'Copié ✓'; } catch (x) { $('#code').select(); } return; }
@@ -631,7 +782,7 @@ function route() {
   const [, p, arg] = (location.hash || '#/').split('/');
   halt();
   const keep = { cq: ctx.cq, cdom: ctx.cdom }; ctx = keep;
-  ({ '': vToday, rev: vRev, new: vNew, ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg) : vDialList(), hymne: () => vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
+  ({ '': vToday, rev: vRev, new: vNew, ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg) : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
 loadData().then(route).then(() => syncNow()).then(() => { if (A && (location.hash || '#/') === '#/') route(); });
