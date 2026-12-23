@@ -1,0 +1,2231 @@
+{
+ "items": [
+  {
+   "id": "d11-01",
+   "th": "จริงเหรอ",
+   "ro": "jing rə̌ə",
+   "fr": "vraiment ? ah bon ?",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rə̌ə = « ah bon ? » ; s'entend souvent « lə̌ə »",
+   "day": 11
+  },
+  {
+   "id": "d11-02",
+   "th": "ดีมากเลย",
+   "ro": "dii mâak ləəi",
+   "fr": "trop bien, super",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : bien très carrément",
+   "day": 11
+  },
+  {
+   "id": "d11-03",
+   "th": "ตลกอะ",
+   "ro": "tà-lòk à",
+   "fr": "c'est marrant, trop drôle",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "tà-lòk = drôle ; à détend la phrase",
+   "day": 11
+  },
+  {
+   "id": "d11-04",
+   "th": "ร้อนมาก",
+   "ro": "rɔ́ɔn mâak",
+   "fr": "il fait très chaud, j'ai chaud",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rɔ́ɔn = chaud ; ton haut",
+   "day": 11
+  },
+  {
+   "id": "d11-05",
+   "th": "เหนื่อยมาก",
+   "ro": "nʉ̀ai mâak",
+   "fr": "je suis crevé (très fatigué)",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "nʉ̀ai = fatigué",
+   "day": 11
+  },
+  {
+   "id": "d11-06",
+   "th": "ขี้เกียจ",
+   "ro": "khîi-kìat",
+   "fr": "la flemme",
+   "dom": "reactions",
+   "type": "mot",
+   "reg": "fam",
+   "note": "ขี้เกียจไปอะ khîi-kìat pai à = la flemme d'y aller",
+   "day": 11
+  },
+  {
+   "id": "d11-07",
+   "th": "ง่วงแล้ว",
+   "ro": "ngûang lɛ́ɛo",
+   "fr": "j'ai sommeil (ça y est)",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ngûang = avoir sommeil ; ng- en début de mot",
+   "day": 11
+  },
+  {
+   "id": "d11-08",
+   "th": "น่าเบื่อ",
+   "ro": "nâa-bʉ̀a",
+   "fr": "c'est ennuyeux",
+   "dom": "reactions",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "bʉ̀a seul = je m'ennuie, j'en ai marre",
+   "day": 11
+  },
+  {
+   "id": "d11-09",
+   "th": "เจ๋ง",
+   "ro": "jěng",
+   "fr": "cool, stylé",
+   "dom": "reactions",
+   "type": "mot",
+   "reg": "fam",
+   "note": "classique indémodable ; เจ๋งอะ jěng à = trop cool",
+   "day": 11
+  },
+  {
+   "id": "d11-10",
+   "th": "ไม่เป็นไร",
+   "ro": "mâi-pen-rai",
+   "fr": "pas grave, de rien",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "aussi : tant pis, ce n'est rien",
+   "day": 11
+  },
+  {
+   "id": "d11-11",
+   "th": "แล้วแต่",
+   "ro": "lɛ́ɛo tɛ̀ɛ",
+   "fr": "comme tu veux",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "แล้วแต่เลย lɛ́ɛo tɛ̀ɛ ləəi = vraiment comme tu veux",
+   "day": 11
+  },
+  {
+   "id": "d11-12",
+   "th": "ไม่รู้เหมือนกัน",
+   "ro": "mâi rúu mʉ̌an-kan",
+   "fr": "je sais pas non plus",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mâi rúu = je ne sais pas ; mʉ̌an-kan = pareil",
+   "day": 11
+  },
+  {
+   "id": "d11-13",
+   "th": "แน่นอน",
+   "ro": "nɛ̂ɛ-nɔɔn",
+   "fr": "bien sûr, évidemment",
+   "dom": "reactions",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 11
+  },
+  {
+   "id": "d11-14",
+   "th": "แน่ใจเหรอ",
+   "ro": "nɛ̂ɛ-jai rə̌ə",
+   "fr": "sûr et certain ?",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "nɛ̂ɛ-jai = être sûr",
+   "day": 11
+  },
+  {
+   "id": "d11-15",
+   "th": "ระวังนะ",
+   "ro": "rá-wang ná",
+   "fr": "fais gaffe, attention",
+   "dom": "reactions",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rá-wang = faire attention ; ná adoucit",
+   "day": 11
+  },
+  {
+   "id": "d12-01",
+   "th": "คืนนี้ไปไหนกันดี",
+   "ro": "khʉʉn-níi pai nǎi kan dii",
+   "fr": "on va où ce soir ?",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "mot à mot : ce soir aller où ensemble bien",
+   "day": 12
+  },
+  {
+   "id": "d12-02",
+   "th": "ไปกินเหล้ากันมั้ย",
+   "ro": "pai kin lâo kan mái",
+   "fr": "on va boire un coup ?",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "lâo = alcool ; kin lâo = boire (de l'alcool)",
+   "day": 12
+  },
+  {
+   "id": "d12-03",
+   "th": "ไปกันเถอะ",
+   "ro": "pai kan thə̀",
+   "fr": "allez, on y va",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thə̀ = « allez, faisons… »",
+   "day": 12
+  },
+  {
+   "id": "d12-04",
+   "th": "ชนแก้ว",
+   "ro": "chon kɛ̂ɛo",
+   "fr": "santé ! (on trinque)",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "mot à mot : cogner les verres",
+   "day": 12
+  },
+  {
+   "id": "d12-05",
+   "th": "หมดแก้ว",
+   "ro": "mòt kɛ̂ɛo",
+   "fr": "cul sec !",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "mòt = fini, vide",
+   "day": 12
+  },
+  {
+   "id": "d12-06",
+   "th": "ขออีกแก้วครับ",
+   "ro": "khɔ̌ɔ ìik kɛ̂ɛo khráp",
+   "fr": "encore un verre s'il vous plaît",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ìik = encore ; kɛ̂ɛo = verre",
+   "day": 12
+  },
+  {
+   "id": "d12-07",
+   "th": "เมาแล้ว",
+   "ro": "mao lɛ́ɛo",
+   "fr": "je suis bourré",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ยังไม่เมา yang mâi mao = pas encore bourré",
+   "day": 12
+  },
+  {
+   "id": "d12-08",
+   "th": "เมานิดหน่อย",
+   "ro": "mao nít-nɔ̀i",
+   "fr": "je suis un peu pompette",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 12
+  },
+  {
+   "id": "d12-09",
+   "th": "ร้านนี้บรรยากาศดี",
+   "ro": "ráan níi ban-yaa-kàat dii",
+   "fr": "c'est sympa ici (bonne ambiance)",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ban-yaa-kàat = ambiance, atmosphère",
+   "day": 12
+  },
+  {
+   "id": "d12-10",
+   "th": "เพลงนี้มันส์มาก",
+   "ro": "phleeng níi man mâak",
+   "fr": "ce morceau est trop bien",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "man = éclatant, trop fun (soirée, concert)",
+   "day": 12
+  },
+  {
+   "id": "d12-11",
+   "th": "กลับบ้านกัน",
+   "ro": "klàp bâan kan",
+   "fr": "on rentre (à la maison)",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "klàp s'entend souvent « kàp »",
+   "day": 12
+  },
+  {
+   "id": "d12-12",
+   "th": "ผมเลี้ยงเอง",
+   "ro": "phǒm líang eeng",
+   "fr": "je t'invite, c'est pour moi",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "líang = régaler ; eeng = moi-même",
+   "day": 12
+  },
+  {
+   "id": "d12-13",
+   "th": "หารกันนะ",
+   "ro": "hǎan kan ná",
+   "fr": "on partage l'addition",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "hǎan = diviser",
+   "day": 12
+  },
+  {
+   "id": "d12-14",
+   "th": "ไปด้วยกันมั้ย",
+   "ro": "pai dûai-kan mái",
+   "fr": "tu viens avec (nous) ?",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "dûai-kan = ensemble ; réponse : ไป pai / ไม่ไป mâi pai",
+   "day": 12
+  },
+  {
+   "id": "d12-15",
+   "th": "แล้วเจอกันนะ",
+   "ro": "lɛ́ɛo jəə kan ná",
+   "fr": "à plus tard, on se voit",
+   "dom": "sorties",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "jəə = se voir, se retrouver",
+   "day": 12
+  },
+  {
+   "id": "d13-01",
+   "th": "น่ารักจัง",
+   "ro": "nâa-rák jang",
+   "fr": "tu es trop mignonne",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "léger et courant ; passe mieux que sǔai avec une inconnue",
+   "day": 13
+  },
+  {
+   "id": "d13-02",
+   "th": "ยิ้มสวยจัง",
+   "ro": "yím sǔai jang",
+   "fr": "tu as un très beau sourire",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "sǔai ton montant ; ton moyen (suai) = la poisse",
+   "day": 13
+  },
+  {
+   "id": "d13-03",
+   "th": "มีแฟนยังครับ",
+   "ro": "mii fɛɛn yang khráp",
+   "fr": "tu as un copain ?",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "fɛɛn = copain / copine ; yang = déjà ou pas encore ?",
+   "day": 13
+  },
+  {
+   "id": "d13-04",
+   "th": "ผมโสดครับ",
+   "ro": "phǒm sòot khráp",
+   "fr": "je suis célibataire",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "neutre",
+   "day": 13
+  },
+  {
+   "id": "d13-05",
+   "th": "ขอไลน์ได้มั้ยครับ",
+   "ro": "khɔ̌ɔ lai dâai mái khráp",
+   "fr": "je peux avoir ton Line ?",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Line est LA messagerie ; moins engageant qu'un numéro",
+   "day": 13
+  },
+  {
+   "id": "d13-06",
+   "th": "คืนนี้ทำอะไร",
+   "ro": "khʉʉn-níi tham à-rai",
+   "fr": "tu fais quoi ce soir ?",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 13
+  },
+  {
+   "id": "d13-07",
+   "th": "ไปกินข้าวกันมั้ย",
+   "ro": "pai kin khâao kan mái",
+   "fr": "on va manger ensemble ?",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "kan = ensemble (proposition)",
+   "day": 13
+  },
+  {
+   "id": "d13-08",
+   "th": "ว่างวันไหนบ้าง",
+   "ro": "wâang wan nǎi bâang",
+   "fr": "tu es libre quels jours ?",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "wâang = libre, dispo",
+   "day": 13
+  },
+  {
+   "id": "d13-09",
+   "th": "คิดถึงนะ",
+   "ro": "khít-thʉ̌ng ná",
+   "fr": "tu me manques, je pense à toi",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 13
+  },
+  {
+   "id": "d13-10",
+   "th": "ผมชอบคุณนะ",
+   "ro": "phǒm chɔ̂ɔp khun ná",
+   "fr": "tu me plais",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "chɔ̂ɔp = aimer bien ; plus léger que rák (aimer)",
+   "day": 13
+  },
+  {
+   "id": "d13-11",
+   "th": "ล้อเล่นนะ",
+   "ro": "lɔ́ɔ-lên ná",
+   "fr": "je plaisante",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ล้อเล่นเหรอ lɔ́ɔ-lên rə̌ə = tu rigoles ?",
+   "day": 13
+  },
+  {
+   "id": "d13-12",
+   "th": "ตลกดี",
+   "ro": "tà-lòk dii",
+   "fr": "tu es marrante",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "compliment sur l'humour",
+   "day": 13
+  },
+  {
+   "id": "d13-13",
+   "th": "ฝันดีนะ",
+   "ro": "fǎn dii ná",
+   "fr": "fais de beaux rêves",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 13
+  },
+  {
+   "id": "d13-14",
+   "th": "กลับบ้านดีๆ นะ",
+   "ro": "klàp bâan dii-dii ná",
+   "fr": "rentre bien",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 13
+  },
+  {
+   "id": "d13-15",
+   "th": "อยากเจออีก",
+   "ro": "yàak jəə ìik",
+   "fr": "j'aimerais te revoir",
+   "dom": "rencontres",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "si la réponse est vague ou tardive, c'est un non : ne pas insister",
+   "day": 13
+  },
+  {
+   "id": "d15-01",
+   "th": "จริงดิ",
+   "ro": "jing dì",
+   "fr": "sérieux ?! (argot)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "réaction passe-partout ; dì = sì relâché",
+   "day": 15
+  },
+  {
+   "id": "d15-02",
+   "th": "ปังมาก",
+   "ro": "pang mâak",
+   "fr": "ça claque, ça déchire",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "compliment sur une tenue, une photo, un plat",
+   "day": 15
+  },
+  {
+   "id": "d15-03",
+   "th": "ชิวๆ",
+   "ro": "chiu-chiu",
+   "fr": "tranquille, chill",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "de « chill » ; s'écrit aussi ชิลๆ",
+   "day": 15
+  },
+  {
+   "id": "d15-04",
+   "th": "บ้าไปแล้ว",
+   "ro": "bâa pai lɛ́ɛo",
+   "fr": "c'est dingue, t'es fou",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "bâa = fou ; entre amis, en riant",
+   "day": 15
+  },
+  {
+   "id": "d15-05",
+   "th": "เก่งมาก",
+   "ro": "kèng mâak",
+   "fr": "tu es trop fort",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "on te dira : พูดไทยเก่งจัง phûut thai kèng jang",
+   "day": 15
+  },
+  {
+   "id": "d15-06",
+   "th": "สุดยอด",
+   "ro": "sùt-yɔ̂ɔt",
+   "fr": "excellent, au top",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "compliment sûr",
+   "day": 15
+  },
+  {
+   "id": "d15-07",
+   "th": "เท่มาก",
+   "ro": "thêe mâak",
+   "fr": "très classe (pour un garçon)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 15
+  },
+  {
+   "id": "d15-08",
+   "th": "งง",
+   "ro": "ngong",
+   "fr": "je suis paumé, j'ai rien compris",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "ng- en début de mot",
+   "day": 15
+  },
+  {
+   "id": "d15-09",
+   "th": "ร้านนี้เด็ด",
+   "ro": "ráan níi dèt",
+   "fr": "cette adresse est une tuerie",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "dèt = top, surtout pour la bouffe",
+   "day": 15
+  },
+  {
+   "id": "d15-10",
+   "th": "สนุกสุดๆ",
+   "ro": "sà-nùk sùt-sùt",
+   "fr": "c'était fun à fond",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "sùt-sùt après un adjectif = à l'extrême",
+   "day": 15
+  },
+  {
+   "id": "d15-11",
+   "th": "แพงเว่อร์",
+   "ro": "phɛɛng wə̂ə",
+   "fr": "hors de prix",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "wə̂ə = trop, exagéré (de « over »)",
+   "day": 15
+  },
+  {
+   "id": "d15-12",
+   "th": "ชัวร์ป่ะ",
+   "ro": "chua pà",
+   "fr": "t'es sûr ? (argot)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "chua = sûr (de « sure ») ; pà = ou pas ?",
+   "day": 15
+  },
+  {
+   "id": "d15-13",
+   "th": "จัดไป",
+   "ro": "jàt pai",
+   "fr": "allez, envoie ! c'est parti",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "pour valider un plan ou une tournée",
+   "day": 15
+  },
+  {
+   "id": "d15-14",
+   "th": "เซ็งเลย",
+   "ro": "seng ləəi",
+   "fr": "ça me saoule, dégoûté",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 15
+  },
+  {
+   "id": "d15-15",
+   "th": "ไม่ไหวแล้ว",
+   "ro": "mâi wǎi lɛ́ɛo",
+   "fr": "j'en peux plus",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "aussi : c'est trop (drôle, chaud…)",
+   "day": 15
+  },
+  {
+   "id": "d16-01",
+   "th": "ส่งโลเคชั่นมาหน่อย",
+   "ro": "sòng loo-khee-chân maa nɔ̀i",
+   "fr": "envoie-moi ta position",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "sòng = envoyer ; maa = vers moi",
+   "day": 16
+  },
+  {
+   "id": "d16-02",
+   "th": "เดี๋ยวโทรหานะ",
+   "ro": "dǐao thoo hǎa ná",
+   "fr": "je t'appelle (tout à l'heure)",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thoo = téléphoner ; dǐao = dans un instant",
+   "day": 16
+  },
+  {
+   "id": "d16-03",
+   "th": "เดี๋ยวทักไลน์ไป",
+   "ro": "dǐao thák lai pai",
+   "fr": "je t'écris sur Line",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thák = envoyer un message, saluer",
+   "day": 16
+  },
+  {
+   "id": "d16-04",
+   "th": "อยู่ไหน",
+   "ro": "yùu nǎi",
+   "fr": "t'es où ?",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d16-05",
+   "th": "ใกล้ถึงแล้ว",
+   "ro": "klâi thʉ̌ng lɛ́ɛo",
+   "fr": "j'arrive, je suis presque là",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "klâi (descendant) = près ; klai (moyen) = loin",
+   "day": 16
+  },
+  {
+   "id": "d16-06",
+   "th": "กำลังไป",
+   "ro": "kam-lang pai",
+   "fr": "je suis en route",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "kam-lang = en train de",
+   "day": 16
+  },
+  {
+   "id": "d16-07",
+   "th": "อีกสิบนาทีถึง",
+   "ro": "ìik sìp naa-thii thʉ̌ng",
+   "fr": "j'arrive dans dix minutes",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d16-08",
+   "th": "รอแป๊บนึงนะ",
+   "ro": "rɔɔ pɛ́p nʉng ná",
+   "fr": "attends-moi une seconde",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "pɛ́p nʉng = un instant",
+   "day": 16
+  },
+  {
+   "id": "d16-09",
+   "th": "ถึงยัง",
+   "ro": "thʉ̌ng yang",
+   "fr": "t'es arrivé ?",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "réponse : ถึงแล้ว thʉ̌ng lɛ́ɛo / ยัง yang",
+   "day": 16
+  },
+  {
+   "id": "d16-10",
+   "th": "แบตจะหมดแล้ว",
+   "ro": "bɛ̀t jà mòt lɛ́ɛo",
+   "fr": "je n'ai presque plus de batterie",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d16-11",
+   "th": "ไม่มีสัญญาณ",
+   "ro": "mâi mii sǎn-yaan",
+   "fr": "pas de réseau",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sǎn-yaan = signal",
+   "day": 16
+  },
+  {
+   "id": "d16-12",
+   "th": "ส่งรูปมาหน่อย",
+   "ro": "sòng rûup maa nɔ̀i",
+   "fr": "envoie une photo",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d16-13",
+   "th": "เจอกันกี่โมง",
+   "ro": "jəə kan kìi moong",
+   "fr": "à quelle heure on se retrouve ?",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d16-14",
+   "th": "เปลี่ยนแผนนะ",
+   "ro": "plìan phɛ̌ɛn ná",
+   "fr": "changement de plan",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "plìan = changer ; phɛ̌ɛn = plan",
+   "day": 16
+  },
+  {
+   "id": "d16-15",
+   "th": "ได้เลย",
+   "ro": "dâai ləəi",
+   "fr": "ça marche",
+   "dom": "telephone",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 16
+  },
+  {
+   "id": "d18-01",
+   "th": "ไปก่อนนะ",
+   "ro": "pai kɔ̀ɔn ná",
+   "fr": "j'y vais, hein",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ná adoucit et cherche l'accord",
+   "day": 18
+  },
+  {
+   "id": "d18-02",
+   "th": "อันนี้อะ อร่อยมาก",
+   "ro": "an níi à à-rɔ̀i mâak",
+   "fr": "celui-là, il est trop bon",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "à = tic qui détend la phrase et marque le thème",
+   "day": 18
+  },
+  {
+   "id": "d18-03",
+   "th": "ไม่แพงเลย",
+   "ro": "mâi phɛɛng ləəi",
+   "fr": "pas cher du tout",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ləəi après une négation = du tout",
+   "day": 18
+  },
+  {
+   "id": "d18-04",
+   "th": "ร้อนจัง",
+   "ro": "rɔ́ɔn jang",
+   "fr": "qu'il fait chaud !",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "jang = tellement ! (ressenti)",
+   "day": 18
+  },
+  {
+   "id": "d18-05",
+   "th": "อะไรเนี่ย",
+   "ro": "à-rai nîa",
+   "fr": "c'est quoi ça ?!",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "nîa = insistance, étonnement",
+   "day": 18
+  },
+  {
+   "id": "d18-06",
+   "th": "อื้อ",
+   "ro": "ʉ̂ʉ",
+   "fr": "mm, ouais",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "entre égaux seulement ; à un aîné dire khráp",
+   "day": 18
+  },
+  {
+   "id": "d18-07",
+   "th": "อ๋อ เข้าใจแล้ว",
+   "ro": "ɔ̌ɔ khâo-jai lɛ́ɛo",
+   "fr": "aaah, j'ai compris",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ɔ̌ɔ = ah d'accord",
+   "day": 18
+  },
+  {
+   "id": "d18-08",
+   "th": "ได้ดิ",
+   "ro": "dâai dì",
+   "fr": "bien sûr que oui",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "dì = évidence, incitation",
+   "day": 18
+  },
+  {
+   "id": "d18-09",
+   "th": "กลับเหอะ",
+   "ro": "klàp hə̀",
+   "fr": "allez, on rentre",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "hə̀ = thə̀ relâché",
+   "day": 18
+  },
+  {
+   "id": "d18-10",
+   "th": "เอาจริงนะ",
+   "ro": "ao jing ná",
+   "fr": "franchement, sérieusement",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "en début de phrase",
+   "day": 18
+  },
+  {
+   "id": "d18-11",
+   "th": "โดนเท",
+   "ro": "doon thee",
+   "fr": "on m'a posé un lapin",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thee = verser, d'où lâcher quelqu'un ; doon = subir",
+   "day": 18
+  },
+  {
+   "id": "d18-12",
+   "th": "หัวร้อน",
+   "ro": "hǔa rɔ́ɔn",
+   "fr": "s'énerver vite (« tête chaude »)",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "jeux, circulation",
+   "day": 18
+  },
+  {
+   "id": "d18-13",
+   "th": "ราคาโหด",
+   "ro": "raa-khaa hòot",
+   "fr": "un prix de malade",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "hòot = brutal",
+   "day": 18
+  },
+  {
+   "id": "d18-14",
+   "th": "มีดราม่า",
+   "ro": "mii draa-mâa",
+   "fr": "il y a une embrouille",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 18
+  },
+  {
+   "id": "d18-15",
+   "th": "ฟินมาก",
+   "ro": "fin mâak",
+   "fr": "le kif total",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "fin = extase, plaisir maximal",
+   "day": 18
+  },
+  {
+   "id": "d20-01",
+   "th": "แซ่บ",
+   "ro": "sɛ̂p",
+   "fr": "délicieux (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : อร่อย à-rɔ̀i ; à Bangkok = relevé et bon",
+   "day": 20
+  },
+  {
+   "id": "d20-02",
+   "th": "แซ่บหลายเด้อ",
+   "ro": "sɛ̂p lǎai də̂ə",
+   "fr": "c'est trop bon, hein ! (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : อร่อยมากนะ à-rɔ̀i mâak ná",
+   "day": 20
+  },
+  {
+   "id": "d20-03",
+   "th": "บ่",
+   "ro": "bɔ̀ɔ",
+   "fr": "ne… pas ; particule de question (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : ไม่ mâi / มั้ย mái",
+   "day": 20
+  },
+  {
+   "id": "d20-04",
+   "th": "บ่เป็นหยัง",
+   "ro": "bɔ̀ɔ pen yǎng",
+   "fr": "pas grave (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : ไม่เป็นไร mâi-pen-rai",
+   "day": 20
+  },
+  {
+   "id": "d20-05",
+   "th": "สบายดีบ่",
+   "ro": "sà-baai dii bɔ̀ɔ",
+   "fr": "ça va ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : สบายดีมั้ย sà-baai dii mái",
+   "day": 20
+  },
+  {
+   "id": "d20-06",
+   "th": "ม่วนหลาย",
+   "ro": "mûan lǎai",
+   "fr": "trop fun, trop bonne ambiance (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : สนุกมาก sà-nùk mâak",
+   "day": 20
+  },
+  {
+   "id": "d20-07",
+   "th": "ไปไส",
+   "ro": "pai sǎi",
+   "fr": "tu vas où ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : ไปไหน pai nǎi",
+   "day": 20
+  },
+  {
+   "id": "d20-08",
+   "th": "ขอบใจหลายๆ เด้อ",
+   "ro": "khɔ̀ɔp-jai lǎai-lǎai də̂ə",
+   "fr": "merci beaucoup (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : ขอบคุณมากนะ khɔ̀ɔp-khun mâak ná",
+   "day": 20
+  },
+  {
+   "id": "d21-01",
+   "th": "ไปทำบุญที่วัด",
+   "ro": "pai tham-bun thîi wát",
+   "fr": "aller faire des offrandes au temple",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "wát = temple ; tham-bun = faire du mérite",
+   "day": 21
+  },
+  {
+   "id": "d21-02",
+   "th": "ไหว้",
+   "ro": "wâai",
+   "fr": "faire le wai (saluer mains jointes)",
+   "dom": "culture",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "le plus jeune commence ; pas aux serveurs ni aux enfants",
+   "day": 21
+  },
+  {
+   "id": "d21-03",
+   "th": "สนุกมั้ย",
+   "ro": "sà-nùk mái",
+   "fr": "c'était fun ? tu t'amuses ?",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sà-nùk = le plaisir comme valeur ; LA question après une sortie",
+   "day": 21
+  },
+  {
+   "id": "d21-04",
+   "th": "สบายๆ",
+   "ro": "sà-baai-sà-baai",
+   "fr": "relax, à l'aise, sans prise de tête",
+   "dom": "culture",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "sà-baai = confort, aisance",
+   "day": 21
+  },
+  {
+   "id": "d21-05",
+   "th": "ไม่ต้องเกรงใจ",
+   "ro": "mâi tɔ̂ng kreeng-jai",
+   "fr": "ne te gêne pas",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "kreeng-jai = ne pas vouloir déranger ; un oui peut cacher un non",
+   "day": 21
+  },
+  {
+   "id": "d21-06",
+   "th": "สุขสันต์วันสงกรานต์",
+   "ro": "sùk-sǎn wan sǒng-kraan",
+   "fr": "joyeux Songkran !",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Nouvel An thaï, 13-15 avril, bataille d'eau",
+   "day": 21
+  },
+  {
+   "id": "d21-07",
+   "th": "เมืองไทยเป็นบ้านหลังที่สองของผม",
+   "ro": "mʉang thai pen bâan lǎng thîi sɔ̌ɔng khɔ̌ɔng phǒm",
+   "fr": "la Thaïlande est mon deuxième pays",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : ma deuxième maison",
+   "day": 21
+  },
+  {
+   "id": "d21-08",
+   "th": "ผมร้องเพลงชาติไทยได้",
+   "ro": "phǒm rɔ́ɔng phleeng châat thai dâai",
+   "fr": "je sais chanter l'hymne national",
+   "dom": "culture",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "phleeng châat = hymne national ; rɔ́ɔng = chanter",
+   "day": 21
+  },
+  {
+   "id": "x-risque-01",
+   "th": "กู",
+   "ro": "kuu",
+   "fr": "« je » brut (mot à risque)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : intime entre potes proches, insultant envers tout autre",
+   "day": 99
+  },
+  {
+   "id": "x-risque-02",
+   "th": "มึง",
+   "ro": "mʉng",
+   "fr": "« tu » brut (mot à risque)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : s'entend partout entre potes, mais provocation venant d'un étranger",
+   "day": 99
+  },
+  {
+   "id": "x-risque-03",
+   "th": "มึงทำไรอยู่",
+   "ro": "mʉng tham rai yùu",
+   "fr": "« tu fous quoi ? » (entre potes proches)",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : la version sûre est ทำไรอยู่ tham rai yùu",
+   "day": 99
+  },
+  {
+   "id": "x-risque-04",
+   "th": "กูไม่รู้",
+   "ro": "kuu mâi rúu",
+   "fr": "« j'en sais rien » (brut)",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : la version sûre est ไม่รู้ mâi rúu",
+   "day": 99
+  },
+  {
+   "id": "x-risque-05",
+   "th": "ไอ้",
+   "ro": "âi",
+   "fr": "préfixe insultant devant un nom (homme)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : transforme n'importe quel mot en insulte",
+   "day": 99
+  },
+  {
+   "id": "x-risque-06",
+   "th": "อี",
+   "ro": "ii",
+   "fr": "préfixe insultant devant un nom (femme)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : très blessant envers une femme",
+   "day": 99
+  },
+  {
+   "id": "x-risque-07",
+   "th": "เหี้ย",
+   "ro": "hîa",
+   "fr": "« enfoiré », « merde » (insulte forte)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : aussi intensif entre potes ; mot à mot : varan",
+   "day": 99
+  },
+  {
+   "id": "x-risque-08",
+   "th": "เชี่ย",
+   "ro": "chîa",
+   "fr": "« putain ! » (exclamation)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : version adoucie de hîa, très fréquente",
+   "day": 99
+  },
+  {
+   "id": "x-risque-09",
+   "th": "สัส",
+   "ro": "sàt",
+   "fr": "« connard » (ponctue les phrases)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : mot à mot : animal ; entre potes masculins",
+   "day": 99
+  },
+  {
+   "id": "x-risque-10",
+   "th": "แม่ง",
+   "ro": "mɛ̂ng",
+   "fr": "« putain de… », « ce con »",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : contraction d'une insulte sur la mère",
+   "day": 99
+  },
+  {
+   "id": "x-risque-11",
+   "th": "ควาย",
+   "ro": "khwaai",
+   "fr": "« abruti » (mot à mot : buffle)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : insulte classique sur l'intelligence",
+   "day": 99
+  },
+  {
+   "id": "x-risque-12",
+   "th": "เสือก",
+   "ro": "sʉ̀ak",
+   "fr": "« mêle-toi de tes affaires »",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : grossier ; l'euphémisme est เผือก phʉ̀ak",
+   "day": 99
+  },
+  {
+   "id": "x-risque-13",
+   "th": "กวนตีน",
+   "ro": "kuan tiin",
+   "fr": "« casse-pieds », provocateur (vulgaire)",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : tiin (pied) est vulgaire ; version douce : กวน kuan",
+   "day": 99
+  },
+  {
+   "id": "x-risque-14",
+   "th": "ตอแหล",
+   "ro": "tɔɔ-lɛ̌ɛ",
+   "fr": "menteuse, hypocrite (insulte)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : très insultant envers une femme",
+   "day": 99
+  },
+  {
+   "id": "x-risque-15",
+   "th": "อะไรวะ",
+   "ro": "à-rai wá",
+   "fr": "« c'est quoi ce bordel ? »",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : wá = particule rude ; dire อะไรเนี่ย à-rai nîa",
+   "day": 99
+  },
+  {
+   "id": "x-risque-16",
+   "th": "ว่ะ",
+   "ro": "wâ",
+   "fr": "particule rude en fin d'affirmation",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : normale entre potes, agressive ailleurs",
+   "day": 99
+  },
+  {
+   "id": "x-risque-17",
+   "th": "เว้ย",
+   "ro": "wə́əi",
+   "fr": "particule rude pour interpeller ou insister",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : normale entre potes proches seulement",
+   "day": 99
+  },
+  {
+   "id": "x-risque-18",
+   "th": "โคตรอร่อย",
+   "ro": "khôot à-rɔ̀i",
+   "fr": "« putain que c'est bon »",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : khôot = vachement, grossier ; dire อร่อยมาก à-rɔ̀i mâak",
+   "day": 99
+  },
+  {
+   "id": "x-risque-19",
+   "th": "อิหยังวะ",
+   "ro": "ì-yǎng wá",
+   "fr": "« c'est quoi ce délire ? » (mème isan)",
+   "dom": "risque",
+   "type": "phrase",
+   "reg": "vul",
+   "note": "À comprendre seulement, ne pas dire : mème national, mais wá reste rude",
+   "day": 99
+  },
+  {
+   "id": "x-risque-20",
+   "th": "กะเทย",
+   "ro": "kà-thəəi",
+   "fr": "femme trans, personne efféminée (mot délicat)",
+   "dom": "risque",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "À éviter : employé par la communauté, mais peut blesser venant d'un étranger.",
+   "day": 99
+  },
+  {
+   "id": "x-argot-01",
+   "th": "จึ้งมาก",
+   "ro": "jʉ̂ng mâak",
+   "fr": "trop stylé, waouh",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "issu de la culture queer ; สวยจึ้ง sǔai jʉ̂ng = canon",
+   "day": 99
+  },
+  {
+   "id": "x-argot-02",
+   "th": "เลิศมาก",
+   "ro": "lə̂ət mâak",
+   "fr": "excellent, la grande classe",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 99
+  },
+  {
+   "id": "x-argot-03",
+   "th": "เทพ",
+   "ro": "thêep",
+   "fr": "très fort à quelque chose (« divin »)",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "jeux, sport",
+   "day": 99
+  },
+  {
+   "id": "x-argot-04",
+   "th": "กาก",
+   "ro": "kàak",
+   "fr": "nul, naze",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "moqueur : pas à quelqu'un qu'on connaît mal",
+   "day": 99
+  },
+  {
+   "id": "x-argot-05",
+   "th": "วันนี้พัง",
+   "ro": "wan-níi phang",
+   "fr": "journée pourrie",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "phang = foutu, raté",
+   "day": 99
+  },
+  {
+   "id": "x-argot-06",
+   "th": "ตัวแม่",
+   "ro": "tua mɛ̂ɛ",
+   "fr": "la reine, la référence dans son domaine",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "compliment pour une fille ou une artiste",
+   "day": 99
+  },
+  {
+   "id": "x-argot-07",
+   "th": "มโนไปเอง",
+   "ro": "má-noo pai eeng",
+   "fr": "tu te fais des films",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "má-noo = s'imaginer des trucs",
+   "day": 99
+  },
+  {
+   "id": "x-argot-08",
+   "th": "โดนแกง",
+   "ro": "doon kɛɛng",
+   "fr": "je me suis fait avoir (pour rire)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "kɛɛng = curry ; ici déformation de แกล้ง klɛ̂ɛng (taquiner, piéger)",
+   "day": 99
+  },
+  {
+   "id": "x-argot-09",
+   "th": "โป๊ะแตก",
+   "ro": "pó tɛ̀ɛk",
+   "fr": "grillé ! (mensonge découvert)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 99
+  },
+  {
+   "id": "x-argot-10",
+   "th": "งอน",
+   "ro": "ngɔɔn",
+   "fr": "bouder (pour se faire consoler)",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "notion clé en couple",
+   "day": 99
+  },
+  {
+   "id": "x-argot-11",
+   "th": "นกอีกแล้ว",
+   "ro": "nók ìik lɛ́ɛo",
+   "fr": "encore un râteau",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "nók = oiseau, d'où se prendre un râteau",
+   "day": 99
+  },
+  {
+   "id": "x-argot-12",
+   "th": "จีบ",
+   "ro": "jìip",
+   "fr": "draguer, courtiser",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 99
+  },
+  {
+   "id": "x-argot-13",
+   "th": "คนคุย",
+   "ro": "khon khui",
+   "fr": "la personne à qui je parle (pas encore en couple)",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "fam",
+   "note": "mot à mot : personne-discuter",
+   "day": 99
+  },
+  {
+   "id": "x-argot-14",
+   "th": "เมาแอ๋",
+   "ro": "mao ɛ̌ɛ",
+   "fr": "complètement bourré",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "day": 99
+  },
+  {
+   "id": "x-argot-15",
+   "th": "เมาค้าง",
+   "ro": "mao kháang",
+   "fr": "gueule de bois",
+   "dom": "argot",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "aussi แฮงค์, de l'anglais « hang(over) »",
+   "day": 99
+  },
+  {
+   "id": "x-argot-16",
+   "th": "อย่าหาทำ",
+   "ro": "yàa hǎa tham",
+   "fr": "ne fais surtout pas ça",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "conseil moqueur",
+   "day": 99
+  },
+  {
+   "id": "x-argot-17",
+   "th": "ห้าห้าห้า",
+   "ro": "hâa hâa hâa",
+   "fr": "hahaha (écrit 555 en chat)",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "5 se dit hâa ; uniquement à l'écrit, sur Line",
+   "day": 99
+  },
+  {
+   "id": "x-argot-18",
+   "th": "ก็ดีนะ",
+   "ro": "kɔ̂ɔ dii ná",
+   "fr": "ben c'est pas mal",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "kɔ̂ɔ = ben, alors ; meuble la phrase",
+   "day": 99
+  },
+  {
+   "id": "x-argot-19",
+   "th": "นั่นแหละ",
+   "ro": "nân lɛ̀",
+   "fr": "voilà, c'est ça",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "lɛ̀ = justement",
+   "day": 99
+  },
+  {
+   "id": "x-argot-20",
+   "th": "ได้มั้ง",
+   "ro": "dâai máng",
+   "fr": "ça doit être possible, je crois",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "máng = peut-être",
+   "day": 99
+  },
+  {
+   "id": "x-argot-21",
+   "th": "ว่าไง",
+   "ro": "wâa ngai",
+   "fr": "quoi de neuf ? alors ?",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "ngai = yang-ngai (comment) raccourci",
+   "day": 99
+  },
+  {
+   "id": "x-argot-22",
+   "th": "คือแบบ",
+   "ro": "khʉʉ bɛ̀ɛp",
+   "fr": "genre…, en mode…",
+   "dom": "argot",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "LE tic de langage des jeunes",
+   "day": 99
+  },
+  {
+   "id": "x-isan-01",
+   "th": "เฮ็ดหยัง",
+   "ro": "hét yǎng",
+   "fr": "tu fais quoi ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : ทำอะไร tham à-rai",
+   "day": 99
+  },
+  {
+   "id": "x-isan-02",
+   "th": "อิหยัง",
+   "ro": "ì-yǎng",
+   "fr": "quoi ? (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : อะไร à-rai",
+   "day": 99
+  },
+  {
+   "id": "x-isan-03",
+   "th": "อยู่ไส",
+   "ro": "yùu sǎi",
+   "fr": "c'est où ? t'es où ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : อยู่ไหน yùu nǎi",
+   "day": 99
+  },
+  {
+   "id": "x-isan-04",
+   "th": "ไผ",
+   "ro": "phǎi",
+   "fr": "qui (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : ใคร khrai",
+   "day": 99
+  },
+  {
+   "id": "x-isan-05",
+   "th": "เด้อ",
+   "ro": "də̂ə",
+   "fr": "particule finale amicale (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : นะ ná",
+   "day": 99
+  },
+  {
+   "id": "x-isan-06",
+   "th": "ข้อย",
+   "ro": "khɔ̂i",
+   "fr": "je (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : ผม phǒm",
+   "day": 99
+  },
+  {
+   "id": "x-isan-07",
+   "th": "ฮัก",
+   "ro": "hák",
+   "fr": "aimer (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : รัก rák ; ฮักเด้อ hák də̂ə = je t'aime bien, hein",
+   "day": 99
+  },
+  {
+   "id": "x-isan-08",
+   "th": "คิดฮอด",
+   "ro": "khít hɔ̂ɔt",
+   "fr": "tu me manques (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : คิดถึง khít-thʉ̌ng",
+   "day": 99
+  },
+  {
+   "id": "x-isan-09",
+   "th": "เว้า",
+   "ro": "wáo",
+   "fr": "parler (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : พูด phûut",
+   "day": 99
+  },
+  {
+   "id": "x-isan-10",
+   "th": "เว้าอีสานได้หน่อยเดียว",
+   "ro": "wáo ii-sǎan dâai nɔ̀i diao",
+   "fr": "je parle juste un tout petit peu isan (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : พูดอีสานได้นิดหน่อย phûut ii-sǎan dâai nít-nɔ̀i",
+   "day": 99
+  },
+  {
+   "id": "x-isan-11",
+   "th": "อีหลี",
+   "ro": "ii-lǐi",
+   "fr": "vraiment (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : จริงๆ jing-jing",
+   "day": 99
+  },
+  {
+   "id": "x-isan-12",
+   "th": "แม่นบ่",
+   "ro": "mɛ̂n bɔ̀ɔ",
+   "fr": "c'est bien ça ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : ใช่มั้ย châi mái",
+   "day": 99
+  },
+  {
+   "id": "x-isan-13",
+   "th": "กินข้าวแล้วบ่",
+   "ro": "kin khâao lɛ́ɛo bɔ̀ɔ",
+   "fr": "t'as mangé ? (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : กินข้าวยัง kin khâao yang",
+   "day": 99
+  },
+  {
+   "id": "x-isan-14",
+   "th": "เป็นตาฮัก",
+   "ro": "pen taa hák",
+   "fr": "mignon, adorable (isan)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "thaï central : น่ารัก nâa-rák",
+   "day": 99
+  },
+  {
+   "id": "x-isan-15",
+   "th": "ผู้สาว",
+   "ro": "phûu sǎao",
+   "fr": "jeune fille, copine (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : สาว sǎao, แฟน fɛɛn",
+   "day": 99
+  },
+  {
+   "id": "x-isan-16",
+   "th": "อ้าย",
+   "ro": "âai",
+   "fr": "grand frère ; « chéri » dit par une fille (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : พี่ phîi",
+   "day": 99
+  },
+  {
+   "id": "x-isan-17",
+   "th": "บักสีดา",
+   "ro": "bàk sǐi-daa",
+   "fr": "« le farang », taquin (isan)",
+   "dom": "isan",
+   "type": "mot",
+   "reg": "fam",
+   "note": "thaï central : ฝรั่ง fà-ràng ; mot à mot : goyave",
+   "day": 99
+  },
+  {
+   "id": "x-isan-18",
+   "th": "เป็นคนอีสานเหรอ",
+   "ro": "pen khon ii-sǎan rə̌ə",
+   "fr": "tu es d'Isan ? (question en thaï central)",
+   "dom": "isan",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "à demander avant de placer un mot isan",
+   "day": 99
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "dial11",
+   "jour": 11,
+   "titre": "Trop chaud pour bouger",
+   "contexte": "Après-midi étouffant, une amie te propose d'aller prendre un café.",
+   "lines": [
+    {
+     "id": "dial11-1",
+     "who": "Amie",
+     "th": "ร้อนมากเลย เหนื่อยมั้ย",
+     "ro": "rɔ́ɔn mâak ləəi nʉ̀ai mái",
+     "fr": "Il fait trop chaud. T'es fatigué ?"
+    },
+    {
+     "id": "dial11-2",
+     "who": "moi",
+     "th": "เหนื่อยมาก ง่วงแล้วด้วย",
+     "ro": "nʉ̀ai mâak ngûang lɛ́ɛo dûai",
+     "fr": "Crevé, et j'ai sommeil en plus."
+    },
+    {
+     "id": "dial11-3",
+     "who": "Amie",
+     "th": "ไปกินกาแฟกันมั้ย",
+     "ro": "pai kin kaa-fɛɛ kan mái",
+     "fr": "On va prendre un café ?"
+    },
+    {
+     "id": "dial11-4",
+     "who": "moi",
+     "th": "ขี้เกียจไปอะ",
+     "ro": "khîi-kìat pai à",
+     "fr": "J'ai la flemme d'y aller."
+    },
+    {
+     "id": "dial11-5",
+     "who": "Amie",
+     "th": "จริงเหรอ ร้านนี้มีแอร์นะ",
+     "ro": "jing rə̌ə ráan níi mii ɛɛ ná",
+     "fr": "Vraiment ? Il y a la clim dans ce café, hein."
+    },
+    {
+     "id": "dial11-6",
+     "who": "moi",
+     "th": "แน่ใจเหรอ",
+     "ro": "nɛ̂ɛ-jai rə̌ə",
+     "fr": "T'es sûre ?"
+    },
+    {
+     "id": "dial11-7",
+     "who": "Amie",
+     "th": "แน่นอน ไปมั้ย",
+     "ro": "nɛ̂ɛ-nɔɔn pai mái",
+     "fr": "Bien sûr. Tu viens ?"
+    },
+    {
+     "id": "dial11-8",
+     "who": "moi",
+     "th": "ไปก็ได้ แล้วแต่เลย",
+     "ro": "pai kɔ̂ɔ dâai lɛ́ɛo tɛ̀ɛ ləəi",
+     "fr": "Bon, d'accord. Comme tu veux."
+    }
+   ]
+  },
+  {
+   "id": "dial12",
+   "jour": 12,
+   "titre": "Soirée au bar",
+   "contexte": "Tu sors boire un verre avec un ami thaï un peu plus âgé que toi.",
+   "lines": [
+    {
+     "id": "dial12-1",
+     "who": "Ami",
+     "th": "คืนนี้ไปไหนกันดี",
+     "ro": "khʉʉn-níi pai nǎi kan dii",
+     "fr": "On va où ce soir ?"
+    },
+    {
+     "id": "dial12-2",
+     "who": "moi",
+     "th": "ไปกินเหล้ากันมั้ย",
+     "ro": "pai kin lâo kan mái",
+     "fr": "On va boire un coup ?"
+    },
+    {
+     "id": "dial12-3",
+     "who": "Ami",
+     "th": "ไปดิ ร้านนี้บรรยากาศดี",
+     "ro": "pai dì ráan níi ban-yaa-kàat dii",
+     "fr": "Carrément. Ce bar a une bonne ambiance."
+    },
+    {
+     "id": "dial12-4",
+     "who": "moi",
+     "th": "เพลงนี้มันส์มาก ชนแก้ว",
+     "ro": "phleeng níi man mâak chon kɛ̂ɛo",
+     "fr": "Ce morceau est trop bien. Santé !"
+    },
+    {
+     "id": "dial12-5",
+     "who": "Ami",
+     "th": "ชนแก้ว เอาอีกแก้วมั้ย",
+     "ro": "chon kɛ̂ɛo ao ìik kɛ̂ɛo mái",
+     "fr": "Santé ! Tu veux encore un verre ?"
+    },
+    {
+     "id": "dial12-6",
+     "who": "moi",
+     "th": "ไม่เอาแล้ว เมานิดหน่อย",
+     "ro": "mâi ao lɛ́ɛo mao nít-nɔ̀i",
+     "fr": "Non, plus maintenant. Je suis un peu pompette."
+    },
+    {
+     "id": "dial12-7",
+     "who": "Ami",
+     "th": "งั้นกลับบ้านกัน เดี๋ยวพี่เลี้ยงเอง",
+     "ro": "ngán klàp bâan kan dǐao phîi líang eeng",
+     "fr": "Alors on rentre. C'est moi (l'aîné) qui régale."
+    },
+    {
+     "id": "dial12-8",
+     "who": "moi",
+     "th": "ไม่เป็นไร หารกันนะ",
+     "ro": "mâi-pen-rai hǎan kan ná",
+     "fr": "Mais non, on partage."
+    },
+    {
+     "id": "dial12-9",
+     "who": "Ami",
+     "th": "ได้ แล้วเจอกันนะ",
+     "ro": "dâai lɛ́ɛo jəə kan ná",
+     "fr": "Ok. À plus tard !"
+    }
+   ]
+  },
+  {
+   "id": "dial13",
+   "jour": 13,
+   "titre": "Faire connaissance",
+   "contexte": "Dans un café, tu discutes avec une fille de ton âge. Sa dernière réplique est un « non » poli : on n'insiste pas.",
+   "lines": [
+    {
+     "id": "dial13-1",
+     "who": "moi",
+     "th": "ชื่อเล่นชื่ออะไรครับ",
+     "ro": "chʉ̂ʉ-lên chʉ̂ʉ à-rai khráp",
+     "fr": "C'est quoi ton surnom ?"
+    },
+    {
+     "id": "dial13-2",
+     "who": "Fille",
+     "th": "ชื่อมิ้นท์ค่ะ มาจากไหนคะ",
+     "ro": "chʉ̂ʉ mín khâ maa jàak nǎi khá",
+     "fr": "Je m'appelle Mint. Tu viens d'où ?"
+    },
+    {
+     "id": "dial13-3",
+     "who": "moi",
+     "th": "มาจากฝรั่งเศสครับ ยิ้มสวยจัง",
+     "ro": "maa jàak fà-ràng-sèet khráp yím sǔai jang",
+     "fr": "Je viens de France. Tu as un très beau sourire."
+    },
+    {
+     "id": "dial13-4",
+     "who": "Fille",
+     "th": "ปากหวานนะเนี่ย",
+     "ro": "pàak wǎan ná nîa",
+     "fr": "Beau parleur, dis donc !"
+    },
+    {
+     "id": "dial13-5",
+     "who": "moi",
+     "th": "ไม่ได้ล้อเล่นนะ มีแฟนยังครับ",
+     "ro": "mâi dâai lɔ́ɔ-lên ná mii fɛɛn yang khráp",
+     "fr": "Je ne plaisante pas. Tu as un copain ?"
+    },
+    {
+     "id": "dial13-6",
+     "who": "Fille",
+     "th": "ยังไม่มีค่ะ",
+     "ro": "yang mâi mii khâ",
+     "fr": "Pas encore."
+    },
+    {
+     "id": "dial13-7",
+     "who": "moi",
+     "th": "ผมก็โสดครับ ขอไลน์ได้มั้ยครับ",
+     "ro": "phǒm kɔ̂ɔ sòot khráp khɔ̌ɔ lai dâai mái khráp",
+     "fr": "Moi aussi je suis célibataire. Je peux avoir ton Line ?"
+    },
+    {
+     "id": "dial13-8",
+     "who": "Fille",
+     "th": "ได้ค่ะ",
+     "ro": "dâai khâ",
+     "fr": "Oui, d'accord."
+    },
+    {
+     "id": "dial13-9",
+     "who": "moi",
+     "th": "วันหลังไปกินข้าวกันมั้ย",
+     "ro": "wan-lǎng pai kin khâao kan mái",
+     "fr": "On va manger ensemble un de ces jours ?"
+    },
+    {
+     "id": "dial13-10",
+     "who": "Fille",
+     "th": "เดี๋ยวดูก่อนนะคะ",
+     "ro": "dǐao duu kɔ̀ɔn ná khá",
+     "fr": "Je verrai. (souvent un non poli)"
+    }
+   ]
+  },
+  {
+   "id": "dial15",
+   "jour": 15,
+   "titre": "La bonne adresse",
+   "contexte": "Un pote te recommande un resto, tout en argot gentil.",
+   "lines": [
+    {
+     "id": "dial15-1",
+     "who": "Ami",
+     "th": "ร้านนี้เด็ดมาก",
+     "ro": "ráan níi dèt mâak",
+     "fr": "Cette adresse est une tuerie."
+    },
+    {
+     "id": "dial15-2",
+     "who": "moi",
+     "th": "จริงดิ แพงมั้ย",
+     "ro": "jing dì phɛɛng mái",
+     "fr": "Sérieux ? C'est cher ?"
+    },
+    {
+     "id": "dial15-3",
+     "who": "Ami",
+     "th": "ไม่แพง อร่อยสุดๆ",
+     "ro": "mâi phɛɛng à-rɔ̀i sùt-sùt",
+     "fr": "Pas cher, et bon à fond."
+    },
+    {
+     "id": "dial15-4",
+     "who": "moi",
+     "th": "ชัวร์ป่ะ",
+     "ro": "chua pà",
+     "fr": "T'es sûr ?"
+    },
+    {
+     "id": "dial15-5",
+     "who": "Ami",
+     "th": "ชัวร์ ไปมั้ย",
+     "ro": "chua pai mái",
+     "fr": "Sûr. On y va ?"
+    },
+    {
+     "id": "dial15-6",
+     "who": "moi",
+     "th": "จัดไป",
+     "ro": "jàt pai",
+     "fr": "Allez, c'est parti !"
+    },
+    {
+     "id": "dial15-7",
+     "who": "Ami",
+     "th": "โห พูดไทยเก่งมาก สุดยอด",
+     "ro": "hǒo phûut thai kèng mâak sùt-yɔ̂ɔt",
+     "fr": "Waouh, tu parles super bien thaï, au top !"
+    },
+    {
+     "id": "dial15-8",
+     "who": "moi",
+     "th": "นิดหน่อย ยังงงอยู่",
+     "ro": "nít-nɔ̀i yang ngong yùu",
+     "fr": "Un petit peu, je suis encore paumé."
+    }
+   ]
+  },
+  {
+   "id": "dial16",
+   "jour": 16,
+   "titre": "« T'es où ? »",
+   "contexte": "Tu es en retard à un rendez-vous, ton amie t'appelle.",
+   "lines": [
+    {
+     "id": "dial16-1",
+     "who": "Amie",
+     "th": "ฮัลโหล อยู่ไหน",
+     "ro": "han-lǒo yùu nǎi",
+     "fr": "Allô, t'es où ?"
+    },
+    {
+     "id": "dial16-2",
+     "who": "moi",
+     "th": "กำลังไป รถติดมาก",
+     "ro": "kam-lang pai rót tìt mâak",
+     "fr": "Je suis en route, il y a plein de bouchons."
+    },
+    {
+     "id": "dial16-3",
+     "who": "Amie",
+     "th": "ถึงกี่โมง",
+     "ro": "thʉ̌ng kìi moong",
+     "fr": "Tu arrives à quelle heure ?"
+    },
+    {
+     "id": "dial16-4",
+     "who": "moi",
+     "th": "อีกสิบนาทีถึง ส่งโลเคชั่นมาหน่อย",
+     "ro": "ìik sìp naa-thii thʉ̌ng sòng loo-khee-chân maa nɔ̀i",
+     "fr": "J'arrive dans dix minutes. Envoie-moi ta position."
+    },
+    {
+     "id": "dial16-5",
+     "who": "Amie",
+     "th": "ได้ ส่งไปแล้วนะ",
+     "ro": "dâai sòng pai lɛ́ɛo ná",
+     "fr": "Ok, c'est envoyé."
+    },
+    {
+     "id": "dial16-6",
+     "who": "moi",
+     "th": "แบตจะหมดแล้ว รอแป๊บนึงนะ",
+     "ro": "bɛ̀t jà mòt lɛ́ɛo rɔɔ pɛ́p nʉng ná",
+     "fr": "Je n'ai presque plus de batterie. Attends-moi une seconde."
+    },
+    {
+     "id": "dial16-7",
+     "who": "Amie",
+     "th": "ได้เลย รออยู่หน้าร้านนะ",
+     "ro": "dâai ləəi rɔɔ yùu nâa ráan ná",
+     "fr": "Ça marche, je t'attends devant le resto."
+    },
+    {
+     "id": "dial16-8",
+     "who": "moi",
+     "th": "ใกล้ถึงแล้ว เจอกัน",
+     "ro": "klâi thʉ̌ng lɛ́ɛo jəə kan",
+     "fr": "Je suis presque là. À tout de suite."
+    }
+   ]
+  },
+  {
+   "id": "dial18",
+   "jour": 18,
+   "titre": "Au stand, entre potes",
+   "contexte": "Soirée au marché de nuit avec un ami : des particules partout.",
+   "lines": [
+    {
+     "id": "dial18-1",
+     "who": "Ami",
+     "th": "ร้อนจัง ไปไหนดี",
+     "ro": "rɔ́ɔn jang pai nǎi dii",
+     "fr": "Qu'il fait chaud ! On va où ?"
+    },
+    {
+     "id": "dial18-2",
+     "who": "moi",
+     "th": "หิวแล้วอะ ไปกินข้าวกัน",
+     "ro": "hǐu lɛ́ɛo à pai kin khâao kan",
+     "fr": "J'ai faim, là. Allons manger."
+    },
+    {
+     "id": "dial18-3",
+     "who": "Ami",
+     "th": "อื้อ ร้านนี้อร่อยมากเลย",
+     "ro": "ʉ̂ʉ ráan níi à-rɔ̀i mâak ləəi",
+     "fr": "Ouais. Ce stand est vraiment trop bon."
+    },
+    {
+     "id": "dial18-4",
+     "who": "moi",
+     "th": "อะไรเนี่ย เผ็ดมั้ย",
+     "ro": "à-rai nîa phèt mái",
+     "fr": "C'est quoi ça ? C'est épicé ?"
+    },
+    {
+     "id": "dial18-5",
+     "who": "Ami",
+     "th": "ไม่เผ็ดเลย กินดิ",
+     "ro": "mâi phèt ləəi kin dì",
+     "fr": "Pas épicé du tout. Vas-y, mange !"
+    },
+    {
+     "id": "dial18-6",
+     "who": "moi",
+     "th": "อ๋อ อร่อยจัง",
+     "ro": "ɔ̌ɔ à-rɔ̀i jang",
+     "fr": "Aaah, c'est trop bon !"
+    },
+    {
+     "id": "dial18-7",
+     "who": "Ami",
+     "th": "เอาจริงนะ พูดไทยเก่งมาก",
+     "ro": "ao jing ná phûut thai kèng mâak",
+     "fr": "Franchement, tu parles super bien thaï."
+    },
+    {
+     "id": "dial18-8",
+     "who": "moi",
+     "th": "ไม่หรอก นิดหน่อย",
+     "ro": "mâi rɔ̀k nít-nɔ̀i",
+     "fr": "Mais non, juste un peu."
+    },
+    {
+     "id": "dial18-9",
+     "who": "Ami",
+     "th": "อิ่มแล้ว กลับเหอะ",
+     "ro": "ìm lɛ́ɛo klàp hə̀",
+     "fr": "J'ai plus faim. Allez, on rentre."
+    },
+    {
+     "id": "dial18-10",
+     "who": "moi",
+     "th": "ได้ ไปก่อนนะ",
+     "ro": "dâai pai kɔ̀ɔn ná",
+     "fr": "Ok. J'y vais, hein."
+    }
+   ]
+  }
+ ]
+}

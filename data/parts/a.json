@@ -1,0 +1,1387 @@
+{
+ "items": [
+  {
+   "id": "d01-01",
+   "th": "สวัสดีครับ",
+   "ro": "sà-wàt-dii khráp",
+   "fr": "bonjour / au revoir (poli)",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Sert à toute heure, pour arriver comme pour partir.",
+   "day": 1
+  },
+  {
+   "id": "d01-02",
+   "th": "ขอบคุณครับ",
+   "ro": "khɔ̀ɔp-khun khráp",
+   "fr": "merci",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "kh = k + souffle ; le -p final est coupé net.",
+   "day": 1
+  },
+  {
+   "id": "d01-03",
+   "th": "ขอโทษครับ",
+   "ro": "khɔ̌ɔ-thôot khráp",
+   "fr": "pardon, excusez-moi",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Pour s'excuser ou pour aborder quelqu'un.",
+   "day": 1
+  },
+  {
+   "id": "d01-04",
+   "th": "ครับ",
+   "ro": "khráp",
+   "fr": "oui (homme, poli)",
+   "dom": "bases",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Seul, il sert d'acquiescement ; s'entend souvent « kháp ».",
+   "day": 1
+  },
+  {
+   "id": "d01-05",
+   "th": "ใช่ครับ",
+   "ro": "châi khráp",
+   "fr": "oui, c'est ça",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Réponse à une question en châi mái ; ton descendant.",
+   "day": 1
+  },
+  {
+   "id": "d01-06",
+   "th": "ไม่ใช่ครับ",
+   "ro": "mâi châi khráp",
+   "fr": "non, ce n'est pas ça",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mâi = ne… pas, toujours placé avant le mot nié.",
+   "day": 1
+  },
+  {
+   "id": "d01-07",
+   "th": "ผมชื่อ",
+   "ro": "phǒm chʉ̂ʉ",
+   "fr": "je m'appelle… (homme)",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Ajoute ton prénom puis khráp ; ʉ = « ou » lèvres étirées.",
+   "day": 1
+  },
+  {
+   "id": "d01-08",
+   "th": "คุณชื่ออะไรครับ",
+   "ro": "khun chʉ̂ʉ à-rai khráp",
+   "fr": "comment tu t'appelles ?",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Mot à mot : vous nom quoi ; à-rai reste à la fin.",
+   "day": 1
+  },
+  {
+   "id": "d01-09",
+   "th": "ยินดีที่ได้รู้จักครับ",
+   "ro": "yin-dii thîi dâai rúu-jàk khráp",
+   "fr": "enchanté",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Mot à mot : content d'avoir pu te connaître.",
+   "day": 1
+  },
+  {
+   "id": "d01-10",
+   "th": "สบายดีมั้ยครับ",
+   "ro": "sà-baai dii mái khráp",
+   "fr": "ça va ?",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Réponse : sà-baai dii khráp. Ne monte pas la voix : mái fait la question.",
+   "day": 1
+  },
+  {
+   "id": "d01-11",
+   "th": "ไม่เป็นไรครับ",
+   "ro": "mâi-pen-rai khráp",
+   "fr": "ce n'est rien / de rien",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Répond aussi bien à merci qu'à pardon.",
+   "day": 1
+  },
+  {
+   "id": "d01-12",
+   "th": "ไม่เข้าใจครับ",
+   "ro": "mâi khâo-jai khráp",
+   "fr": "je ne comprends pas",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khâo-jai = comprendre (mot à mot : entrer dans le cœur).",
+   "day": 1
+  },
+  {
+   "id": "d01-13",
+   "th": "พูดไทยได้นิดหน่อยครับ",
+   "ro": "phûut thai dâai nít-nɔ̀i khráp",
+   "fr": "je parle un peu thaï",
+   "dom": "bases",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Verbe + dâai = pouvoir ; nít-nɔ̀i = un petit peu.",
+   "day": 1
+  },
+  {
+   "id": "d01-14",
+   "th": "พี่",
+   "ro": "phîi",
+   "fr": "aîné(e) : toi ou moi, quand on est le plus âgé",
+   "dom": "bases",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Pour interpeller un vendeur ou un chauffeur un peu plus âgé : phîi khráp.",
+   "day": 1
+  },
+  {
+   "id": "d01-15",
+   "th": "น้อง",
+   "ro": "nɔ́ɔng",
+   "fr": "cadet(te) : toi ou moi, quand on est le plus jeune",
+   "dom": "bases",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Pour appeler un serveur plus jeune : nɔ́ɔng khráp.",
+   "day": 1
+  },
+  {
+   "id": "d02-01",
+   "th": "หนึ่ง สอง สาม",
+   "ro": "nʉ̀ng sɔ̌ɔng sǎam",
+   "fr": "1, 2, 3",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Tons : bas, montant, montant.",
+   "day": 2
+  },
+  {
+   "id": "d02-02",
+   "th": "สี่ ห้า หก",
+   "ro": "sìi hâa hòk",
+   "fr": "4, 5, 6",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Le h de hâa et de hòk se souffle toujours.",
+   "day": 2
+  },
+  {
+   "id": "d02-03",
+   "th": "เจ็ด แปด เก้า",
+   "ro": "jèt pɛ̀ɛt kâao",
+   "fr": "7, 8, 9",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "j = « tch » sans souffle ; kâao est long.",
+   "day": 2
+  },
+  {
+   "id": "d02-04",
+   "th": "สิบ",
+   "ro": "sìp",
+   "fr": "10",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Dizaines régulières : sǎam-sìp = 30, sìi-sìp = 40.",
+   "day": 2
+  },
+  {
+   "id": "d02-05",
+   "th": "สิบเอ็ด",
+   "ro": "sìp-èt",
+   "fr": "11",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Piège : le 1 final se dit èt, jamais nʉ̀ng.",
+   "day": 2
+  },
+  {
+   "id": "d02-06",
+   "th": "ยี่สิบ",
+   "ro": "yîi-sìp",
+   "fr": "20",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Piège : yîi-sìp, jamais « sɔ̌ɔng sìp ».",
+   "day": 2
+  },
+  {
+   "id": "d02-07",
+   "th": "ยี่สิบเอ็ด",
+   "ro": "yîi-sìp-èt",
+   "fr": "21",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Les deux pièges à la fois : yîi pour 2, èt pour 1.",
+   "day": 2
+  },
+  {
+   "id": "d02-08",
+   "th": "ยี่สิบห้า",
+   "ro": "yîi-sìp hâa",
+   "fr": "25",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "À l'oral rapide on entend souvent « yîip hâa ».",
+   "day": 2
+  },
+  {
+   "id": "d02-09",
+   "th": "ห้าสิบ",
+   "ro": "hâa-sìp",
+   "fr": "50",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Cinq-dix.",
+   "day": 2
+  },
+  {
+   "id": "d02-10",
+   "th": "ร้อย",
+   "ro": "rɔ́ɔi",
+   "fr": "100",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Aussi nʉ̀ng rɔ́ɔi ; sɔ̌ɔng rɔ́ɔi = 200.",
+   "day": 2
+  },
+  {
+   "id": "d02-11",
+   "th": "ร้อยห้าสิบ",
+   "ro": "rɔ́ɔi hâa-sìp",
+   "fr": "150",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Cent cinq-dix, sans mot de liaison.",
+   "day": 2
+  },
+  {
+   "id": "d02-12",
+   "th": "พัน",
+   "ro": "phan",
+   "fr": "1 000",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "ph = p + souffle, jamais « f » ; phan hâa = 1 500.",
+   "day": 2
+  },
+  {
+   "id": "d02-13",
+   "th": "หมื่น",
+   "ro": "mʉ̀ʉn",
+   "fr": "10 000",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Mot à part : 20 000 = sɔ̌ɔng mʉ̀ʉn, pas « vingt mille ».",
+   "day": 2
+  },
+  {
+   "id": "d02-14",
+   "th": "เท่าไหร่ครับ",
+   "ro": "thâo-rài khráp",
+   "fr": "combien ? (prix, quantité)",
+   "dom": "nombres",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "La réponse sera un nombre, souvent suivi de bàat.",
+   "day": 2
+  },
+  {
+   "id": "d02-15",
+   "th": "เบอร์",
+   "ro": "bəə",
+   "fr": "numéro (téléphone, taille, chambre)",
+   "dom": "nombres",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "De l'anglais « number » ; ə = « eu » sans arrondir les lèvres.",
+   "day": 2
+  },
+  {
+   "id": "d03-01",
+   "th": "อันนี้เท่าไหร่ครับ",
+   "ro": "an-níi thâo-rài khráp",
+   "fr": "c'est combien, ça ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "an-níi = celui-ci ; montre l'objet en le disant.",
+   "day": 3
+  },
+  {
+   "id": "d03-02",
+   "th": "บาท",
+   "ro": "bàat",
+   "fr": "baht",
+   "dom": "argent",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Souvent omis quand le contexte est clair.",
+   "day": 3
+  },
+  {
+   "id": "d03-03",
+   "th": "ยี่สิบบาทค่ะ",
+   "ro": "yîi-sìp bàat khâ",
+   "fr": "vingt bahts (réponse d'une vendeuse)",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khâ = particule polie d'une femme.",
+   "day": 3
+  },
+  {
+   "id": "d03-04",
+   "th": "แพง",
+   "ro": "phɛɛng",
+   "fr": "cher",
+   "dom": "argent",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "phɛɛng pai nɔ̀i = un peu trop cher.",
+   "day": 3
+  },
+  {
+   "id": "d03-05",
+   "th": "ถูก",
+   "ro": "thùuk",
+   "fr": "pas cher, bon marché",
+   "dom": "argent",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Veut aussi dire « juste, correct ».",
+   "day": 3
+  },
+  {
+   "id": "d03-06",
+   "th": "ลดหน่อยได้มั้ยครับ",
+   "ro": "lót nɔ̀i dâai mái khráp",
+   "fr": "vous pouvez baisser un peu le prix ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Au marché seulement, avec le sourire ; jamais en magasin à prix affiché.",
+   "day": 3
+  },
+  {
+   "id": "d03-07",
+   "th": "ร้อยบาทได้มั้ยครับ",
+   "ro": "rɔ́ɔi bàat dâai mái khráp",
+   "fr": "100 bahts, c'est possible ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Patron pour négocier : prix + dâai mái.",
+   "day": 3
+  },
+  {
+   "id": "d03-08",
+   "th": "ทั้งหมดห้าร้อยบาทค่ะ",
+   "ro": "tháng-mòt hâa rɔ́ɔi bàat khâ",
+   "fr": "ça fait 500 bahts en tout (vendeuse)",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "tháng-mòt = en tout ; tháng-mòt thâo-rài = combien en tout ?",
+   "day": 3
+  },
+  {
+   "id": "d03-09",
+   "th": "เอาครับ",
+   "ro": "ao khráp",
+   "fr": "je prends, j'en veux",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ao = prendre, vouloir.",
+   "day": 3
+  },
+  {
+   "id": "d03-10",
+   "th": "ไม่เอาครับ",
+   "ro": "mâi ao khráp",
+   "fr": "je ne prends pas, non merci",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Refus poli et net, utile aussi face aux rabatteurs.",
+   "day": 3
+  },
+  {
+   "id": "d03-11",
+   "th": "มีน้ำเปล่ามั้ยครับ",
+   "ro": "mii nám-plào mái khráp",
+   "fr": "vous avez de l'eau plate ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Patron : mii + chose + mái. Réponse : mii / mâi mii.",
+   "day": 3
+  },
+  {
+   "id": "d03-12",
+   "th": "จ่ายเงินสดได้มั้ยครับ",
+   "ro": "jàai ngən-sòt dâai mái khráp",
+   "fr": "je peux payer en espèces ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jàai = payer ; ngən-sòt = espèces.",
+   "day": 3
+  },
+  {
+   "id": "d03-13",
+   "th": "สแกนได้มั้ยครับ",
+   "ro": "sà-kɛɛn dâai mái khráp",
+   "fr": "je peux payer en scannant le QR ?",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Le paiement par QR est partout, même aux stands de rue.",
+   "day": 3
+  },
+  {
+   "id": "d03-14",
+   "th": "ไม่ต้องทอนครับ",
+   "ro": "mâi tɔ̂ng thɔɔn khráp",
+   "fr": "gardez la monnaie",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "thɔɔn = rendre la monnaie ; mâi tɔ̂ng = pas besoin.",
+   "day": 3
+  },
+  {
+   "id": "d03-15",
+   "th": "ไม่เอาถุงครับ",
+   "ro": "mâi ao thǔng khráp",
+   "fr": "pas besoin de sac",
+   "dom": "argent",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "thǔng = sac ; en caisse on te demandera : ráp thǔng mái khá ?",
+   "day": 3
+  },
+  {
+   "id": "d08-01",
+   "th": "ผมมาจากฝรั่งเศสครับ",
+   "ro": "phǒm maa jàak fà-ràng-sèet khráp",
+   "fr": "je viens de France",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "maa jàak = venir de.",
+   "day": 8
+  },
+  {
+   "id": "d08-02",
+   "th": "มาจากไหนครับ",
+   "ro": "maa jàak nǎi khráp",
+   "fr": "tu viens d'où ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "La première question qu'on te posera.",
+   "day": 8
+  },
+  {
+   "id": "d08-03",
+   "th": "ผมเป็นคนฝรั่งเศสครับ",
+   "ro": "phǒm pen khon fà-ràng-sèet khráp",
+   "fr": "je suis français",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "pen khon + pays = être de telle nationalité.",
+   "day": 8
+  },
+  {
+   "id": "d08-04",
+   "th": "อยู่เมืองไทยนานยัง",
+   "ro": "yùu mʉang thai naan yang",
+   "fr": "ça fait longtemps que tu es en Thaïlande ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "Mot à mot : être Thaïlande longtemps déjà ?",
+   "day": 8
+  },
+  {
+   "id": "d08-05",
+   "th": "มาเมืองไทยครั้งที่สองครับ",
+   "ro": "maa mʉang thai khráng thîi sɔ̌ɔng khráp",
+   "fr": "c'est ma deuxième fois en Thaïlande",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khráng thîi + nombre = la énième fois ; change sɔ̌ɔng au besoin.",
+   "day": 8
+  },
+  {
+   "id": "d08-06",
+   "th": "ผมจะอยู่สามอาทิตย์ครับ",
+   "ro": "phǒm jà yùu sǎam aa-thít khráp",
+   "fr": "je reste trois semaines",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jà = futur ; aa-thít = semaine (et dimanche).",
+   "day": 8
+  },
+  {
+   "id": "d08-07",
+   "th": "อายุเท่าไหร่ครับ",
+   "ro": "aa-yú thâo-rài khráp",
+   "fr": "tu as quel âge ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Question normale : elle sert à choisir entre phîi et nɔ́ɔng.",
+   "day": 8
+  },
+  {
+   "id": "d08-08",
+   "th": "ผมอายุยี่สิบห้าปีครับ",
+   "ro": "phǒm aa-yú yîi-sìp hâa pii khráp",
+   "fr": "j'ai 25 ans",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "aa-yú + nombre + pii (an) ; remplace par ton âge.",
+   "day": 8
+  },
+  {
+   "id": "d08-09",
+   "th": "ทำงานอะไรครับ",
+   "ro": "tham-ngaan à-rai khráp",
+   "fr": "tu fais quoi dans la vie ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Mot à mot : travailler quoi.",
+   "day": 8
+  },
+  {
+   "id": "d08-10",
+   "th": "ผมพักอยู่ที่กรุงเทพครับ",
+   "ro": "phǒm phák yùu thîi krung-thêep khráp",
+   "fr": "je loge à Bangkok",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "phák yùu thîi + lieu ; krung-thêep = Bangkok.",
+   "day": 8
+  },
+  {
+   "id": "d08-11",
+   "th": "ผมชอบเมืองไทยมากครับ",
+   "ro": "phǒm chɔ̂ɔp mʉang thai mâak khráp",
+   "fr": "j'aime beaucoup la Thaïlande",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mâak (beaucoup) se place après.",
+   "day": 8
+  },
+  {
+   "id": "d08-12",
+   "th": "อาหารไทยอร่อยมาก",
+   "ro": "aa-hǎan thai à-rɔ̀i mâak",
+   "fr": "la bouffe thaïe est délicieuse",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Pas de verbe « être » devant l'adjectif.",
+   "day": 8
+  },
+  {
+   "id": "d08-13",
+   "th": "คนไทยใจดี",
+   "ro": "khon thai jai-dii",
+   "fr": "les Thaïs sont gentils",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jai-dii = gentil (mot à mot : cœur bon).",
+   "day": 8
+  },
+  {
+   "id": "d08-14",
+   "th": "มาเที่ยวหรือมาทำงาน",
+   "ro": "maa thîao rʉ̌ʉ maa tham-ngaan",
+   "fr": "tu es là en vacances ou pour le travail ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rʉ̌ʉ = ou ; s'entend souvent « rʉ́ ».",
+   "day": 8
+  },
+  {
+   "id": "d08-15",
+   "th": "มาเที่ยวครับ",
+   "ro": "maa thîao khráp",
+   "fr": "je suis là en vacances",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "thîao = se balader, voyager pour le plaisir.",
+   "day": 8
+  },
+  {
+   "id": "d09-01",
+   "th": "ผมชอบอาหารไทยครับ",
+   "ro": "phǒm chɔ̂ɔp aa-hǎan thai khráp",
+   "fr": "j'aime la cuisine thaïe",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "chɔ̂ɔp + nom ou verbe = aimer.",
+   "day": 9
+  },
+  {
+   "id": "d09-02",
+   "th": "ไม่ชอบครับ",
+   "ro": "mâi chɔ̂ɔp khráp",
+   "fr": "je n'aime pas",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Plus doux : mâi khɔ̂i chɔ̂ɔp (pas tellement).",
+   "day": 9
+  },
+  {
+   "id": "d09-03",
+   "th": "อยากไปครับ",
+   "ro": "yàak pai khráp",
+   "fr": "j'ai envie d'y aller",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "yàak + verbe = avoir envie de ; ton bas (yâak = difficile).",
+   "day": 9
+  },
+  {
+   "id": "d09-04",
+   "th": "ได้ครับ",
+   "ro": "dâai khráp",
+   "fr": "oui, c'est possible",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Réponse à toute question en dâai mái.",
+   "day": 9
+  },
+  {
+   "id": "d09-05",
+   "th": "ไม่ได้ครับ",
+   "ro": "mâi dâai khráp",
+   "fr": "non, ce n'est pas possible",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Après un verbe : pai mâi dâai = je ne peux pas y aller.",
+   "day": 9
+  },
+  {
+   "id": "d09-06",
+   "th": "กินเผ็ดเป็นมั้ย",
+   "ro": "kin phèt pen mái",
+   "fr": "tu sais manger épicé ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Verbe + pen = savoir faire ; réponse : pen / mâi pen, ou kin dâai.",
+   "day": 9
+  },
+  {
+   "id": "d09-07",
+   "th": "พูดช้าๆ หน่อยได้มั้ยครับ",
+   "ro": "phûut cháa-cháa nɔ̀i dâai mái khráp",
+   "fr": "tu peux parler plus lentement ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "cháa-cháa = lentement ; nɔ̀i adoucit la demande.",
+   "day": 9
+  },
+  {
+   "id": "d09-08",
+   "th": "พูดอีกทีได้มั้ยครับ",
+   "ro": "phûut ìik thii dâai mái khráp",
+   "fr": "tu peux répéter ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ìik thii = encore une fois.",
+   "day": 9
+  },
+  {
+   "id": "d09-09",
+   "th": "อันนี้แปลว่าอะไรครับ",
+   "ro": "an-níi plɛɛ wâa à-rai khráp",
+   "fr": "ça veut dire quoi ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Remplace an-níi par le mot entendu.",
+   "day": 9
+  },
+  {
+   "id": "d09-10",
+   "th": "อันนี้ภาษาไทยเรียกว่าอะไรครับ",
+   "ro": "an-níi phaa-sǎa thai rîak wâa à-rai khráp",
+   "fr": "comment on dit ça en thaï ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "Mot à mot : ceci, langue thaïe, appeler quoi.",
+   "day": 9
+  },
+  {
+   "id": "d09-11",
+   "th": "พูดภาษาอังกฤษได้มั้ยครับ",
+   "ro": "phûut phaa-sǎa ang-krìt dâai mái khráp",
+   "fr": "tu parles anglais ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "phaa-sǎa = langue ; ang-krìt = anglais.",
+   "day": 9
+  },
+  {
+   "id": "d09-12",
+   "th": "ผมกำลังเรียนภาษาไทยอยู่ครับ",
+   "ro": "phǒm kam-lang rian phaa-sǎa thai yùu khráp",
+   "fr": "j'apprends le thaï",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "kam-lang … yùu = en train de.",
+   "day": 9
+  },
+  {
+   "id": "d09-13",
+   "th": "เข้าใจแล้วครับ",
+   "ro": "khâo-jai lɛ́ɛo khráp",
+   "fr": "j'ai compris",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "lɛ́ɛo = ça y est.",
+   "day": 9
+  },
+  {
+   "id": "d09-14",
+   "th": "ยังไม่เข้าใจครับ",
+   "ro": "yang mâi khâo-jai khráp",
+   "fr": "je ne comprends pas encore",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "yang mâi + verbe = pas encore.",
+   "day": 9
+  },
+  {
+   "id": "d09-15",
+   "th": "นี่อะไรครับ",
+   "ro": "nîi à-rai khráp",
+   "fr": "c'est quoi, ça ?",
+   "dom": "conversation",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "nîi = ceci.",
+   "day": 9
+  },
+  {
+   "id": "d10-01",
+   "th": "วันนี้",
+   "ro": "wan-níi",
+   "fr": "aujourd'hui",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Mot à mot : ce jour-ci.",
+   "day": 10
+  },
+  {
+   "id": "d10-02",
+   "th": "พรุ่งนี้ว่างมั้ย",
+   "ro": "phrûng-níi wâang mái",
+   "fr": "tu es libre demain ?",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "phrûng-níi = demain ; wâang = libre. Réponse : wâang / mâi wâang.",
+   "day": 10
+  },
+  {
+   "id": "d10-03",
+   "th": "เมื่อวาน",
+   "ro": "mʉ̂a-waan",
+   "fr": "hier",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "waan est long.",
+   "day": 10
+  },
+  {
+   "id": "d10-04",
+   "th": "ตอนนี้กี่โมงแล้วครับ",
+   "ro": "tɔɔn-níi kìi moong lɛ́ɛo khráp",
+   "fr": "quelle heure est-il maintenant ?",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "tɔɔn-níi = maintenant ; kìi moong = quelle heure.",
+   "day": 10
+  },
+  {
+   "id": "d10-05",
+   "th": "เดี๋ยวเจอกัน",
+   "ro": "dǐao jəə kan",
+   "fr": "à tout à l'heure",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "dǐao seul = tout à l'heure, attends.",
+   "day": 10
+  },
+  {
+   "id": "d10-06",
+   "th": "รอแป๊บนึงนะ",
+   "ro": "rɔɔ pɛ́p nʉng ná",
+   "fr": "attends un instant",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "pɛ́p nʉng = un petit moment.",
+   "day": 10
+  },
+  {
+   "id": "d10-07",
+   "th": "เจอกันกี่โมง",
+   "ro": "jəə kan kìi moong",
+   "fr": "on se voit à quelle heure ?",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "jəə kan = se retrouver.",
+   "day": 10
+  },
+  {
+   "id": "d10-08",
+   "th": "เจอกันเมื่อไหร่ดี",
+   "ro": "jəə kan mʉ̂a-rài dii",
+   "fr": "on se voit quand ?",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "fam",
+   "note": "dii en fin de question = « ce serait bien ».",
+   "day": 10
+  },
+  {
+   "id": "d10-09",
+   "th": "เที่ยง เที่ยงคืน",
+   "ro": "thîang thîang-khʉʉn",
+   "fr": "midi, minuit",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "thîang-khʉʉn : mot à mot midi de la nuit.",
+   "day": 10
+  },
+  {
+   "id": "d10-10",
+   "th": "หกโมงเย็น",
+   "ro": "hòk moong yen",
+   "fr": "18 h",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "16 h à 18 h : nombre + moong yen.",
+   "day": 10
+  },
+  {
+   "id": "d10-11",
+   "th": "สองทุ่ม",
+   "ro": "sɔ̌ɔng thûm",
+   "fr": "20 h",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "Piège : de 19 h à 23 h on recompte à partir de 1 (heure moins 18).",
+   "day": 10
+  },
+  {
+   "id": "d10-12",
+   "th": "ตอนเช้า ตอนเย็น",
+   "ro": "tɔɔn-cháao tɔɔn-yen",
+   "fr": "le matin, en fin de journée",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "tɔɔn = moment ; yen = fin d'après-midi et début de soirée.",
+   "day": 10
+  },
+  {
+   "id": "d10-13",
+   "th": "วันจันทร์ วันอังคาร วันพุธ วันพฤหัส",
+   "ro": "wan jan wan ang-khaan wan phút wan phá-rʉ́-hàt",
+   "fr": "lundi, mardi, mercredi, jeudi",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "wan = jour ; forme complète de jeudi : phá-rʉ́-hàt-sà-bɔɔ-dii.",
+   "day": 10
+  },
+  {
+   "id": "d10-14",
+   "th": "วันศุกร์ วันเสาร์ วันอาทิตย์",
+   "ro": "wan sùk wan sǎo wan aa-thít",
+   "fr": "vendredi, samedi, dimanche",
+   "dom": "temps",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "aa-thít veut aussi dire semaine.",
+   "day": 10
+  },
+  {
+   "id": "d10-15",
+   "th": "ขอโทษครับ มาสาย",
+   "ro": "khɔ̌ɔ-thôot khráp maa sǎai",
+   "fr": "désolé, je suis en retard",
+   "dom": "temps",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sǎai = en retard ; préviens toujours sur Line.",
+   "day": 10
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "dial01",
+   "jour": 1,
+   "titre": "Première rencontre",
+   "contexte": "Une amie d'un ami te salue dans un café ; vous faites connaissance.",
+   "lines": [
+    {
+     "id": "dial01-1",
+     "who": "Amie",
+     "th": "สวัสดีค่ะ สบายดีมั้ยคะ",
+     "ro": "sà-wàt-dii khâ, sà-baai dii mái khá",
+     "fr": "Bonjour, ça va ?"
+    },
+    {
+     "id": "dial01-2",
+     "who": "moi",
+     "th": "สบายดีครับ คุณชื่ออะไรครับ",
+     "ro": "sà-baai dii khráp, khun chʉ̂ʉ à-rai khráp",
+     "fr": "Ça va bien. Comment tu t'appelles ?"
+    },
+    {
+     "id": "dial01-3",
+     "who": "Amie",
+     "th": "ชื่อเมย์ค่ะ แล้วคุณล่ะคะ",
+     "ro": "chʉ̂ʉ mee khâ, lɛ́ɛo khun lâ khá",
+     "fr": "Je m'appelle May. Et toi ?"
+    },
+    {
+     "id": "dial01-4",
+     "who": "moi",
+     "th": "ผมชื่อ",
+     "ro": "phǒm chʉ̂ʉ",
+     "fr": "Je m'appelle… (dis ton prénom, puis khráp)"
+    },
+    {
+     "id": "dial01-5",
+     "who": "Amie",
+     "th": "ยินดีที่ได้รู้จักค่ะ พูดไทยได้เหรอคะ",
+     "ro": "yin-dii thîi dâai rúu-jàk khâ, phûut thai dâai rə̌ə khá",
+     "fr": "Enchantée. Tu parles thaï, alors ?"
+    },
+    {
+     "id": "dial01-6",
+     "who": "moi",
+     "th": "ยินดีที่ได้รู้จักครับ พูดไทยได้นิดหน่อยครับ",
+     "ro": "yin-dii thîi dâai rúu-jàk khráp, phûut thai dâai nít-nɔ̀i khráp",
+     "fr": "Enchanté. Je parle un peu thaï."
+    },
+    {
+     "id": "dial01-7",
+     "who": "Amie",
+     "th": "พูดไทยเก่งจัง",
+     "ro": "phûut thai kèng jang",
+     "fr": "Tu parles super bien thaï !"
+    },
+    {
+     "id": "dial01-8",
+     "who": "moi",
+     "th": "ขอบคุณครับ",
+     "ro": "khɔ̀ɔp-khun khráp",
+     "fr": "Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial02",
+   "jour": 2,
+   "titre": "Compter au stand de brochettes",
+   "contexte": "Tu achètes des brochettes et de l'eau dans la rue ; il faut comprendre les prix.",
+   "lines": [
+    {
+     "id": "dial02-1",
+     "who": "moi",
+     "th": "พี่ครับ เท่าไหร่ครับ",
+     "ro": "phîi khráp, thâo-rài khráp",
+     "fr": "Excusez-moi, c'est combien ?"
+    },
+    {
+     "id": "dial02-2",
+     "who": "Vendeuse",
+     "th": "สิบบาทค่ะ",
+     "ro": "sìp bàat khâ",
+     "fr": "Dix bahts."
+    },
+    {
+     "id": "dial02-3",
+     "who": "moi",
+     "th": "เอาห้าอันครับ",
+     "ro": "ao hâa an khráp",
+     "fr": "J'en prends cinq."
+    },
+    {
+     "id": "dial02-4",
+     "who": "Vendeuse",
+     "th": "ห้าอัน ห้าสิบบาทค่ะ เอาอะไรอีกมั้ยคะ",
+     "ro": "hâa an, hâa-sìp bàat khâ, ao à-rai ìik mái khá",
+     "fr": "Cinq, ça fait cinquante bahts. Autre chose ?"
+    },
+    {
+     "id": "dial02-5",
+     "who": "moi",
+     "th": "เอาน้ำเปล่าขวดนึงครับ",
+     "ro": "ao nám-plào khùat nʉng khráp",
+     "fr": "Une bouteille d'eau plate."
+    },
+    {
+     "id": "dial02-6",
+     "who": "Vendeuse",
+     "th": "ทั้งหมดหกสิบห้าบาทค่ะ",
+     "ro": "tháng-mòt hòk-sìp hâa bàat khâ",
+     "fr": "Ça fait soixante-cinq bahts en tout."
+    },
+    {
+     "id": "dial02-7",
+     "who": "moi",
+     "th": "นี่ครับ ร้อยนึง",
+     "ro": "nîi khráp, rɔ́ɔi nʉng",
+     "fr": "Voilà, cent."
+    },
+    {
+     "id": "dial02-8",
+     "who": "Vendeuse",
+     "th": "ทอนสามสิบห้าบาทค่ะ ขอบคุณค่ะ",
+     "ro": "thɔɔn sǎam-sìp hâa bàat khâ, khɔ̀ɔp-khun khâ",
+     "fr": "Je vous rends trente-cinq bahts. Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial03",
+   "jour": 3,
+   "titre": "Acheter un t-shirt au marché",
+   "contexte": "Tu demandes le prix, tu négocies un peu et tu paies par QR.",
+   "lines": [
+    {
+     "id": "dial03-1",
+     "who": "moi",
+     "th": "พี่ครับ อันนี้เท่าไหร่ครับ",
+     "ro": "phîi khráp, an-níi thâo-rài khráp",
+     "fr": "Excusez-moi, c'est combien, ça ?"
+    },
+    {
+     "id": "dial03-2",
+     "who": "Vendeuse",
+     "th": "สองร้อยห้าสิบบาทค่ะ",
+     "ro": "sɔ̌ɔng rɔ́ɔi hâa-sìp bàat khâ",
+     "fr": "Deux cent cinquante bahts."
+    },
+    {
+     "id": "dial03-3",
+     "who": "moi",
+     "th": "แพงไปหน่อยครับ ลดหน่อยได้มั้ยครับ",
+     "ro": "phɛɛng pai nɔ̀i khráp, lót nɔ̀i dâai mái khráp",
+     "fr": "C'est un peu cher. Vous pouvez baisser un peu ?"
+    },
+    {
+     "id": "dial03-4",
+     "who": "Vendeuse",
+     "th": "สองร้อยบาทค่ะ ลดแล้วนะคะ",
+     "ro": "sɔ̌ɔng rɔ́ɔi bàat khâ, lót lɛ́ɛo ná khá",
+     "fr": "Deux cents bahts. Je vous ai déjà fait un prix, hein."
+    },
+    {
+     "id": "dial03-5",
+     "who": "moi",
+     "th": "โอเคครับ เอาครับ สแกนได้มั้ยครับ",
+     "ro": "oo-khee khráp, ao khráp, sà-kɛɛn dâai mái khráp",
+     "fr": "OK, je prends. Je peux payer par QR ?"
+    },
+    {
+     "id": "dial03-6",
+     "who": "Vendeuse",
+     "th": "ได้ค่ะ รับถุงมั้ยคะ",
+     "ro": "dâai khâ, ráp thǔng mái khá",
+     "fr": "Oui. Vous voulez un sac ?"
+    },
+    {
+     "id": "dial03-7",
+     "who": "moi",
+     "th": "ไม่เอาถุงครับ จ่ายแล้วครับ",
+     "ro": "mâi ao thǔng khráp, jàai lɛ́ɛo khráp",
+     "fr": "Pas besoin de sac. C'est payé."
+    },
+    {
+     "id": "dial03-8",
+     "who": "Vendeuse",
+     "th": "ขอบคุณค่ะ",
+     "ro": "khɔ̀ɔp-khun khâ",
+     "fr": "Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial08",
+   "jour": 8,
+   "titre": "Faire connaissance",
+   "contexte": "Dans un bar, une Thaïlandaise de ton âge engage la conversation.",
+   "lines": [
+    {
+     "id": "dial08-1",
+     "who": "Amie",
+     "th": "มาจากไหนคะ",
+     "ro": "maa jàak nǎi khá",
+     "fr": "Tu viens d'où ?"
+    },
+    {
+     "id": "dial08-2",
+     "who": "moi",
+     "th": "ผมมาจากฝรั่งเศสครับ",
+     "ro": "phǒm maa jàak fà-ràng-sèet khráp",
+     "fr": "Je viens de France."
+    },
+    {
+     "id": "dial08-3",
+     "who": "Amie",
+     "th": "มาเที่ยวหรือมาทำงานคะ",
+     "ro": "maa thîao rʉ̌ʉ maa tham-ngaan khá",
+     "fr": "Tu es là en vacances ou pour le travail ?"
+    },
+    {
+     "id": "dial08-4",
+     "who": "moi",
+     "th": "มาเที่ยวครับ มาเมืองไทยครั้งที่สองครับ",
+     "ro": "maa thîao khráp, maa mʉang thai khráng thîi sɔ̌ɔng khráp",
+     "fr": "En vacances. C'est ma deuxième fois en Thaïlande."
+    },
+    {
+     "id": "dial08-5",
+     "who": "Amie",
+     "th": "อายุเท่าไหร่คะ",
+     "ro": "aa-yú thâo-rài khá",
+     "fr": "Tu as quel âge ?"
+    },
+    {
+     "id": "dial08-6",
+     "who": "moi",
+     "th": "ผมอายุยี่สิบห้าปีครับ แล้วคุณล่ะครับ",
+     "ro": "phǒm aa-yú yîi-sìp hâa pii khráp, lɛ́ɛo khun lâ khráp",
+     "fr": "J'ai 25 ans. Et toi ?"
+    },
+    {
+     "id": "dial08-7",
+     "who": "Amie",
+     "th": "ยี่สิบสามค่ะ ชอบเมืองไทยมั้ยคะ",
+     "ro": "yîi-sìp sǎam khâ, chɔ̂ɔp mʉang thai mái khá",
+     "fr": "Vingt-trois. Tu aimes la Thaïlande ?"
+    },
+    {
+     "id": "dial08-8",
+     "who": "moi",
+     "th": "ชอบมากครับ อาหารไทยอร่อยมาก คนไทยใจดี",
+     "ro": "chɔ̂ɔp mâak khráp, aa-hǎan thai à-rɔ̀i mâak, khon thai jai-dii",
+     "fr": "Beaucoup. La cuisine est délicieuse, les Thaïs sont gentils."
+    }
+   ]
+  },
+  {
+   "id": "dial09",
+   "jour": 9,
+   "titre": "Quand tu ne comprends pas",
+   "contexte": "Une amie te fait goûter un plat ; tu fais répéter et tu demandes le sens d'un mot.",
+   "lines": [
+    {
+     "id": "dial09-1",
+     "who": "Amie",
+     "th": "กินเผ็ดเป็นมั้ยคะ",
+     "ro": "kin phèt pen mái khá",
+     "fr": "Tu sais manger épicé ?"
+    },
+    {
+     "id": "dial09-2",
+     "who": "moi",
+     "th": "ขอโทษครับ พูดช้าๆ หน่อยได้มั้ยครับ",
+     "ro": "khɔ̌ɔ-thôot khráp, phûut cháa-cháa nɔ̀i dâai mái khráp",
+     "fr": "Pardon, tu peux parler plus lentement ?"
+    },
+    {
+     "id": "dial09-3",
+     "who": "Amie",
+     "th": "ได้ค่ะ กินเผ็ดได้มั้ยคะ",
+     "ro": "dâai khâ, kin phèt dâai mái khá",
+     "fr": "Oui. Tu peux manger épicé ?"
+    },
+    {
+     "id": "dial09-4",
+     "who": "moi",
+     "th": "ได้ครับ นิดหน่อย",
+     "ro": "dâai khráp, nít-nɔ̀i",
+     "fr": "Oui, un peu."
+    },
+    {
+     "id": "dial09-5",
+     "who": "Amie",
+     "th": "อันนี้ส้มตำค่ะ แซ่บมาก",
+     "ro": "an-níi sôm-tam khâ, sɛ̂p mâak",
+     "fr": "Ça, c'est du som tam. C'est « sɛ̂p » !"
+    },
+    {
+     "id": "dial09-6",
+     "who": "moi",
+     "th": "แซ่บแปลว่าอะไรครับ",
+     "ro": "sɛ̂p plɛɛ wâa à-rai khráp",
+     "fr": "Ça veut dire quoi, « sɛ̂p » ?"
+    },
+    {
+     "id": "dial09-7",
+     "who": "Amie",
+     "th": "แปลว่าอร่อยค่ะ เผ็ดด้วย",
+     "ro": "plɛɛ wâa à-rɔ̀i khâ, phèt dûai",
+     "fr": "Ça veut dire délicieux. Et épicé aussi."
+    },
+    {
+     "id": "dial09-8",
+     "who": "moi",
+     "th": "เข้าใจแล้วครับ ผมกำลังเรียนภาษาไทยอยู่ครับ",
+     "ro": "khâo-jai lɛ́ɛo khráp, phǒm kam-lang rian phaa-sǎa thai yùu khráp",
+     "fr": "J'ai compris. J'apprends le thaï."
+    }
+   ]
+  },
+  {
+   "id": "dial10",
+   "jour": 10,
+   "titre": "Fixer un rendez-vous",
+   "contexte": "Une amie t'appelle pour se voir demain ; le lendemain, tu es en retard.",
+   "lines": [
+    {
+     "id": "dial10-1",
+     "who": "Amie",
+     "th": "ฮัลโหล พรุ่งนี้ว่างมั้ย",
+     "ro": "han-lǒo, phrûng-níi wâang mái",
+     "fr": "Allô, tu es libre demain ?"
+    },
+    {
+     "id": "dial10-2",
+     "who": "moi",
+     "th": "ว่างครับ เจอกันกี่โมง",
+     "ro": "wâang khráp, jəə kan kìi moong",
+     "fr": "Oui, je suis libre. On se voit à quelle heure ?"
+    },
+    {
+     "id": "dial10-3",
+     "who": "Amie",
+     "th": "สองทุ่มได้มั้ย",
+     "ro": "sɔ̌ɔng thûm dâai mái",
+     "fr": "Vingt heures, ça te va ?"
+    },
+    {
+     "id": "dial10-4",
+     "who": "moi",
+     "th": "ได้ครับ เจอกันที่ไหน",
+     "ro": "dâai khráp, jəə kan thîi-nǎi",
+     "fr": "Ça marche. On se retrouve où ?"
+    },
+    {
+     "id": "dial10-5",
+     "who": "Amie",
+     "th": "เจอกันที่ร้านนะ",
+     "ro": "jəə kan thîi ráan ná",
+     "fr": "On se retrouve au resto, d'accord ?"
+    },
+    {
+     "id": "dial10-6",
+     "who": "moi",
+     "th": "โอเคครับ พรุ่งนี้เจอกัน",
+     "ro": "oo-khee khráp, phrûng-níi jəə kan",
+     "fr": "OK, à demain."
+    },
+    {
+     "id": "dial10-7",
+     "who": "Amie",
+     "th": "ถึงยัง",
+     "ro": "thʉ̌ng yang",
+     "fr": "T'es arrivé ?"
+    },
+    {
+     "id": "dial10-8",
+     "who": "moi",
+     "th": "ขอโทษครับ มาสาย รถติดมาก รอแป๊บนึงนะ",
+     "ro": "khɔ̌ɔ-thôot khráp maa sǎai, rót tìt mâak, rɔɔ pɛ́p nʉng ná",
+     "fr": "Désolé, je suis en retard, gros bouchons. Attends un instant."
+    },
+    {
+     "id": "dial10-9",
+     "who": "Amie",
+     "th": "ไม่เป็นไร เดี๋ยวเจอกัน",
+     "ro": "mâi-pen-rai, dǐao jəə kan",
+     "fr": "Pas grave. À tout de suite."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,383 @@
+{
+ "domains": {
+  "bases": "Bases",
+  "nombres": "Nombres",
+  "argent": "Argent",
+  "manger": "Manger et boire",
+  "transport": "Transport",
+  "conversation": "Conversation",
+  "temps": "Heure et jours",
+  "reactions": "Réactions",
+  "sorties": "Sorties",
+  "rencontres": "Rencontres",
+  "shopping": "Shopping",
+  "argot": "Argot",
+  "telephone": "Line et téléphone",
+  "urgences": "Problèmes",
+  "logement": "Hôtel",
+  "isan": "Isan",
+  "culture": "Culture",
+  "risque": "À comprendre, pas à dire"
+ },
+ "days": [
+  {
+   "n": 1,
+   "titre": "Reprendre ses marques",
+   "focus": "Salutations, politesse, se présenter : ce que tu sais déjà, mais dit avec les bons tons.",
+   "dialogue": "dial01",
+   "hymne": "Vers 1 et 2",
+   "culture": "c01",
+   "ecoute": {
+    "txt": "BananaThai : la vidéo sur les règles de prononciation (48 min, en deux fois).",
+    "url": "https://www.youtube.com/playlist?list=PLCM-b_0WbM_KNtDwvARBsmCDOKZTF15rd"
+   },
+   "conseil": "Aujourd'hui, test oral n° 1 : enregistre-toi même si tu ne sais presque rien dire. C'est ton point de départ."
+  },
+  {
+   "n": 2,
+   "titre": "Les nombres",
+   "focus": "De 1 à 10 000, avec le piège de 11, 20 et 21.",
+   "dialogue": "dial02",
+   "hymne": "Vers 1 et 2",
+   "culture": "c02",
+   "ecoute": {
+    "txt": "BananaThai : la vidéo sur les 5 tons (16 min).",
+    "url": "https://www.youtube.com/playlist?list=PLCM-b_0WbM_KNtDwvARBsmCDOKZTF15rd"
+   },
+   "conseil": "Compte tout ce que tu croises dans la journée en thaï : marches, prix, heures."
+  },
+  {
+   "n": 3,
+   "titre": "Les prix",
+   "focus": "Demander un prix, payer, dire que c'est cher.",
+   "dialogue": "dial03",
+   "hymne": "Vers 3 et 4",
+   "culture": "c03",
+   "ecoute": {
+    "txt": "Comprehensible Thai, débutant : vidéo 1. Regarde sans rien noter.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Dis les prix à voix haute en faisant tes courses."
+  },
+  {
+   "n": 4,
+   "titre": "Commander à manger",
+   "focus": "Street food : je prends, pas épicé, à emporter.",
+   "dialogue": "dial04",
+   "hymne": "Vers 3 et 4",
+   "culture": "c04",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 2.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Les tons se jouent sur la voyelle : exagère-les, tu les lisseras plus tard."
+  },
+  {
+   "n": 5,
+   "titre": "Boire, goûter, payer",
+   "focus": "Boissons, goûts, l'addition.",
+   "dialogue": "dial05",
+   "hymne": "Vers 1 à 4 enchaînés",
+   "culture": "c05",
+   "ecoute": {
+    "txt": "Loecsen : leçon « Restaurant », écoute avant de lire.",
+    "url": "https://www.loecsen.com/fr/cours-thai"
+   },
+   "conseil": "Ne monte pas la voix à la fin d'une question comme en français : la question se fait avec mái."
+  },
+  {
+   "n": 6,
+   "titre": "Taxi et moto",
+   "focus": "Dire où tu vas, guider, arrêter.",
+   "dialogue": "dial06",
+   "hymne": "Vers 1 à 4, premières lettres",
+   "culture": "c06",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 3.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Rejoue le dialogue du taxi trois fois, de plus en plus vite."
+  },
+  {
+   "n": 7,
+   "titre": "Se repérer",
+   "focus": "BTS, lieux, où est…, près, loin.",
+   "dialogue": "dial07",
+   "hymne": "Vers 5 et 6",
+   "culture": "c07",
+   "ecoute": {
+    "txt": "Loecsen : leçon « Taxi » et « Transports ».",
+    "url": "https://www.loecsen.com/fr/cours-thai"
+   },
+   "conseil": "Fin de semaine 1 : si les révisions débordent, apprends moins de nouveautés demain."
+  },
+  {
+   "n": 8,
+   "titre": "Se présenter pour de vrai",
+   "focus": "D'où tu viens, depuis quand, ton âge, ce que tu fais.",
+   "dialogue": "dial08",
+   "hymne": "Vers 5 et 6",
+   "culture": "c08",
+   "ecoute": {
+    "txt": "HelloTalk : crée ton profil et poste un premier message vocal de présentation.",
+    "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
+   },
+   "conseil": "Test oral n° 2 aujourd'hui. Puis écoute celui du jour 1."
+  },
+  {
+   "n": 9,
+   "titre": "Goûts et dépannage",
+   "focus": "J'aime, je veux, je peux ; « plus lentement », « ça veut dire quoi ? ».",
+   "dialogue": "dial09",
+   "hymne": "Vers 7 et 8",
+   "culture": "c09",
+   "ecoute": {
+    "txt": "Thai with Grace : Slow Thai Stories pour débutants, 2 histoires.",
+    "url": "https://www.youtube.com/@thaiwithgrace9231"
+   },
+   "conseil": "Les phrases de dépannage sont les plus rentables du programme : elles te gardent dans la conversation."
+  },
+  {
+   "n": 10,
+   "titre": "L'heure et les rendez-vous",
+   "focus": "Aujourd'hui, demain, à quelle heure, les jours.",
+   "dialogue": "dial10",
+   "hymne": "Vers 7 et 8",
+   "culture": "c10",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 4.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Attention : sɔ̌ɔng thûm, c'est 20 h, pas 2 h."
+  },
+  {
+   "n": 11,
+   "titre": "Réagir",
+   "focus": "Vraiment ? Trop bien. J'ai la flemme. Les réactions de tous les jours.",
+   "dialogue": "dial11",
+   "hymne": "Vers 5 à 8 enchaînés",
+   "culture": "c11",
+   "ecoute": {
+    "txt": "HelloTalk : 2 ou 3 messages vocaux, demande qu’on corrige tes tons.",
+    "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
+   },
+   "conseil": "Une réaction placée au bon moment fait plus « naturel » qu'une longue phrase."
+  },
+  {
+   "n": 12,
+   "titre": "Sortir",
+   "focus": "Bar, soirée, trinquer, rentrer.",
+   "dialogue": "dial12",
+   "hymne": "Hymne complet, lecture",
+   "culture": "c12",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 5.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Rejoue les dialogues des jours 4 et 6 de mémoire."
+  },
+  {
+   "n": 13,
+   "titre": "Rencontres",
+   "focus": "Compliments, demander un Line, proposer de se voir.",
+   "dialogue": "dial13",
+   "hymne": "Hymne complet, premières lettres",
+   "culture": "c13",
+   "ecoute": {
+    "txt": "Thai with Grace : 2 histoires lentes, répète phrase par phrase.",
+    "url": "https://www.youtube.com/@thaiwithgrace9231"
+   },
+   "conseil": "Respectueux et léger : un compliment, un sourire, et tu laisses de la place."
+  },
+  {
+   "n": 14,
+   "titre": "Marché et négociation",
+   "focus": "Essayer, tailles, couleurs, faire baisser le prix.",
+   "dialogue": "dial14",
+   "hymne": "Hymne complet, premières lettres",
+   "culture": "c14",
+   "ecoute": {
+    "txt": "Loecsen : leçons « Conversation » et « Couleurs ».",
+    "url": "https://www.loecsen.com/fr/cours-thai"
+   },
+   "conseil": "On négocie avec le sourire. Si le prix ne bouge pas, on remercie et on s'en va."
+  },
+  {
+   "n": 15,
+   "titre": "Argot des jeunes",
+   "focus": "Les mots que tu entends partout et que tu peux dire.",
+   "dialogue": "dial15",
+   "hymne": "Par cœur, avec le chœur ralenti",
+   "culture": "c15",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 6.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "L'argot s'utilise avec les amis de ton âge, jamais avec quelqu'un de plus âgé ou au travail."
+  },
+  {
+   "n": 16,
+   "titre": "Line et organisation",
+   "focus": "T'es où ? J'arrive. Envoie la position.",
+   "dialogue": "dial16",
+   "hymne": "Par cœur, avec le chœur",
+   "culture": "c16",
+   "ecoute": {
+    "txt": "HelloTalk : propose un court appel vocal à un partenaire.",
+    "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
+   },
+   "conseil": "Test oral n° 3. Compare avec le jour 8."
+  },
+  {
+   "n": 17,
+   "titre": "Quand ça se passe mal",
+   "focus": "Santé, pharmacie, objet perdu, demander de l’aide.",
+   "dialogue": "dial17",
+   "hymne": "Par cœur, avec le chœur",
+   "culture": "c17",
+   "ecoute": {
+    "txt": "Comprehensible Thai : vidéo 7.",
+    "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+   },
+   "conseil": "Ces phrases servent rarement, mais le jour où il les faut, il faut les sortir sans réfléchir."
+  },
+  {
+   "n": 18,
+   "titre": "Parler naturel",
+   "focus": "Particules et tics de langage, deuxième série d’argot.",
+   "dialogue": "dial18",
+   "hymne": "Par cœur, vitesse réelle",
+   "culture": "c18",
+   "ecoute": {
+    "txt": "Thai with Grace : 2 histoires lentes.",
+    "url": "https://www.youtube.com/@thaiwithgrace9231"
+   },
+   "conseil": "Dernier jour à 15 nouveautés. Ensuite on allège pour consolider."
+  },
+  {
+   "n": 19,
+   "titre": "Hôtel et services",
+   "focus": "Réservation, wifi, clim, bagages.",
+   "dialogue": "dial19",
+   "hymne": "Par cœur, sur l’instrumental",
+   "culture": "c19",
+   "ecoute": {
+    "txt": "Playlist « Survival Thai » : taxi et directions.",
+    "url": "https://www.youtube.com/playlist?list=PLJNAiwdavGjFmzTk2SwmcnAL58oDvR5RP"
+   },
+   "conseil": "Rejoue trois dialogues au choix, répliques cachées."
+  },
+  {
+   "n": 20,
+   "titre": "Un peu d’Isan",
+   "focus": "Huit mots pour faire sourire les gens du Nord-Est.",
+   "dialogue": "dial06",
+   "hymne": "Par cœur, sur l’instrumental",
+   "culture": "c20",
+   "ecoute": {
+    "txt": "Playlist « Survival Thai ».",
+    "url": "https://www.youtube.com/playlist?list=PLJNAiwdavGjFmzTk2SwmcnAL58oDvR5RP"
+   },
+   "conseil": "Sors un mot isan seulement si la personne vient de là-bas : effet garanti."
+  },
+  {
+   "n": 21,
+   "titre": "Montrer qu’on connaît le pays",
+   "focus": "Temple, offrandes, sà-nùk, l’hymne.",
+   "dialogue": "dial13",
+   "hymne": "Par cœur, sur l’instrumental",
+   "culture": "c21",
+   "ecoute": {
+    "txt": "Loecsen : rejoue à voix haute les situations déjà vues.",
+    "url": "https://www.loecsen.com/fr/cours-thai"
+   },
+   "conseil": "Dernières nouveautés. À partir de demain, on ne fait plus que consolider."
+  },
+  {
+   "n": 22,
+   "titre": "Consolider",
+   "focus": "Aucune nouveauté : révisions, tons, dialogues rejoués.",
+   "dialogue": "dial04",
+   "hymne": "Chante-le en entier, deux fois",
+   "culture": "c22",
+   "ecoute": {
+    "txt": "HelloTalk : un message vocal où tu racontes ton programme à Bangkok.",
+    "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
+   },
+   "conseil": "Rejoue de mémoire : restaurant, taxi, prix."
+  },
+  {
+   "n": 23,
+   "titre": "Simulation",
+   "focus": "Enchaîne trois scènes sans regarder : repas, taxi, rencontre.",
+   "dialogue": "dial08",
+   "hymne": "Chante-le en entier, sans aide",
+   "culture": "c23",
+   "ecoute": {
+    "txt": "Playlist « Survival Thai ».",
+    "url": "https://www.youtube.com/playlist?list=PLJNAiwdavGjFmzTk2SwmcnAL58oDvR5RP"
+   },
+   "conseil": "Dors bien : c’est pendant le sommeil que tout ça se fixe."
+  },
+  {
+   "n": 24,
+   "titre": "Prêt à partir",
+   "focus": "Dernières révisions et test final.",
+   "dialogue": "dial16",
+   "hymne": "Une dernière fois, debout",
+   "culture": "c24",
+   "ecoute": {
+    "txt": "Écoute ton test du jour 1, puis celui d’aujourd’hui.",
+    "url": ""
+   },
+   "conseil": "Test oral final. Sur place, le carnet te sert d’antisèche : cherche en français, écoute, répète."
+  }
+ ],
+ "ressources": [
+  {
+   "t": "Comprehensible Thai — playlist débutant",
+   "txt": "La meilleure écoute gratuite : une vidéo par jour, dans l’ordre, sans pause ni notes. Tu comprends grâce aux images et aux gestes. 25 minutes.",
+   "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
+  },
+  {
+   "t": "BananaThai — prononciation et tons",
+   "txt": "À regarder les quatre premiers jours : les règles de prononciation et les 5 tons. L’investissement le plus rentable du programme.",
+   "url": "https://www.youtube.com/playlist?list=PLCM-b_0WbM_KNtDwvARBsmCDOKZTF15rd"
+  },
+  {
+   "t": "Thai with Grace",
+   "txt": "Leçons courtes pour débutants puis histoires lentes : écoute, puis répète phrase par phrase. 10 minutes.",
+   "url": "https://www.youtube.com/@thaiwithgrace9231"
+  },
+  {
+   "t": "Loecsen (en français)",
+   "txt": "Expressions de voyage par thème avec audio et quiz. Écoute toujours avant de lire. 10 minutes.",
+   "url": "https://www.loecsen.com/fr/cours-thai"
+  },
+  {
+   "t": "HelloTalk",
+   "txt": "À partir du jour 8 : parle avec des Thaïs, uniquement en messages vocaux, et demande qu’on corrige tes tons. Offre du français en retour.",
+   "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
+  },
+  {
+   "t": "Podcast « You too can learn Thai »",
+   "txt": "En trajet ou en cuisinant. Ça ne remplace pas une séance.",
+   "url": "https://podcasts.apple.com/fr/podcast/you-too-can-learn-thai-listening-practice-beginner/id1440431373"
+  },
+  {
+   "t": "Survival Thai (Understand Thai)",
+   "txt": "Pour les cinq derniers jours : taxi, directions, situations de voyage.",
+   "url": "https://www.youtube.com/playlist?list=PLJNAiwdavGjFmzTk2SwmcnAL58oDvR5RP"
+  },
+  {
+   "t": "thai2english",
+   "txt": "Dictionnaire en ligne : pour décoder un message reçu ou vérifier un mot.",
+   "url": "https://www.thai2english.com/"
+  },
+  {
+   "t": "Séries, TikTok, musique thaïs",
+   "txt": "Pour le plaisir et l’oreille, 15 à 20 minutes le soir au plus. À ton niveau ça motive, mais ça n’apprend pas grand-chose tout seul.",
+   "url": ""
+  }
+ ]
+}

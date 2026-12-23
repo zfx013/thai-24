@@ -1,0 +1,140 @@
+{"sets":[
+{"id":"t01","titre":"Tons : klai","items":[
+{"id":"t01-1","th":"ไกล","ro":"klai","fr":"loin","tone":"m"},
+{"id":"t01-2","th":"ใกล้","ro":"klâi","fr":"près","tone":"f"}]},
+{"id":"t02","titre":"Tons : khaao","items":[
+{"id":"t02-1","th":"ข่าว","ro":"khàao","fr":"nouvelles","tone":"l"},
+{"id":"t02-2","th":"ข้าว","ro":"khâao","fr":"riz","tone":"f"},
+{"id":"t02-3","th":"ขาว","ro":"khǎao","fr":"blanc","tone":"r"}]},
+{"id":"t03","titre":"Tons : sʉa","items":[
+{"id":"t03-1","th":"เสื่อ","ro":"sʉ̀a","fr":"natte","tone":"l"},
+{"id":"t03-2","th":"เสื้อ","ro":"sʉ̂a","fr":"chemise, haut","tone":"f"},
+{"id":"t03-3","th":"เสือ","ro":"sʉ̌a","fr":"tigre","tone":"r"}]},
+{"id":"t04","titre":"Tons : phii","items":[
+{"id":"t04-1","th":"พี่","ro":"phîi","fr":"aîné","tone":"f"},
+{"id":"t04-2","th":"ผี","ro":"phǐi","fr":"fantôme","tone":"r"}]},
+{"id":"t05","titre":"Tons : mɔɔ","items":[
+{"id":"t05-1","th":"หม้อ","ro":"mɔ̂ɔ","fr":"marmite","tone":"f"},
+{"id":"t05-2","th":"หมอ","ro":"mɔ̌ɔ","fr":"médecin","tone":"r"}]},
+{"id":"t06","titre":"Tons : haa","items":[
+{"id":"t06-1","th":"ห้า","ro":"hâa","fr":"cinq","tone":"f"},
+{"id":"t06-2","th":"หา","ro":"hǎa","fr":"chercher","tone":"r"}]},
+{"id":"t07","titre":"Tons : khɔɔ","items":[
+{"id":"t07-1","th":"คอ","ro":"khɔɔ","fr":"cou","tone":"m"},
+{"id":"t07-2","th":"ข้อ","ro":"khɔ̂ɔ","fr":"point, articulation","tone":"f"},
+{"id":"t07-3","th":"ขอ","ro":"khɔ̌ɔ","fr":"demander","tone":"r"}]},
+{"id":"t08","titre":"Tons : sii","items":[
+{"id":"t08-1","th":"สี่","ro":"sìi","fr":"quatre","tone":"l"},
+{"id":"t08-2","th":"ซี่","ro":"sîi","fr":"classificateur des dents","tone":"f"},
+{"id":"t08-3","th":"สี","ro":"sǐi","fr":"couleur","tone":"r"}]},
+{"id":"t09","titre":"Tons : yaak","items":[
+{"id":"t09-1","th":"อยาก","ro":"yàak","fr":"avoir envie de","tone":"l"},
+{"id":"t09-2","th":"ยาก","ro":"yâak","fr":"difficile","tone":"f"}]},
+{"id":"t10","titre":"Tons : suai","items":[
+{"id":"t10-1","th":"ซวย","ro":"suai","fr":"avoir la poisse","tone":"m"},
+{"id":"t10-2","th":"สวย","ro":"sǔai","fr":"beau, belle","tone":"r"}]},
+{"id":"t11","titre":"Aspiration : k / kh","items":[
+{"id":"t11-1","th":"ไก่","ro":"kài","fr":"poulet","tone":"l"},
+{"id":"t11-2","th":"ไข่","ro":"khài","fr":"œuf","tone":"l"}]},
+{"id":"t12","titre":"Aspiration : p / ph / b","items":[
+{"id":"t12-1","th":"ป้า","ro":"pâa","fr":"tante","tone":"f"},
+{"id":"t12-2","th":"ผ้า","ro":"phâa","fr":"tissu","tone":"f"},
+{"id":"t12-3","th":"บ้า","ro":"bâa","fr":"fou","tone":"f"}]},
+{"id":"t13","titre":"Aspiration : d / t / th","items":[
+{"id":"t13-1","th":"ดี","ro":"dii","fr":"bon, bien","tone":"m"},
+{"id":"t13-2","th":"ตี","ro":"tii","fr":"frapper","tone":"m"},
+{"id":"t13-3","th":"ที","ro":"thii","fr":"fois","tone":"m"}]},
+{"id":"t14","titre":"Aspiration : p / ph (pèt)","items":[
+{"id":"t14-1","th":"เป็ด","ro":"pèt","fr":"canard","tone":"l"},
+{"id":"t14-2","th":"เผ็ด","ro":"phèt","fr":"épicé","tone":"l"}]},
+{"id":"t15","titre":"Longueur (et ton) : a / aa (wát / wâat)","items":[
+{"id":"t15-1","th":"วัด","ro":"wát","fr":"temple","tone":"h"},
+{"id":"t15-2","th":"วาด","ro":"wâat","fr":"dessiner","tone":"f"}]},
+{"id":"t16","titre":"Longueur (et ton) : e / ee (lék / lêek)","items":[
+{"id":"t16-1","th":"เล็ก","ro":"lék","fr":"petit","tone":"h"},
+{"id":"t16-2","th":"เลข","ro":"lêek","fr":"chiffre","tone":"f"}]},
+{"id":"t17","titre":"Longueur : a / aa (wan)","items":[
+{"id":"t17-1","th":"วัน","ro":"wan","fr":"jour","tone":"m"},
+{"id":"t17-2","th":"วาน","ro":"waan","fr":"hier (dans mʉ̂a-waan)","tone":"m"}]},
+{"id":"t18","titre":"Longueur : ao / aao (khâo)","items":[
+{"id":"t18-1","th":"เข้า","ro":"khâo","fr":"entrer","tone":"f"},
+{"id":"t18-2","th":"ข้าว","ro":"khâao","fr":"riz","tone":"f"}]},
+{"id":"t19","titre":"Longueur : ao / aao (khǎo)","items":[
+{"id":"t19-1","th":"เขา","ro":"khǎo","fr":"montagne","tone":"r"},
+{"id":"t19-2","th":"ขาว","ro":"khǎao","fr":"blanc","tone":"r"}]},
+{"id":"t20","titre":"Longueur : ai / aai (nai)","items":[
+{"id":"t20-1","th":"ใน","ro":"nai","fr":"dans","tone":"m"},
+{"id":"t20-2","th":"นาย","ro":"naai","fr":"monsieur, patron","tone":"m"}]},
+{"id":"t21","titre":"Longueur : ai / aai (sǎi)","items":[
+{"id":"t21-1","th":"ใส","ro":"sǎi","fr":"limpide","tone":"r"},
+{"id":"t21-2","th":"สาย","ro":"sǎai","fr":"ligne ; en retard","tone":"r"}]},
+{"id":"t22","titre":"Longueur : a / aa (pàk)","items":[
+{"id":"t22-1","th":"ปัก","ro":"pàk","fr":"planter, broder","tone":"l"},
+{"id":"t22-2","th":"ปาก","ro":"pàak","fr":"bouche","tone":"l"}]},
+{"id":"t23","titre":"Tons : muu","items":[
+{"id":"t23-1","th":"หมู่","ro":"mùu","fr":"groupe","tone":"l"},
+{"id":"t23-2","th":"หมู","ro":"mǔu","fr":"porc","tone":"r"}]},
+{"id":"t24","titre":"Tons : yaa","items":[
+{"id":"t24-1","th":"ยา","ro":"yaa","fr":"médicament","tone":"m"},
+{"id":"t24-2","th":"อย่า","ro":"yàa","fr":"ne... pas ! (interdiction)","tone":"l"},
+{"id":"t24-3","th":"ย่า","ro":"yâa","fr":"grand-mère paternelle","tone":"f"}]},
+{"id":"t25","titre":"Tons : paa","items":[
+{"id":"t25-1","th":"ปา","ro":"paa","fr":"lancer","tone":"m"},
+{"id":"t25-2","th":"ป่า","ro":"pàa","fr":"forêt","tone":"l"},
+{"id":"t25-3","th":"ป้า","ro":"pâa","fr":"tante","tone":"f"}]},
+{"id":"t26","titre":"Tons : kɛɛ","items":[
+{"id":"t26-1","th":"แก","ro":"kɛɛ","fr":"tu (familier)","tone":"m"},
+{"id":"t26-2","th":"แก่","ro":"kɛ̀ɛ","fr":"vieux, âgé","tone":"l"},
+{"id":"t26-3","th":"แก้","ro":"kɛ̂ɛ","fr":"réparer, corriger","tone":"f"}]},
+{"id":"t27","titre":"Initiale : ng / n","items":[
+{"id":"t27-1","th":"งาน","ro":"ngaan","fr":"travail, fête","tone":"m"},
+{"id":"t27-2","th":"นาน","ro":"naan","fr":"longtemps","tone":"m"}]},
+{"id":"t28","titre":"Voyelles : ʉ / u","items":[
+{"id":"t28-1","th":"ถึง","ro":"thʉ̌ng","fr":"arriver à","tone":"r"},
+{"id":"t28-2","th":"ถุง","ro":"thǔng","fr":"sac","tone":"r"}]},
+{"id":"t29","titre":"Voyelles : əə / i / e / ɛɛ","items":[
+{"id":"t29-1","th":"เปิด","ro":"pə̀ət","fr":"ouvrir","tone":"l"},
+{"id":"t29-2","th":"ปิด","ro":"pìt","fr":"fermer","tone":"l"},
+{"id":"t29-3","th":"เป็ด","ro":"pèt","fr":"canard","tone":"l"},
+{"id":"t29-4","th":"แปด","ro":"pɛ̀ɛt","fr":"huit","tone":"l"}]},
+{"id":"t30","titre":"Finales : -k / -p / -t","items":[
+{"id":"t30-1","th":"รัก","ro":"rák","fr":"aimer","tone":"h"},
+{"id":"t30-2","th":"รับ","ro":"ráp","fr":"recevoir","tone":"h"},
+{"id":"t30-3","th":"รัด","ro":"rát","fr":"serrer","tone":"h"}]},
+{"id":"t31","titre":"Finales : -n / -ng / -m","items":[
+{"id":"t31-1","th":"นาน","ro":"naan","fr":"longtemps","tone":"m"},
+{"id":"t31-2","th":"นาง","ro":"naang","fr":"dame","tone":"m"},
+{"id":"t31-3","th":"นาม","ro":"naam","fr":"nom","tone":"m"}]},
+{"id":"t32","titre":"Tons : chai","items":[
+{"id":"t32-1","th":"ใช่","ro":"châi","fr":"c'est ça","tone":"f"},
+{"id":"t32-2","th":"ใช้","ro":"chái","fr":"utiliser","tone":"h"}]},
+{"id":"t33","titre":"Tons : nii","items":[
+{"id":"t33-1","th":"นี่","ro":"nîi","fr":"ceci","tone":"f"},
+{"id":"t33-2","th":"นี้","ro":"níi","fr":"ce...-ci","tone":"h"},
+{"id":"t33-3","th":"หนี","ro":"nǐi","fr":"fuir","tone":"r"}]},
+{"id":"t34","titre":"Tons : khao","items":[
+{"id":"t34-1","th":"เข้า","ro":"khâo","fr":"entrer","tone":"f"},
+{"id":"t34-2","th":"เค้า","ro":"kháo","fr":"il, elle (parlé)","tone":"h"},
+{"id":"t34-3","th":"เขา","ro":"khǎo","fr":"montagne","tone":"r"}]},
+{"id":"t35","titre":"Tons : nɔɔng","items":[
+{"id":"t35-1","th":"น้อง","ro":"nɔ́ɔng","fr":"cadet","tone":"h"},
+{"id":"t35-2","th":"หนอง","ro":"nɔ̌ɔng","fr":"marais","tone":"r"}]},
+{"id":"t36","titre":"Tons : rɔɔi","items":[
+{"id":"t36-1","th":"รอย","ro":"rɔɔi","fr":"trace","tone":"m"},
+{"id":"t36-2","th":"ร้อย","ro":"rɔ́ɔi","fr":"cent","tone":"h"}]},
+{"id":"t37","titre":"Tons : maa","items":[
+{"id":"t37-1","th":"มา","ro":"maa","fr":"venir","tone":"m"},
+{"id":"t37-2","th":"ม้า","ro":"máa","fr":"cheval","tone":"h"},
+{"id":"t37-3","th":"หมา","ro":"mǎa","fr":"chien","tone":"r"}]},
+{"id":"t38","titre":"Tons : naa","items":[
+{"id":"t38-1","th":"นา","ro":"naa","fr":"rizière","tone":"m"},
+{"id":"t38-2","th":"หน้า","ro":"nâa","fr":"visage ; prochain","tone":"f"},
+{"id":"t38-3","th":"น้า","ro":"náa","fr":"oncle ou tante maternel cadet","tone":"h"},
+{"id":"t38-4","th":"หนา","ro":"nǎa","fr":"épais","tone":"r"}]},
+{"id":"t39","titre":"Tons : mai","items":[
+{"id":"t39-1","th":"ไมล์","ro":"mai","fr":"mile","tone":"m"},
+{"id":"t39-2","th":"ใหม่","ro":"mài","fr":"nouveau","tone":"l"},
+{"id":"t39-3","th":"ไม่","ro":"mâi","fr":"ne pas","tone":"f"},
+{"id":"t39-4","th":"มั้ย","ro":"mái","fr":"particule de question (parlé)","tone":"h"},
+{"id":"t39-5","th":"ไหม","ro":"mǎi","fr":"soie","tone":"r"}]}
+]}

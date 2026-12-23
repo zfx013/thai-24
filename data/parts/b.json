@@ -1,0 +1,1610 @@
+{
+ "items": [
+  {
+   "id": "d04-01",
+   "th": "เอาอันนี้ครับ",
+   "ro": "ao an-níi khráp",
+   "fr": "je prends celui-ci",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ao = prendre, vouloir ; à dire en montrant du doigt",
+   "day": 4
+  },
+  {
+   "id": "d04-02",
+   "th": "ผัดกะเพราหมู",
+   "ro": "phàt kà-phrao mǔu",
+   "fr": "sauté au basilic et au porc",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mǔu = porc ; on dit souvent kà-phrao tout court, servi sur du riz",
+   "day": 4
+  },
+  {
+   "id": "d04-03",
+   "th": "ข้าวผัดกุ้งหนึ่งจาน",
+   "ro": "khâao-phàt kûng nʉ̀ng jaan",
+   "fr": "un riz sauté aux crevettes",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : riz sauté + crevette + un + assiette ; nom, nombre, classificateur",
+   "day": 4
+  },
+  {
+   "id": "d04-04",
+   "th": "ก๋วยเตี๋ยวสองชาม",
+   "ro": "kǔai-tǐao sɔ̌ɔng chaam",
+   "fr": "deux soupes de nouilles",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "chaam = bol ; le nombre vient après le plat",
+   "day": 4
+  },
+  {
+   "id": "d04-05",
+   "th": "ไม่เผ็ดครับ",
+   "ro": "mâi phèt khráp",
+   "fr": "pas épicé",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "phèt avec souffle ; pèt sans souffle = canard",
+   "day": 4
+  },
+  {
+   "id": "d04-06",
+   "th": "เผ็ดน้อย",
+   "ro": "phèt nɔ́ɔi",
+   "fr": "peu épicé",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "nɔ́ɔi = peu ; reste souvent relevé pour un Français",
+   "day": 4
+  },
+  {
+   "id": "d04-07",
+   "th": "เผ็ดปกติ",
+   "ro": "phèt pà-kà-tì",
+   "fr": "épicé normal",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "pà-kà-tì = normal, c'est-à-dire le niveau thaï : fort",
+   "day": 4
+  },
+  {
+   "id": "d04-08",
+   "th": "ไม่ใส่พริกครับ",
+   "ro": "mâi sài phrík khráp",
+   "fr": "sans piment",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "patron mâi sài + ingrédient = sans…",
+   "day": 4
+  },
+  {
+   "id": "d04-09",
+   "th": "ใส่ถุงครับ",
+   "ro": "sài thǔng khráp",
+   "fr": "à emporter",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : mettre en sachet",
+   "day": 4
+  },
+  {
+   "id": "d04-10",
+   "th": "กินที่นี่ครับ",
+   "ro": "kin thîi-nîi khráp",
+   "fr": "sur place",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : manger ici",
+   "day": 4
+  },
+  {
+   "id": "d04-11",
+   "th": "ข้าว",
+   "ro": "khâao",
+   "fr": "riz",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "voyelle longue ; khâo bref = entrer",
+   "day": 4
+  },
+  {
+   "id": "d04-12",
+   "th": "ไก่",
+   "ro": "kài",
+   "fr": "poulet",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "k sans souffle ; avec souffle, khài = œuf",
+   "day": 4
+  },
+  {
+   "id": "d04-13",
+   "th": "ไข่",
+   "ro": "khài",
+   "fr": "œuf",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "khài-daao = œuf au plat",
+   "day": 4
+  },
+  {
+   "id": "d04-14",
+   "th": "ส้มตำ",
+   "ro": "sôm-tam",
+   "fr": "salade de papaye verte pimentée",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "plat de l'Isan, très épicé par défaut",
+   "day": 4
+  },
+  {
+   "id": "d04-15",
+   "th": "อร่อยมากเลยครับ",
+   "ro": "à-rɔ̀i mâak ləəi khráp",
+   "fr": "c'est vraiment délicieux",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "souvent prononcé à-lɔ̀i ; fait toujours plaisir au vendeur",
+   "day": 4
+  },
+  {
+   "id": "d05-01",
+   "th": "น้ำเปล่า",
+   "ro": "nám-plào",
+   "fr": "eau plate",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "náam seul est long ; bref (nám-) en tête de mot composé",
+   "day": 5
+  },
+  {
+   "id": "d05-02",
+   "th": "น้ำแข็ง",
+   "ro": "nám-khɛ̌ng",
+   "fr": "glaçons",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "mot à mot : eau dure",
+   "day": 5
+  },
+  {
+   "id": "d05-03",
+   "th": "กาแฟเย็น",
+   "ro": "kaa-fɛɛ yen",
+   "fr": "café glacé",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "yen = froid ; très sucré par défaut",
+   "day": 5
+  },
+  {
+   "id": "d05-04",
+   "th": "ชาเย็น",
+   "ro": "chaa yen",
+   "fr": "thé thaï glacé",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "thé orange au lait concentré",
+   "day": 5
+  },
+  {
+   "id": "d05-05",
+   "th": "ขอเบียร์ขวดนึงครับ",
+   "ro": "khɔ̌ɔ bia khùat nʉng khráp",
+   "fr": "une bière, s'il vous plaît",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khùat = bouteille ; nʉng = forme parlée de nʉ̀ng, placée après le classificateur",
+   "day": 5
+  },
+  {
+   "id": "d05-06",
+   "th": "ไม่ใส่น้ำตาล",
+   "ro": "mâi sài nám-taan",
+   "fr": "sans sucre",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "nám-taan = sucre",
+   "day": 5
+  },
+  {
+   "id": "d05-07",
+   "th": "หวานน้อย",
+   "ro": "wǎan nɔ́ɔi",
+   "fr": "peu sucré",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "à dire en commandant un café ou un thé",
+   "day": 5
+  },
+  {
+   "id": "d05-08",
+   "th": "หวาน เค็ม เปรี้ยว",
+   "ro": "wǎan khem prîao",
+   "fr": "sucré, salé, acide",
+   "dom": "manger",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "trois mots séparés, dans cet ordre",
+   "day": 5
+  },
+  {
+   "id": "d05-09",
+   "th": "หิวข้าว",
+   "ro": "hǐu khâao",
+   "fr": "j'ai faim",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : avoir faim de riz",
+   "day": 5
+  },
+  {
+   "id": "d05-10",
+   "th": "หิวน้ำ",
+   "ro": "hǐu náam",
+   "fr": "j'ai soif",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : avoir faim d'eau",
+   "day": 5
+  },
+  {
+   "id": "d05-11",
+   "th": "อิ่มแล้วครับ",
+   "ro": "ìm lɛ́ɛo khráp",
+   "fr": "je suis rassasié",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "façon polie de refuser qu'on te resserve",
+   "day": 5
+  },
+  {
+   "id": "d05-12",
+   "th": "เช็กบิลด้วยครับ",
+   "ro": "chék-bin dûai khráp",
+   "fr": "l'addition, s'il vous plaît",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "au restaurant ; au stand de rue : kèp tang dûai khráp",
+   "day": 5
+  },
+  {
+   "id": "d05-13",
+   "th": "ขออีกแก้วครับ",
+   "ro": "khɔ̌ɔ ìik kɛ̂ɛo khráp",
+   "fr": "encore un verre",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ìik = encore ; remplace kɛ̂ɛo par khùat pour une bouteille",
+   "day": 5
+  },
+  {
+   "id": "d05-14",
+   "th": "อันนี้อะไรครับ",
+   "ro": "an-níi à-rai khráp",
+   "fr": "c'est quoi, ce plat ?",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "à dire en montrant le plat",
+   "day": 5
+  },
+  {
+   "id": "d05-15",
+   "th": "ผมแพ้ถั่วครับ",
+   "ro": "phǒm phɛ́ɛ thùa khráp",
+   "fr": "je suis allergique aux cacahuètes",
+   "dom": "manger",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "phɛ́ɛ = être allergique à ; je ne mange pas de… = mâi kin + aliment",
+   "day": 5
+  },
+  {
+   "id": "d06-01",
+   "th": "ไปสยามครับ",
+   "ro": "pai sà-yǎam khráp",
+   "fr": "à Siam, s'il vous plaît (taxi)",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "patron pai + lieu + khráp",
+   "day": 6
+  },
+  {
+   "id": "d06-02",
+   "th": "ไปได้มั้ยครับ",
+   "ro": "pai dâai mái khráp",
+   "fr": "vous y allez ? (taxi)",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "un taxi peut refuser la course ; réponse : dâai ou mâi pai",
+   "day": 6
+  },
+  {
+   "id": "d06-03",
+   "th": "เปิดมิเตอร์ด้วยครับ",
+   "ro": "pə̀ət mí-tə̂ə dûai khráp",
+   "fr": "mettez le compteur",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : ouvrir le compteur ; à dire avant de démarrer",
+   "day": 6
+  },
+  {
+   "id": "d06-04",
+   "th": "เลี้ยวซ้าย",
+   "ro": "líao sáai",
+   "fr": "tournez à gauche",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sáai = gauche",
+   "day": 6
+  },
+  {
+   "id": "d06-05",
+   "th": "เลี้ยวขวา",
+   "ro": "líao khwǎa",
+   "fr": "tournez à droite",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khwǎa = droite, ton montant",
+   "day": 6
+  },
+  {
+   "id": "d06-06",
+   "th": "ตรงไป",
+   "ro": "trong pai",
+   "fr": "tout droit",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "day": 6
+  },
+  {
+   "id": "d06-07",
+   "th": "จอดตรงนี้ครับ",
+   "ro": "jɔ̀ɔt trong-níi khráp",
+   "fr": "arrêtez-vous ici",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jɔ̀ɔt = se garer, s'arrêter",
+   "day": 6
+  },
+  {
+   "id": "d06-08",
+   "th": "ตรงนี้ได้เลยครับ",
+   "ro": "trong-níi dâai ləəi khráp",
+   "fr": "ici, c'est bon",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : ici, possible tout de suite",
+   "day": 6
+  },
+  {
+   "id": "d06-09",
+   "th": "ไกลมั้ยครับ",
+   "ro": "klai mái khráp",
+   "fr": "c'est loin ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "klai ton moyen = loin ; klâi ton descendant = près",
+   "day": 6
+  },
+  {
+   "id": "d06-10",
+   "th": "ใช้เวลาเท่าไหร่ครับ",
+   "ro": "chái wee-laa thâo-rài khráp",
+   "fr": "ça prend combien de temps ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : utiliser temps combien",
+   "day": 6
+  },
+  {
+   "id": "d06-11",
+   "th": "รถติด",
+   "ro": "rót tìt",
+   "fr": "embouteillage",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : voitures collées ; tu l'entendras tous les jours",
+   "day": 6
+  },
+  {
+   "id": "d06-12",
+   "th": "รีบหน่อยครับ",
+   "ro": "rîip nɔ̀i khráp",
+   "fr": "plus vite, je suis pressé",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rîip = se dépêcher",
+   "day": 6
+  },
+  {
+   "id": "d06-13",
+   "th": "ขับช้าๆ หน่อยครับ",
+   "ro": "khàp cháa-cháa nɔ̀i khráp",
+   "fr": "roulez doucement, s'il vous plaît",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "utile en moto-taxi",
+   "day": 6
+  },
+  {
+   "id": "d06-14",
+   "th": "ขึ้นทางด่วนครับ",
+   "ro": "khʉ̂n thaang-dùan khráp",
+   "fr": "prenez l'autoroute",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "le péage est à ta charge ; pour refuser : mâi khʉ̂n khráp",
+   "day": 6
+  },
+  {
+   "id": "d06-15",
+   "th": "ไม่ต้องทอนครับ",
+   "ro": "mâi tɔ̂ng thɔɔn khráp",
+   "fr": "gardez la monnaie",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : pas besoin de rendre la monnaie",
+   "day": 6
+  },
+  {
+   "id": "d07-01",
+   "th": "ห้องน้ำอยู่ที่ไหนครับ",
+   "ro": "hɔ̂ng-náam yùu thîi-nǎi khráp",
+   "fr": "où sont les toilettes ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "patron lieu + yùu thîi-nǎi = où est… ?",
+   "day": 7
+  },
+  {
+   "id": "d07-02",
+   "th": "สถานีรถไฟฟ้า",
+   "ro": "sà-thǎa-nii rót-fai-fáa",
+   "fr": "station de métro aérien (BTS)",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "sà-thǎa-nii = station ; rót-fai-fáa = train électrique",
+   "day": 7
+  },
+  {
+   "id": "d07-03",
+   "th": "เซเว่น",
+   "ro": "see-wên",
+   "fr": "7-Eleven",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "repère le plus courant pour donner une adresse",
+   "day": 7
+  },
+  {
+   "id": "d07-04",
+   "th": "ตลาด",
+   "ro": "tà-làat",
+   "fr": "marché",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 7
+  },
+  {
+   "id": "d07-05",
+   "th": "ห้าง",
+   "ro": "hâang",
+   "fr": "centre commercial",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 7
+  },
+  {
+   "id": "d07-06",
+   "th": "โรงแรม",
+   "ro": "roong-rɛɛm",
+   "fr": "hôtel",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "souvent prononcé loong-lɛɛm",
+   "day": 7
+  },
+  {
+   "id": "d07-07",
+   "th": "สนามบิน",
+   "ro": "sà-nǎam-bin",
+   "fr": "aéroport",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 7
+  },
+  {
+   "id": "d07-08",
+   "th": "ใกล้",
+   "ro": "klâi",
+   "fr": "près, proche",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "ton descendant ; klai ton moyen = loin, le sens opposé",
+   "day": 7
+  },
+  {
+   "id": "d07-09",
+   "th": "อยู่ข้างๆ เซเว่น",
+   "ro": "yùu khâang-khâang see-wên",
+   "fr": "c'est à côté du 7-Eleven",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khâang-khâang = juste à côté",
+   "day": 7
+  },
+  {
+   "id": "d07-10",
+   "th": "ตรงข้าม",
+   "ro": "trong-khâam",
+   "fr": "en face",
+   "dom": "transport",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "suivi du lieu : trong-khâam roong-rɛɛm = en face de l'hôtel",
+   "day": 7
+  },
+  {
+   "id": "d07-11",
+   "th": "ลงสถานีไหนครับ",
+   "ro": "long sà-thǎa-nii nǎi khráp",
+   "fr": "je descends à quelle station ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "long = descendre ; descendre à… = long + nom de la station",
+   "day": 7
+  },
+  {
+   "id": "d07-12",
+   "th": "ทางออกไหนครับ",
+   "ro": "thaang-ɔ̀ɔk nǎi khráp",
+   "fr": "quelle sortie ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "les sorties du BTS sont numérotées",
+   "day": 7
+  },
+  {
+   "id": "d07-13",
+   "th": "เดินไปได้มั้ยครับ",
+   "ro": "dəən pai dâai mái khráp",
+   "fr": "on peut y aller à pied ?",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "dəən = marcher",
+   "day": 7
+  },
+  {
+   "id": "d07-14",
+   "th": "หลงทางครับ",
+   "ro": "lǒng thaang khráp",
+   "fr": "je suis perdu",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : se tromper de chemin",
+   "day": 7
+  },
+  {
+   "id": "d07-15",
+   "th": "เดินห้านาที",
+   "ro": "dəən hâa naa-thii",
+   "fr": "cinq minutes à pied",
+   "dom": "transport",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "réponse fréquente quand tu demandes ton chemin ; naa-thii = minute",
+   "day": 7
+  },
+  {
+   "id": "d14-01",
+   "th": "ลองได้มั้ยครับ",
+   "ro": "lɔɔng dâai mái khráp",
+   "fr": "je peux essayer ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "lɔɔng = essayer",
+   "day": 14
+  },
+  {
+   "id": "d14-02",
+   "th": "ใหญ่ไป",
+   "ro": "yài pai",
+   "fr": "trop grand",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "adjectif + pai = trop…",
+   "day": 14
+  },
+  {
+   "id": "d14-03",
+   "th": "เล็กไป",
+   "ro": "lék pai",
+   "fr": "trop petit",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "day": 14
+  },
+  {
+   "id": "d14-04",
+   "th": "มีไซส์อื่นมั้ยครับ",
+   "ro": "mii sái ʉ̀ʉn mái khráp",
+   "fr": "vous avez une autre taille ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sái vient de l'anglais size ; ʉ̀ʉn = autre",
+   "day": 14
+  },
+  {
+   "id": "d14-05",
+   "th": "มีสีอื่นมั้ยครับ",
+   "ro": "mii sǐi ʉ̀ʉn mái khráp",
+   "fr": "vous avez une autre couleur ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sǐi = couleur",
+   "day": 14
+  },
+  {
+   "id": "d14-06",
+   "th": "สีดำ สีขาว",
+   "ro": "sǐi dam sǐi khǎao",
+   "fr": "noir, blanc",
+   "dom": "shopping",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "on met sǐi devant chaque couleur",
+   "day": 14
+  },
+  {
+   "id": "d14-07",
+   "th": "สีแดง สีฟ้า สีเขียว",
+   "ro": "sǐi dɛɛng sǐi fáa sǐi khǐao",
+   "fr": "rouge, bleu ciel, vert",
+   "dom": "shopping",
+   "type": "mot",
+   "reg": "neutre",
+   "day": 14
+  },
+  {
+   "id": "d14-08",
+   "th": "ขอดูก่อนนะครับ",
+   "ro": "khɔ̌ɔ duu kɔ̀ɔn ná khráp",
+   "fr": "je regarde seulement",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : laissez-moi d'abord regarder",
+   "day": 14
+  },
+  {
+   "id": "d14-09",
+   "th": "ลดได้มั้ยครับ",
+   "ro": "lót dâai mái khráp",
+   "fr": "vous faites un prix ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "lót = baisser ; seulement au marché, avec le sourire",
+   "day": 14
+  },
+  {
+   "id": "d14-10",
+   "th": "ซื้อสองอัน ลดได้มั้ย",
+   "ro": "sʉ́ʉ sɔ̌ɔng an lót dâai mái",
+   "fr": "si j'en prends deux, vous baissez ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sʉ́ʉ = acheter ; pour des vêtements, dire sɔ̌ɔng tua",
+   "day": 14
+  },
+  {
+   "id": "d14-11",
+   "th": "ลดสุดได้เท่าไหร่ครับ",
+   "ro": "lót sùt dâai thâo-rài khráp",
+   "fr": "c'est quoi, votre dernier prix ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : baisser au maximum, possible combien",
+   "day": 14
+  },
+  {
+   "id": "d14-12",
+   "th": "โอเค เอาครับ",
+   "ro": "oo-khee ao khráp",
+   "fr": "d'accord, je prends",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "une fois le prix accepté, on achète",
+   "day": 14
+  },
+  {
+   "id": "d14-13",
+   "th": "แพงไป ไม่เอาครับ",
+   "ro": "phɛɛng pai mâi ao khráp",
+   "fr": "trop cher, je laisse",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "à dire en souriant, puis s'éloigner",
+   "day": 14
+  },
+  {
+   "id": "d14-14",
+   "th": "สวยมากเลย",
+   "ro": "sǔai mâak ləəi",
+   "fr": "c'est très beau",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sǔai ton montant ; suai ton moyen = la poisse",
+   "day": 14
+  },
+  {
+   "id": "d14-15",
+   "th": "มีอันใหม่มั้ยครับ",
+   "ro": "mii an mài mái khráp",
+   "fr": "vous en avez un neuf ?",
+   "dom": "shopping",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "pour ne pas repartir avec l'article d'exposition",
+   "day": 14
+  },
+  {
+   "id": "d17-01",
+   "th": "ปวดหัว",
+   "ro": "pùat hǔa",
+   "fr": "j'ai mal à la tête",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "patron pùat + partie du corps",
+   "day": 17
+  },
+  {
+   "id": "d17-02",
+   "th": "ไม่สบายครับ",
+   "ro": "mâi sà-baai khráp",
+   "fr": "je suis malade",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : pas bien",
+   "day": 17
+  },
+  {
+   "id": "d17-03",
+   "th": "ร้านขายยา",
+   "ro": "ráan-khǎai-yaa",
+   "fr": "pharmacie",
+   "dom": "urgences",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "mot à mot : boutique qui vend des médicaments",
+   "day": 17
+  },
+  {
+   "id": "d17-04",
+   "th": "โรงพยาบาล",
+   "ro": "roong-phá-yaa-baan",
+   "fr": "hôpital",
+   "dom": "urgences",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "en parlé rapide : roong-baan",
+   "day": 17
+  },
+  {
+   "id": "d17-05",
+   "th": "ยา",
+   "ro": "yaa",
+   "fr": "médicament",
+   "dom": "urgences",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "ton moyen ; yàa ton bas = ne… pas !",
+   "day": 17
+  },
+  {
+   "id": "d17-06",
+   "th": "ปวดท้อง",
+   "ro": "pùat thɔ́ɔng",
+   "fr": "j'ai mal au ventre",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "thɔ́ɔng = ventre ; thɔ́ɔng-sǐa = diarrhée",
+   "day": 17
+  },
+  {
+   "id": "d17-07",
+   "th": "เป็นไข้",
+   "ro": "pen khâi",
+   "fr": "j'ai de la fièvre",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "khâi ton descendant ; khài ton bas = œuf",
+   "day": 17
+  },
+  {
+   "id": "d17-08",
+   "th": "มือถือหาย",
+   "ro": "mʉʉ-thʉ̌ʉ hǎai",
+   "fr": "j'ai perdu mon téléphone",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "hǎai = avoir disparu",
+   "day": 17
+  },
+  {
+   "id": "d17-09",
+   "th": "กระเป๋าตังค์หาย",
+   "ro": "krà-pǎo-tang hǎai",
+   "fr": "j'ai perdu mon portefeuille",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "krà-pǎo = sac ; tang = argent, familier",
+   "day": 17
+  },
+  {
+   "id": "d17-10",
+   "th": "ช่วยด้วย",
+   "ro": "chûai dûai",
+   "fr": "au secours, aidez-moi !",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "à crier ; pour un simple coup de main : chûai nɔ̀i dâai mái khráp",
+   "day": 17
+  },
+  {
+   "id": "d17-11",
+   "th": "เรียกตำรวจให้หน่อยครับ",
+   "ro": "rîak tam-rùat hâi nɔ̀i khráp",
+   "fr": "appelez la police, s'il vous plaît",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rîak = appeler ; hâi = pour moi",
+   "day": 17
+  },
+  {
+   "id": "d17-12",
+   "th": "อันนี้เสียครับ",
+   "ro": "an-níi sǐa khráp",
+   "fr": "ça ne marche pas",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sǐa = en panne, abîmé",
+   "day": 17
+  },
+  {
+   "id": "d17-13",
+   "th": "ระวังนะครับ",
+   "ro": "rá-wang ná khráp",
+   "fr": "faites attention",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rá-wang seul, crié = attention !",
+   "day": 17
+  },
+  {
+   "id": "d17-14",
+   "th": "ไม่มีปัญหา",
+   "ro": "mâi mii pan-hǎa",
+   "fr": "pas de problème",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "pan-hǎa = problème",
+   "day": 17
+  },
+  {
+   "id": "d17-15",
+   "th": "ขอโทษจริงๆ ครับ",
+   "ro": "khɔ̌ɔ-thôot jing-jing khráp",
+   "fr": "je suis vraiment désolé",
+   "dom": "urgences",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jing-jing = vraiment ; pour une vraie faute, sans hausser le ton",
+   "day": 17
+  },
+  {
+   "id": "d19-01",
+   "th": "จองไว้แล้วครับ",
+   "ro": "jɔɔng wái lɛ́ɛo khráp",
+   "fr": "j'ai une réservation",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "jɔɔng = réserver",
+   "day": 19
+  },
+  {
+   "id": "d19-02",
+   "th": "กุญแจห้อง",
+   "ro": "kun-jɛɛ hɔ̂ng",
+   "fr": "clé de la chambre",
+   "dom": "logement",
+   "type": "mot",
+   "reg": "neutre",
+   "note": "pour une carte magnétique on dit bàt, ou key card à l'anglaise",
+   "day": 19
+  },
+  {
+   "id": "d19-03",
+   "th": "แอร์ไม่เย็นครับ",
+   "ro": "ɛɛ mâi yen khráp",
+   "fr": "la clim ne refroidit pas",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "ɛɛ = clim, de l'anglais air",
+   "day": 19
+  },
+  {
+   "id": "d19-04",
+   "th": "ไวไฟใช้ไม่ได้ครับ",
+   "ro": "waai-faai chái mâi dâai khráp",
+   "fr": "le wifi ne marche pas",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "chái mâi dâai = inutilisable",
+   "day": 19
+  },
+  {
+   "id": "d19-05",
+   "th": "รหัสไวไฟอะไรครับ",
+   "ro": "rá-hàt waai-faai à-rai khráp",
+   "fr": "c'est quoi, le mot de passe du wifi ?",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "rá-hàt = code",
+   "day": 19
+  },
+  {
+   "id": "d19-06",
+   "th": "ซักผ้าได้ที่ไหนครับ",
+   "ro": "sák phâa dâai thîi-nǎi khráp",
+   "fr": "où est-ce que je peux faire laver mon linge ?",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "sák phâa = laver le linge ; les laveries facturent au kilo",
+   "day": 19
+  },
+  {
+   "id": "d19-07",
+   "th": "ต้องคืนห้องกี่โมงครับ",
+   "ro": "tɔ̂ng khʉʉn hɔ̂ng kìi moong khráp",
+   "fr": "le check-out est à quelle heure ?",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "mot à mot : il faut rendre la chambre à quelle heure",
+   "day": 19
+  },
+  {
+   "id": "d19-08",
+   "th": "ฝากกระเป๋าได้มั้ยครับ",
+   "ro": "fàak krà-pǎo dâai mái khráp",
+   "fr": "on peut laisser les bagages ?",
+   "dom": "logement",
+   "type": "phrase",
+   "reg": "neutre",
+   "note": "fàak = confier, laisser en dépôt",
+   "day": 19
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "dial04",
+   "jour": 4,
+   "titre": "Commander au stand de rue",
+   "contexte": "Tu commandes un plat à emporter dans la rue.",
+   "lines": [
+    {
+     "id": "dial04-1",
+     "who": "Vendeuse",
+     "th": "รับอะไรดีคะ",
+     "ro": "ráp à-rai dii khá",
+     "fr": "Qu'est-ce que je vous sers ?"
+    },
+    {
+     "id": "dial04-2",
+     "who": "moi",
+     "th": "เอาผัดกะเพราหมูหนึ่งจานครับ",
+     "ro": "ao phàt kà-phrao mǔu nʉ̀ng jaan khráp",
+     "fr": "Je prends un sauté au basilic et au porc."
+    },
+    {
+     "id": "dial04-3",
+     "who": "Vendeuse",
+     "th": "เผ็ดมั้ยคะ",
+     "ro": "phèt mái khá",
+     "fr": "Épicé ?"
+    },
+    {
+     "id": "dial04-4",
+     "who": "moi",
+     "th": "เผ็ดน้อยครับ",
+     "ro": "phèt nɔ́ɔi khráp",
+     "fr": "Peu épicé."
+    },
+    {
+     "id": "dial04-5",
+     "who": "Vendeuse",
+     "th": "ใส่ไข่ดาวมั้ยคะ",
+     "ro": "sài khài-daao mái khá",
+     "fr": "Je mets un œuf au plat ?"
+    },
+    {
+     "id": "dial04-6",
+     "who": "moi",
+     "th": "ใส่ครับ",
+     "ro": "sài khráp",
+     "fr": "Oui."
+    },
+    {
+     "id": "dial04-7",
+     "who": "Vendeuse",
+     "th": "กินที่นี่หรือใส่ถุงคะ",
+     "ro": "kin thîi-nîi rʉ̌ʉ sài thǔng khá",
+     "fr": "Sur place ou à emporter ?"
+    },
+    {
+     "id": "dial04-8",
+     "who": "moi",
+     "th": "ใส่ถุงครับ",
+     "ro": "sài thǔng khráp",
+     "fr": "À emporter."
+    },
+    {
+     "id": "dial04-9",
+     "who": "Vendeuse",
+     "th": "ห้าสิบบาทค่ะ",
+     "ro": "hâa-sìp bàat khâ",
+     "fr": "Cinquante bahts."
+    },
+    {
+     "id": "dial04-10",
+     "who": "moi",
+     "th": "ขอบคุณครับ",
+     "ro": "khɔ̀ɔp-khun khráp",
+     "fr": "Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial05",
+   "jour": 5,
+   "titre": "Boire un verre et demander l'addition",
+   "contexte": "Au restaurant, tu commandes à boire puis tu paies.",
+   "lines": [
+    {
+     "id": "dial05-1",
+     "who": "Serveuse",
+     "th": "รับน้ำอะไรดีคะ",
+     "ro": "ráp náam à-rai dii khá",
+     "fr": "Qu'est-ce que vous buvez ?"
+    },
+    {
+     "id": "dial05-2",
+     "who": "moi",
+     "th": "ขอเบียร์ขวดนึงครับ",
+     "ro": "khɔ̌ɔ bia khùat nʉng khráp",
+     "fr": "Une bière, s'il vous plaît."
+    },
+    {
+     "id": "dial05-3",
+     "who": "Serveuse",
+     "th": "ใส่น้ำแข็งมั้ยคะ",
+     "ro": "sài nám-khɛ̌ng mái khá",
+     "fr": "Avec des glaçons ?"
+    },
+    {
+     "id": "dial05-4",
+     "who": "moi",
+     "th": "ไม่ใส่ครับ",
+     "ro": "mâi sài khráp",
+     "fr": "Non, sans."
+    },
+    {
+     "id": "dial05-5",
+     "who": "Serveuse",
+     "th": "อาหารอร่อยมั้ยคะ",
+     "ro": "aa-hǎan à-rɔ̀i mái khá",
+     "fr": "Le repas est bon ?"
+    },
+    {
+     "id": "dial05-6",
+     "who": "moi",
+     "th": "อร่อยมากครับ อิ่มแล้ว",
+     "ro": "à-rɔ̀i mâak khráp ìm lɛ́ɛo",
+     "fr": "Très bon. Je suis rassasié."
+    },
+    {
+     "id": "dial05-7",
+     "who": "Serveuse",
+     "th": "รับอะไรเพิ่มมั้ยคะ",
+     "ro": "ráp à-rai phə̂əm mái khá",
+     "fr": "Vous prenez autre chose ?"
+    },
+    {
+     "id": "dial05-8",
+     "who": "moi",
+     "th": "ไม่เอาแล้วครับ เช็กบิลด้วยครับ",
+     "ro": "mâi ao lɛ́ɛo khráp chék-bin dûai khráp",
+     "fr": "Non, c'est tout. L'addition, s'il vous plaît."
+    },
+    {
+     "id": "dial05-9",
+     "who": "Serveuse",
+     "th": "ทั้งหมดสามร้อยยี่สิบบาทค่ะ",
+     "ro": "tháng-mòt sǎam rɔ́ɔi yîi-sìp bàat khâ",
+     "fr": "Ça fait 320 bahts en tout."
+    },
+    {
+     "id": "dial05-10",
+     "who": "moi",
+     "th": "นี่ครับ ขอบคุณครับ",
+     "ro": "nîi khráp khɔ̀ɔp-khun khráp",
+     "fr": "Voilà. Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial06",
+   "jour": 6,
+   "titre": "Prendre un taxi",
+   "contexte": "Tu arrêtes un taxi pour aller à Siam.",
+   "lines": [
+    {
+     "id": "dial06-1",
+     "who": "moi",
+     "th": "ไปสยามได้มั้ยครับ",
+     "ro": "pai sà-yǎam dâai mái khráp",
+     "fr": "Vous allez à Siam ?"
+    },
+    {
+     "id": "dial06-2",
+     "who": "Chauffeur",
+     "th": "ได้ครับ ขึ้นมาเลย",
+     "ro": "dâai khráp khʉ̂n maa ləəi",
+     "fr": "Oui, montez."
+    },
+    {
+     "id": "dial06-3",
+     "who": "moi",
+     "th": "เปิดมิเตอร์ด้วยครับ",
+     "ro": "pə̀ət mí-tə̂ə dûai khráp",
+     "fr": "Mettez le compteur, s'il vous plaît."
+    },
+    {
+     "id": "dial06-4",
+     "who": "Chauffeur",
+     "th": "รถติดมากเลย ขึ้นทางด่วนมั้ยครับ",
+     "ro": "rót tìt mâak ləəi khʉ̂n thaang-dùan mái khráp",
+     "fr": "Ça bouchonne beaucoup. On prend l'autoroute ?"
+    },
+    {
+     "id": "dial06-5",
+     "who": "moi",
+     "th": "ไม่ขึ้นครับ ใช้เวลาเท่าไหร่ครับ",
+     "ro": "mâi khʉ̂n khráp chái wee-laa thâo-rài khráp",
+     "fr": "Non. Ça prend combien de temps ?"
+    },
+    {
+     "id": "dial06-6",
+     "who": "Chauffeur",
+     "th": "ประมาณครึ่งชั่วโมงครับ",
+     "ro": "prà-maan khrʉ̂ng chûa-moong khráp",
+     "fr": "Environ une demi-heure."
+    },
+    {
+     "id": "dial06-7",
+     "who": "moi",
+     "th": "เลี้ยวซ้าย แล้วจอดตรงนี้ครับ",
+     "ro": "líao sáai lɛ́ɛo jɔ̀ɔt trong-níi khráp",
+     "fr": "À gauche, puis arrêtez-vous ici."
+    },
+    {
+     "id": "dial06-8",
+     "who": "Chauffeur",
+     "th": "ร้อยยี่สิบบาทครับ",
+     "ro": "rɔ́ɔi yîi-sìp bàat khráp",
+     "fr": "Cent vingt bahts."
+    },
+    {
+     "id": "dial06-9",
+     "who": "moi",
+     "th": "ไม่ต้องทอนครับ",
+     "ro": "mâi tɔ̂ng thɔɔn khráp",
+     "fr": "Gardez la monnaie."
+    },
+    {
+     "id": "dial06-10",
+     "who": "Chauffeur",
+     "th": "ขอบคุณครับ",
+     "ro": "khɔ̀ɔp-khun khráp",
+     "fr": "Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial07",
+   "jour": 7,
+   "titre": "Demander son chemin",
+   "contexte": "Tu cherches la station de BTS pour aller à Siam.",
+   "lines": [
+    {
+     "id": "dial07-1",
+     "who": "moi",
+     "th": "ขอโทษครับ สถานีรถไฟฟ้าอยู่ที่ไหนครับ",
+     "ro": "khɔ̌ɔ-thôot khráp sà-thǎa-nii rót-fai-fáa yùu thîi-nǎi khráp",
+     "fr": "Excusez-moi, où est la station de BTS ?"
+    },
+    {
+     "id": "dial07-2",
+     "who": "Passante",
+     "th": "ตรงไป แล้วเลี้ยวขวาค่ะ",
+     "ro": "trong pai lɛ́ɛo líao khwǎa khâ",
+     "fr": "Tout droit, puis à droite."
+    },
+    {
+     "id": "dial07-3",
+     "who": "moi",
+     "th": "ไกลมั้ยครับ เดินไปได้มั้ยครับ",
+     "ro": "klai mái khráp dəən pai dâai mái khráp",
+     "fr": "C'est loin ? On peut y aller à pied ?"
+    },
+    {
+     "id": "dial07-4",
+     "who": "Passante",
+     "th": "ไม่ไกลค่ะ เดินห้านาที อยู่ข้างๆ ห้างค่ะ",
+     "ro": "mâi klai khâ dəən hâa naa-thii yùu khâang-khâang hâang khâ",
+     "fr": "Ce n'est pas loin. Cinq minutes à pied, c'est à côté du centre commercial."
+    },
+    {
+     "id": "dial07-5",
+     "who": "moi",
+     "th": "ไปสยาม ลงสถานีไหนครับ",
+     "ro": "pai sà-yǎam long sà-thǎa-nii nǎi khráp",
+     "fr": "Pour Siam, je descends à quelle station ?"
+    },
+    {
+     "id": "dial07-6",
+     "who": "Passante",
+     "th": "ลงสถานีสยามค่ะ ไม่ต้องเปลี่ยนสาย",
+     "ro": "long sà-thǎa-nii sà-yǎam khâ mâi tɔ̂ng plìan sǎai",
+     "fr": "Descendez à la station Siam. Pas besoin de changer de ligne."
+    },
+    {
+     "id": "dial07-7",
+     "who": "moi",
+     "th": "ขอบคุณมากครับ",
+     "ro": "khɔ̀ɔp-khun mâak khráp",
+     "fr": "Merci beaucoup."
+    },
+    {
+     "id": "dial07-8",
+     "who": "Passante",
+     "th": "ไม่เป็นไรค่ะ",
+     "ro": "mâi-pen-rai khâ",
+     "fr": "De rien."
+    }
+   ]
+  },
+  {
+   "id": "dial14",
+   "jour": 14,
+   "titre": "Négocier un tee-shirt au marché",
+   "contexte": "Au marché, tu veux un haut et tu négocies le prix.",
+   "lines": [
+    {
+     "id": "dial14-1",
+     "who": "moi",
+     "th": "เสื้อตัวนี้เท่าไหร่ครับ",
+     "ro": "sʉ̂a tua níi thâo-rài khráp",
+     "fr": "Ce haut, c'est combien ?"
+    },
+    {
+     "id": "dial14-2",
+     "who": "Vendeuse",
+     "th": "สามร้อยค่ะ ลองได้นะคะ",
+     "ro": "sǎam rɔ́ɔi khâ lɔɔng dâai ná khá",
+     "fr": "Trois cents. Vous pouvez essayer."
+    },
+    {
+     "id": "dial14-3",
+     "who": "moi",
+     "th": "เล็กไป มีไซส์อื่นมั้ยครับ",
+     "ro": "lék pai mii sái ʉ̀ʉn mái khráp",
+     "fr": "Trop petit. Vous avez une autre taille ?"
+    },
+    {
+     "id": "dial14-4",
+     "who": "Vendeuse",
+     "th": "มีค่ะ เอาสีอะไรคะ",
+     "ro": "mii khâ ao sǐi à-rai khá",
+     "fr": "Oui. Vous voulez quelle couleur ?"
+    },
+    {
+     "id": "dial14-5",
+     "who": "moi",
+     "th": "สีดำครับ ลดได้มั้ยครับ",
+     "ro": "sǐi dam khráp lót dâai mái khráp",
+     "fr": "Noir. Vous faites un prix ?"
+    },
+    {
+     "id": "dial14-6",
+     "who": "Vendeuse",
+     "th": "ลดไม่ได้ค่ะ ถูกแล้วค่ะ",
+     "ro": "lót mâi dâai khâ thùuk lɛ́ɛo khâ",
+     "fr": "Je ne peux pas baisser, c'est déjà pas cher."
+    },
+    {
+     "id": "dial14-7",
+     "who": "moi",
+     "th": "ซื้อสองตัว ลดได้มั้ยครับ",
+     "ro": "sʉ́ʉ sɔ̌ɔng tua lót dâai mái khráp",
+     "fr": "Si j'en prends deux, vous baissez ?"
+    },
+    {
+     "id": "dial14-8",
+     "who": "Vendeuse",
+     "th": "สองตัวห้าร้อยห้าสิบค่ะ",
+     "ro": "sɔ̌ɔng tua hâa rɔ́ɔi hâa-sìp khâ",
+     "fr": "Les deux pour 550."
+    },
+    {
+     "id": "dial14-9",
+     "who": "moi",
+     "th": "โอเค เอาครับ",
+     "ro": "oo-khee ao khráp",
+     "fr": "D'accord, je prends."
+    },
+    {
+     "id": "dial14-10",
+     "who": "Vendeuse",
+     "th": "ขอบคุณค่ะ ใส่ถุงมั้ยคะ",
+     "ro": "khɔ̀ɔp-khun khâ sài thǔng mái khá",
+     "fr": "Merci. Je vous mets un sac ?"
+    }
+   ]
+  },
+  {
+   "id": "dial17",
+   "jour": 17,
+   "titre": "À la pharmacie",
+   "contexte": "Tu es malade et tu vas à la pharmacie.",
+   "lines": [
+    {
+     "id": "dial17-1",
+     "who": "Pharmacienne",
+     "th": "สวัสดีค่ะ เป็นอะไรคะ",
+     "ro": "sà-wàt-dii khâ pen à-rai khá",
+     "fr": "Bonjour. Qu'est-ce qui ne va pas ?"
+    },
+    {
+     "id": "dial17-2",
+     "who": "moi",
+     "th": "ไม่สบายครับ ปวดท้อง",
+     "ro": "mâi sà-baai khráp pùat thɔ́ɔng",
+     "fr": "Je suis malade. J'ai mal au ventre."
+    },
+    {
+     "id": "dial17-3",
+     "who": "Pharmacienne",
+     "th": "ท้องเสียมั้ยคะ",
+     "ro": "thɔ́ɔng-sǐa mái khá",
+     "fr": "Vous avez la diarrhée ?"
+    },
+    {
+     "id": "dial17-4",
+     "who": "moi",
+     "th": "ครับ เป็นไข้ด้วยครับ",
+     "ro": "khráp pen khâi dûai khráp",
+     "fr": "Oui. J'ai de la fièvre aussi."
+    },
+    {
+     "id": "dial17-5",
+     "who": "Pharmacienne",
+     "th": "เป็นตั้งแต่เมื่อไหร่คะ",
+     "ro": "pen tâng-tɛ̀ɛ mʉ̂a-rài khá",
+     "fr": "Depuis quand ?"
+    },
+    {
+     "id": "dial17-6",
+     "who": "moi",
+     "th": "ตั้งแต่เมื่อคืนครับ มียามั้ยครับ",
+     "ro": "tâng-tɛ̀ɛ mʉ̂a-khʉʉn khráp mii yaa mái khráp",
+     "fr": "Depuis cette nuit. Vous avez un médicament ?"
+    },
+    {
+     "id": "dial17-7",
+     "who": "Pharmacienne",
+     "th": "มีค่ะ กินหลังอาหาร วันละสามครั้งค่ะ",
+     "ro": "mii khâ kin lǎng aa-hǎan wan lá sǎam khráng khâ",
+     "fr": "Oui. À prendre après les repas, trois fois par jour."
+    },
+    {
+     "id": "dial17-8",
+     "who": "moi",
+     "th": "เท่าไหร่ครับ",
+     "ro": "thâo-rài khráp",
+     "fr": "C'est combien ?"
+    },
+    {
+     "id": "dial17-9",
+     "who": "Pharmacienne",
+     "th": "แปดสิบบาทค่ะ ถ้าไม่หาย ไปโรงพยาบาลนะคะ",
+     "ro": "pɛ̀ɛt-sìp bàat khâ thâa mâi hǎai pai roong-phá-yaa-baan ná khá",
+     "fr": "Quatre-vingts bahts. Si ça ne passe pas, allez à l'hôpital."
+    },
+    {
+     "id": "dial17-10",
+     "who": "moi",
+     "th": "ขอบคุณครับ",
+     "ro": "khɔ̀ɔp-khun khráp",
+     "fr": "Merci."
+    }
+   ]
+  },
+  {
+   "id": "dial19",
+   "jour": 19,
+   "titre": "Arriver à l'hôtel",
+   "contexte": "Tu arrives à la réception de ton hôtel.",
+   "lines": [
+    {
+     "id": "dial19-1",
+     "who": "moi",
+     "th": "สวัสดีครับ จองไว้แล้วครับ",
+     "ro": "sà-wàt-dii khráp jɔɔng wái lɛ́ɛo khráp",
+     "fr": "Bonjour, j'ai une réservation."
+    },
+    {
+     "id": "dial19-2",
+     "who": "Réceptionniste",
+     "th": "ขอพาสปอร์ตด้วยค่ะ",
+     "ro": "khɔ̌ɔ pháat-sà-pɔ̀ɔt dûai khâ",
+     "fr": "Votre passeport, s'il vous plaît."
+    },
+    {
+     "id": "dial19-3",
+     "who": "moi",
+     "th": "นี่ครับ",
+     "ro": "nîi khráp",
+     "fr": "Voilà."
+    },
+    {
+     "id": "dial19-4",
+     "who": "Réceptionniste",
+     "th": "นี่กุญแจห้องค่ะ ห้องอยู่ชั้นสามค่ะ",
+     "ro": "nîi kun-jɛɛ hɔ̂ng khâ hɔ̂ng yùu chán sǎam khâ",
+     "fr": "Voici la clé. La chambre est au troisième étage."
+    },
+    {
+     "id": "dial19-5",
+     "who": "moi",
+     "th": "รหัสไวไฟอะไรครับ",
+     "ro": "rá-hàt waai-faai à-rai khráp",
+     "fr": "C'est quoi, le mot de passe du wifi ?"
+    },
+    {
+     "id": "dial19-6",
+     "who": "Réceptionniste",
+     "th": "รหัสอยู่ในห้องค่ะ",
+     "ro": "rá-hàt yùu nai hɔ̂ng khâ",
+     "fr": "Le code est dans la chambre."
+    },
+    {
+     "id": "dial19-7",
+     "who": "moi",
+     "th": "ต้องคืนห้องกี่โมงครับ",
+     "ro": "tɔ̂ng khʉʉn hɔ̂ng kìi moong khráp",
+     "fr": "Le check-out est à quelle heure ?"
+    },
+    {
+     "id": "dial19-8",
+     "who": "Réceptionniste",
+     "th": "ก่อนเที่ยงค่ะ",
+     "ro": "kɔ̀ɔn thîang khâ",
+     "fr": "Avant midi."
+    },
+    {
+     "id": "dial19-9",
+     "who": "moi",
+     "th": "ฝากกระเป๋าได้มั้ยครับ",
+     "ro": "fàak krà-pǎo dâai mái khráp",
+     "fr": "On peut laisser les bagages ?"
+    },
+    {
+     "id": "dial19-10",
+     "who": "Réceptionniste",
+     "th": "ได้ค่ะ ฝากไว้ที่นี่ได้เลยค่ะ",
+     "ro": "dâai khâ fàak wái thîi-nîi dâai ləəi khâ",
+     "fr": "Oui, vous pouvez les laisser ici."
+    }
+   ]
+  }
+ ]
+}
