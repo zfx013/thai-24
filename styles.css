@@ -86,3 +86,11 @@ textarea{min-height:110px}
 table.tones{width:100%;border-collapse:collapse;font-size:.92rem}
 table.tones td{padding:6px 4px;border-top:1px solid var(--line)}
 @media (min-width:800px){main{padding-top:28px}}
+
+/* quiz corrigés par l'app */
+.verdict{font-weight:700;margin-top:6px}.verdict.ok{color:var(--ok)}.verdict.ko{color:var(--bad)}
+.build{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;width:100%;padding:8px;border:1px dashed var(--line);border-radius:12px;align-items:center}
+.build.good{border-color:var(--ok);border-style:solid}.build.wrong{border-color:var(--bad);border-style:solid}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+button.word{min-height:0;padding:9px 13px;border-radius:12px;font-weight:700;color:var(--acc);font-size:1.05rem}
+button.word:disabled{opacity:.25}

@@ -95,19 +95,39 @@ async function loadData() {
 }
 const dayMeta = (n = dayN()) => D.meta.days.find(d => d.n === n) || { n, titre: `Jour ${n}` };
 
-/* ---------- audio ---------- */
-let cur = null;
-function play(id, th, rate = 1) {
+/* ---------- audio ----------
+   Un seul lecteur pour toute l'app : un son à la fois, jamais de chevauchement. Sur iPhone, réutiliser le même
+   élément est aussi ce qui permet d'enchaîner les sons sans nouveau toucher.
+   `scene` change dès qu'on quitte ce qui est à l'écran : les suites en cours s'arrêtent d'elles-mêmes. */
+const player = new Audio(); player.preservesPitch = true;
+let gen = 0, curDone = null, scene = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function stopSound(except) {
+  gen++; player.pause();
+  if (curDone) { const d = curDone; curDone = null; d(false); }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('audio').forEach(a => { if (a !== except) a.pause(); });
+}
+/* tout arrêter : son, suite de sons, enregistrement en cours */
+function halt() {
+  scene++; stopSound();
+  if (rec && rec.state === 'recording') { rec.drop = true; rec.stop(); }
+  if (trec && trec.state === 'recording') { trec.quiet = true; trec.stop(); }
+}
+/* joue un son ; la promesse rend true s'il est allé au bout, false s'il a été coupé */
+function playSrc(src, th, rate = 1) {
+  stopSound(); const g = gen;
   return new Promise(res => {
-    if (cur) { cur.pause(); cur = null; }
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    const a = new Audio(`audio/${id}.m4a`);
-    a.playbackRate = rate; a.preservesPitch = true; cur = a;
-    a.onended = res;
-    a.onerror = () => tts(th, rate).then(res);
-    a.play().catch(() => tts(th, rate).then(res));
+    curDone = res;
+    const end = ok => { if (g !== gen) return; gen++; curDone = null; res(ok); };
+    const fallback = () => { if (g !== gen) return; th ? tts(th, rate).then(() => end(true)) : end(false); };
+    player.onended = () => end(true); player.onerror = fallback;
+    player.src = src; player.defaultPlaybackRate = rate; player.playbackRate = rate;
+    const pr = player.play();
+    if (pr) pr.catch(e => { if (g !== gen || (e && e.name === 'AbortError')) return; e && e.name === 'NotAllowedError' ? end(false) : fallback(); });
   });
 }
+const play = (id, th, rate = 1) => playSrc(`audio/${id}.m4a`, th, rate);
 function tts(th, rate = 1) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !th) return res();
@@ -115,23 +135,28 @@ function tts(th, rate = 1) {
     u.onend = res; u.onerror = res; speechSynthesis.speak(u);
   });
 }
+/* un lecteur de la page (hymne chanté, tests enregistrés) coupe tout le reste quand il démarre */
+document.addEventListener('play', e => { if (e.target !== player && e.target.tagName === 'AUDIO') { scene++; stopSound(e.target); } }, true);
 /* enregistrement de sa propre voix */
 let rec = null, recUrl = null;
 async function toggleRec(btn) {
   if (rec && rec.state === 'recording') { rec.stop(); return; }
+  halt(); const s = scene;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = []; rec = new MediaRecorder(stream);
-    rec.ondataavailable = e => chunks.push(e.data);
-    rec.onstop = () => {
+    if (s !== scene) { stream.getTracks().forEach(t => t.stop()); return; }
+    const chunks = [], r = rec = new MediaRecorder(stream);
+    r.ondataavailable = e => chunks.push(e.data);
+    r.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
+      if (r.drop) return;
       if (recUrl) URL.revokeObjectURL(recUrl);
-      recUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
-      btn.classList.remove('on'); btn.textContent = '● Réenregistrer';
+      recUrl = URL.createObjectURL(new Blob(chunks, { type: r.mimeType }));
+      if (btn.isConnected) { btn.classList.remove('on'); btn.textContent = '● Réenregistrer'; }
       const p = $('[data-act=myplay]'); if (p) p.disabled = false;
-      new Audio(recUrl).play();
+      playSrc(recUrl);
     };
-    rec.start(); btn.classList.add('on'); btn.textContent = '■ Stop';
+    r.start(); btn.classList.add('on'); btn.textContent = '■ Stop';
   } catch (e) { alertBox('Micro indisponible. Autorise le micro pour cette page (il faut une adresse en https ou localhost).'); }
 }
 function alertBox(msg) { const d = document.createElement('div'); d.className = 'card'; d.style.borderColor = 'var(--bad)'; d.textContent = msg; $('#view').prepend(d); setTimeout(() => d.remove(), 6000); }
@@ -197,32 +222,64 @@ function vToday() {
     ${m.conseil ? `<div class="card small"><b>Conseil du jour.</b> ${esc(m.conseil)}</div>` : ''}`, 'today');
 }
 
-/* ----- Révisions (rappel actif : français → dire en thaï) ----- */
+/* ----- Révisions : des exercices corrigés par l'app (plus d'auto-évaluation) -----
+   choose : français → choisir le thaï ; hear : audio → choisir le sens ; build : remettre les mots de la phrase dans l'ordre.
+   Juste du premier coup = la carte monte d'un cran ; faux = elle repart de zéro et revient dans la séance. */
 function vRev() {
   const q = dueItems().map(i => i.id);
   if (!q.length) { if (learned().length) markTask('rev'); return render(`${back()}<h1>Révisions</h1><div class="card center"><p>Rien à réviser pour l'instant. ${learned().length ? 'Tu es à jour.' : 'Commence par les nouveaux mots.'}</p><a class="btn primary" href="#/new">Nouveaux mots</a></div>`, 'today'); }
-  ctx = { mode: 'rev', q, total: q.length, done: 0, shown: false };
+  ctx = { mode: 'rev', q, total: q.length, done: 0, miss: 0 };
   drawFlash();
+}
+const toks = ro => ro.trim().split(/\s+/);
+/* mauvaises réponses plausibles : même domaine, même longueur, déjà vues de préférence */
+function distractors(it, n) {
+  const k = toks(it.ro).length, out = [], fr = new Set([it.fr]), ro = new Set([it.ro]);
+  const cand = D.items.filter(x => x.id !== it.id && (S.srs[x.id] || (x.day || 1) <= dayN()))
+    .map(x => [x, (x.dom === it.dom ? 0 : 2) + Math.abs(toks(x.ro).length - k) * 1.5 + Math.abs(x.ro.length - it.ro.length) / 6 + (S.srs[x.id] ? 0 : 3) + Math.random() * 1.5])
+    .sort((a, b) => a[1] - b[1]);
+  for (const [x] of cand) { if (out.length >= n) break; if (fr.has(x.fr) || ro.has(x.ro)) continue; fr.add(x.fr); ro.add(x.ro); out.push(x); }
+  return out;
 }
 function drawFlash() {
   if (!ctx.q.length) {
     if (ctx.mode === 'rev') markTask('rev');
     if (ctx.mode === 'test') return learnNext();
-    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues.</p><a class="btn primary" href="#/">Retour au programme</a></div>`, 'today');
+    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues${ctx.miss ? `, ${ctx.miss} erreur${ctx.miss > 1 ? 's' : ''} retravaillée${ctx.miss > 1 ? 's' : ''}` : ', sans erreur'}.</p><a class="btn primary" href="#/">Retour au programme</a></div>`, 'today');
   }
-  const it = byId[ctx.q[0]];
-  render(`${back()}
-    <div class="bar"><i style="width:${Math.round(ctx.done / ctx.total * 100)}%"></i></div>
-    <div class="small mut">${ctx.mode === 'test' ? 'Mini-test' : 'Révisions'} · reste ${ctx.q.length}</div>
-    <div class="flash">
-      <div class="mut small">Dis-le en thaï, à voix haute</div>
-      <div class="fr">${esc(it.fr)}</div>
-      ${ctx.shown ? `<div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}` : ''}
-    </div>
-    ${ctx.shown ? `<div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>
-      <div class="grades">${[['Raté', 0], ['Difficile', 1], ['Bon', 2], ['Facile', 3]].map(([t, g]) => `<button class="r${g}" data-act="grade" data-g="${g}">${t}<small>${nextIvl(it.id, g)}</small></button>`).join('')}</div>`
-      : `<button class="primary wide" data-act="show">Voir la réponse</button>`}`, 'today');
-  if (ctx.shown) play(it.id, it.th);
+  const it = byId[ctx.q[0]], c = S.srs[it.id], step = c ? c.step : -1, t = toks(it.ro);
+  const kind = ctx.mode !== 'test' && t.length >= 3 && (step >= 1 || Math.random() < .5) ? 'build' : ctx.mode === 'test' || Math.random() < .6 ? 'choose' : 'hear';
+  ctx.kind = kind; ctx.ans = it.id; ctx.locked = false; ctx.okLast = null;
+  const head = `${back()}<div class="bar"><i style="width:${Math.round(ctx.done / ctx.total * 100)}%"></i></div><div class="small mut">${ctx.mode === 'test' ? 'Mini-test' : 'Révisions'} · reste ${ctx.q.length}</div>`;
+  if (kind === 'build') {
+    const extra = [...new Set(distractors(it, 4).flatMap(x => toks(x.ro)))].filter(w => !t.includes(w)).slice(0, t.length > 5 ? 2 : 3);
+    let bank; do { bank = shuffle([...t, ...extra]); } while (bank.slice(0, t.length).join(' ') === it.ro);
+    ctx.bank = bank; ctx.sel = [];
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Construis la phrase en thaï</div><div class="fr">${esc(it.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+      <div class="bank" id="bank"></div>
+      <div class="row" id="bbtn" style="margin-top:12px"><button class="ghost" data-act="bclear">Effacer</button><button class="primary grow" data-act="bcheck" disabled>Valider</button></div><div id="nx"></div>`, 'today');
+    return drawBuild();
+  }
+  const opts = shuffle([it, ...distractors(it, 3)]);
+  render(`${head}<div class="flash" style="min-height:150px">${kind === 'hear'
+    ? `<div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div>`
+    : `<div class="mut small">Comment dit-on en thaï ?</div><div class="fr">${esc(it.fr)}</div>`}<div id="fb"></div></div>
+    <div class="opts">${opts.map(o => `<button data-act="qpick" data-id="${esc(o.id)}">${kind === 'hear' ? esc(o.fr) : `<b>${esc(o.ro)}</b>`}</button>`).join('')}</div><div id="nx"></div>`, 'today');
+  if (kind === 'hear') play(it.id, it.th);
+}
+function drawBuild() {
+  $('#ans').innerHTML = ctx.sel.map((k, n) => `<button class="word" data-act="bdel" data-n="${n}">${esc(ctx.bank[k])}</button>`).join('') || '<span class="mut small">Touche les mots dans l\'ordre</span>';
+  $('#bank').innerHTML = ctx.bank.map((w, k) => `<button class="word" data-act="bw" data-k="${k}" ${ctx.sel.includes(k) ? 'disabled' : ''}>${esc(w)}</button>`).join('');
+  const b = $('[data-act=bcheck]'); if (b) b.disabled = !ctx.sel.length;
+}
+/* la réponse est donnée : l'app note, montre la bonne réponse, la fait entendre */
+function settle(ok) {
+  const it = byId[ctx.ans]; ctx.locked = true; ctx.okLast = ok;
+  grade(it.id, ok ? 2 : 0);
+  $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — la bonne réponse :'}</div><div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>${ctx.kind === 'choose' ? '' : `<div class="small">${esc(it.fr)}</div>`}${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+    <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>`;
+  $('#nx').innerHTML = `<p class="center small mut">Répète-le à voix haute, puis continue.</p><button class="primary wide" data-act="qnext">${ok ? 'Suivant' : 'Suivant (elle reviendra)'}</button>`;
+  play(it.id, it.th);
 }
 
 /* ----- Nouveaux éléments : présentation par 5 puis mini-test ----- */
@@ -270,7 +327,7 @@ function drawListen() {
   ctx.ans = it.id; ctx.locked = false;
   render(`${back()}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.q.length * 100)}%"></i></div>
     <div class="flash" style="min-height:140px"><div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div><div id="fb"></div></div>
-    <div class="opts">${opts.map(o => `<button data-act="pick" data-id="${esc(o.id)}">${esc(o.fr)}</button>`).join('')}</div>`, 'today');
+    <div class="opts">${opts.map(o => `<button data-act="pick" data-id="${esc(o.id)}">${esc(o.fr)}</button>`).join('')}</div><div id="nx"></div>`, 'today');
   play(it.id, it.th);
 }
 
@@ -311,7 +368,7 @@ function drawTone() {
   ctx.set = set; ctx.ans = it.id; ctx.it = it; ctx.file = tfile(it.id); ctx.locked = false;
   render(`${back('#/tons')}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.n * 100)}%"></i></div>
     <div class="flash" style="min-height:140px"><div class="mut small">Lequel entends-tu ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="tq">▶ Réécouter</button></div></div>
-    <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${esc(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div>`, 'tons');
+    <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${esc(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div><div id="nx"></div>`, 'tons');
   play(ctx.file, it.th);
 }
 
@@ -447,22 +504,23 @@ async function toggleTest(btn) {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const chunks = [];
     trec = new MediaRecorder(stream);
     trec.ondataavailable = e => chunks.push(e.data);
-    trec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); try { await idbPut(dayN(), new Blob(chunks, { type: trec.mimeType })); markTask('test'); } catch (e) { alertBox("L'enregistrement n'a pas pu être sauvegardé."); } vTest(); };
+    const r = trec; halt(); r.onstop = async () => { stream.getTracks().forEach(t => t.stop()); try { await idbPut(dayN(), new Blob(chunks, { type: r.mimeType })); markTask('test'); } catch (e) { if (!r.quiet) alertBox("L'enregistrement n'a pas pu être sauvegardé."); } if (!r.quiet) vTest(); };
     trec.start(); btn.classList.add('on'); btn.textContent = '■ Terminer';
   } catch (e) { alertBox('Micro indisponible. Autorise le micro pour cette page (il faut une adresse en https ou localhost).'); }
 }
 
 /* ----- Boucle d'écoute de ce qui est déjà appris ----- */
 async function vBoucle() {
-  const L = shuffle(learned()); const token = ctx.loop = {};
+  const L = shuffle(learned()), s = scene;
   render(`${back()}<h1>En fond sonore</h1><div class="flash"><div class="fr" id="lfr"></div><div class="ro" id="lro"></div></div><p class="small mut center">Essaie de dire le thaï avant de l'entendre. Quitte l'écran pour arrêter.</p>`, 'today');
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; L.length && ctx.loop === token; i = (i + 1) % L.length) {
+  for (let i = 0; L.length && s === scene; i = (i + 1) % L.length) {
     const it = L[i]; if (!$('#lfr')) break;
     $('#lfr').textContent = it.fr; $('#lro').textContent = '';
-    await wait(2500); if (ctx.loop !== token) break;
-    $('#lro').textContent = it.ro; await play(it.id, it.th); await wait(700); if (ctx.loop !== token) break;
-    await play(it.id, it.th); await wait(900);
+    await wait(2500); if (s !== scene) break;
+    $('#lro').textContent = it.ro; await play(it.id, it.th); if (s !== scene) break;
+    await wait(700); if (s !== scene) break;
+    await play(it.id, it.th); if (s !== scene) break;
+    await wait(900);
   }
 }
 
@@ -470,6 +528,9 @@ async function vBoucle() {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
+  // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
+  if (!['rec', 'trec', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
     if (user.length < 3 || pass.length < 4) { msg.textContent = 'Identifiant de 3 caractères et mot de passe de 4 caractères au moins.'; return; }
@@ -487,40 +548,60 @@ document.addEventListener('click', async e => {
   if (a === 'rec') return toggleRec(b);
   if (a === 'trec') return toggleTest(b);
   if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); return route(); }
-  if (a === 'myplay') return recUrl && new Audio(recUrl).play();
+  if (a === 'myplay') return recUrl && playSrc(recUrl);
   if (a === 'tplay') return play(b.dataset.id, b.dataset.th);
-  if (a === 'show') { ctx.shown = true; return drawFlash(); }
   if (a === 'play' || a === 'slow') { const x = ctx.mode === 'listen' ? byId[ctx.ans] : it; return x && play(x.id, x.th, a === 'slow' ? 0.7 : 1); }
-  if (a === 'grade') {
-    const g = +b.dataset.g, id = ctx.q.shift(); grade(id, g); ctx.shown = false;
-    if (g === 0) ctx.q.splice(Math.min(3, ctx.q.length), 0, id); else { ctx.done++; if (ctx.mode === 'test') ctx.learn.count++; }
+  if (a === 'qpick') {
+    if (ctx.locked) { const x = byId[b.dataset.id]; return x && play(x.id, x.th); }   // après la réponse, toucher un choix le fait entendre
+    const ok = b.dataset.id === ctx.ans;
+    b.classList.add(ok ? 'good' : 'wrong');
+    const good = view.querySelector(`.opts [data-id="${CSS.escape(ctx.ans)}"]`); if (good) good.classList.add('good');
+    return settle(ok);
+  }
+  if (a === 'bw') { if (ctx.locked) return; ctx.sel.push(+b.dataset.k); return drawBuild(); }
+  if (a === 'bdel') { if (ctx.locked) return; ctx.sel.splice(+b.dataset.n, 1); return drawBuild(); }
+  if (a === 'bclear') { if (ctx.locked) return; ctx.sel = []; return drawBuild(); }
+  if (a === 'bcheck') {
+    if (ctx.locked) return;
+    const ok = ctx.sel.map(k => ctx.bank[k]).join(' ') === byId[ctx.ans].ro;
+    $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
+    return settle(ok);
+  }
+  if (a === 'qnext') {
+    const id = ctx.q.shift();
+    if (ctx.okLast) { ctx.done++; if (ctx.mode === 'test') ctx.learn.count++; } else { ctx.miss = (ctx.miss || 0) + 1; ctx.q.splice(Math.min(3, ctx.q.length), 0, id); }
     return drawFlash();
   }
   if (a === 'pnext') {
     if (++ctx.i < ctx.batch.length) return drawPresent();
-    ctx = { learn: ctx.learn, mode: 'test', q: shuffle(ctx.batch), total: ctx.batch.length, done: 0, shown: false };
+    ctx = { learn: ctx.learn, mode: 'test', q: shuffle(ctx.batch), total: ctx.batch.length, done: 0, miss: 0 };
     return drawFlash();
   }
   if (a === 'stopnew') { if (ctx.learn.count) markTask('new'); location.hash = '#/'; return; }
   if (a === 'pick' || a === 'tpick') {
-    if (ctx.locked) return; ctx.locked = true;
+    if (ctx.locked) { if (a === 'tpick') { const w = ctx.set.items.find(o => o.id === b.dataset.id); if (w) play(tfile(w.id), w.th); } return; }   // après la réponse, toucher un mot le rejoue
+    ctx.locked = true;
     const ok = b.dataset.id === ctx.ans; if (ok) ctx.ok++;
     b.classList.add(ok ? 'good' : 'wrong');
     const good = view.querySelector(`[data-id="${CSS.escape(ctx.ans)}"]`); if (good) good.classList.add('good');
     if (a === 'tpick') { S.tones.n++; if (ok) { S.tones.ok++; S.tones.miss[ctx.set.id] = Math.max(0, (S.tones.miss[ctx.set.id] || 0) - 1); } else S.tones.miss[ctx.set.id] = (S.tones.miss[ctx.set.id] || 0) + 1; save(); }
     else { const x = byId[ctx.ans]; $('#fb').innerHTML = `<div class="ro">${esc(x.ro)}</div><div class="small">${esc(x.fr)}</div>`; if (!ok) grade(x.id, 0); }
-    if (!ok && a === 'tpick') { await play(ctx.file, ctx.it.th); const w = ctx.set.items.find(o => o.id === b.dataset.id); await new Promise(r => setTimeout(r, 350)); await play(tfile(w.id), w.th); }
-    setTimeout(() => { ctx.i++; a === 'pick' ? drawListen() : drawTone(); }, ok ? 700 : 1600);
+    // juste : on enchaîne ; faux : on écoute la différence, puis on passe quand on veut
+    if (ok) { const i0 = ctx.i; setTimeout(() => { if (ctx !== c0 || ctx.i !== i0) return; halt(); ctx.i++; a === 'pick' ? drawListen() : drawTone(); }, 800); return; }
+    $('#nx').innerHTML = `<p class="center small mut">${a === 'tpick' ? 'Écoute la différence : le bon, puis ton choix. Touche un mot pour le réentendre.' : 'Réécoute, puis continue.'}</p><button class="primary wide" data-act="qgo">Suivant</button>`;
+    if (a === 'tpick') { const w = ctx.set.items.find(o => o.id === b.dataset.id); if (!(await play(ctx.file, ctx.it.th)) || s !== scene) return; await wait(350); if (s !== scene) return; play(tfile(w.id), w.th); }
+    else { const x = byId[ctx.ans]; play(x.id, x.th); }
     return;
   }
+  if (a === 'qgo') { ctx.i++; return ctx.mode === 'listen' ? drawListen() : drawTone(); }
   if (a === 'tq') return play(ctx.file, ctx.it.th);
   if (a === 'dplay') { const l = ctx.d.lines[+b.dataset.i]; return play(l.id, l.th); }
-  if (a === 'dall') { for (const l of ctx.d.lines) { await play(l.id, l.th); await new Promise(r => setTimeout(r, 400)); } return; }
+  if (a === 'dall') { for (const l of ctx.d.lines) { await play(l.id, l.th); if (s !== scene) return; await wait(400); if (s !== scene) return; } return; }
   if (a === 'dhide') { ctx.hide = !ctx.hide; return drawDial(); }
   if (a === 'ddone') { markTask('dial'); location.hash = '#/'; return; }
   if (a === 'hmode') return vHymne(b.dataset.m);
   if (a === 'hplay') { const l = D.hymne.lines[+b.dataset.i]; return play(l.id, l.th, 0.85); }
-  if (a === 'hall') { for (const l of D.hymne.lines) { await play(l.id, l.th, 0.85); await new Promise(r => setTimeout(r, 300)); } return; }
+  if (a === 'hall') { for (const l of D.hymne.lines) { await play(l.id, l.th, 0.85); if (s !== scene) return; await wait(300); if (s !== scene) return; } return; }
   if (a === 'hrate') { document.querySelectorAll('.hsong').forEach(x => { x.preservesPitch = true; x.playbackRate = +b.dataset.v; x.defaultPlaybackRate = +b.dataset.v; }); document.querySelectorAll('[data-act=hrate]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (a === 'hreveal') { b.textContent = b.dataset.ro; return; }
   if (a === 'hdone') { markTask('hymne'); location.hash = '#/'; return; }
@@ -544,7 +625,7 @@ document.addEventListener('click', async e => {
 /* ---------- routeur ---------- */
 function route() {
   const [, p, arg] = (location.hash || '#/').split('/');
-  if (cur) { cur.pause(); cur = null; }
+  halt();
   const keep = { cq: ctx.cq, cdom: ctx.cdom }; ctx = keep;
   ({ '': vToday, rev: vRev, new: vNew, ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg) : vDialList(), hymne: () => vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
