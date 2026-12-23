@@ -138,26 +138,30 @@ function tts(th, rate = 1) {
 /* un lecteur de la page (hymne chanté, tests enregistrés) coupe tout le reste quand il démarre */
 document.addEventListener('play', e => { if (e.target !== player && e.target.tagName === 'AUDIO') { scene++; stopSound(e.target); } }, true);
 /* enregistrement de sa propre voix */
-let rec = null, recUrl = null;
+let rec = null, recUrl = null, recStarting = false;
 async function toggleRec(btn) {
+  if (recStarting) return;   // un démarrage est déjà en cours : on ignore le double toucher
   if (rec && rec.state === 'recording') { rec.stop(); return; }
-  halt(); const s = scene;
+  halt(); const s = scene; recStarting = true;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recStarting = false;
     if (s !== scene) { stream.getTracks().forEach(t => t.stop()); return; }
     const chunks = [], r = rec = new MediaRecorder(stream);
     r.ondataavailable = e => chunks.push(e.data);
     r.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      if (r.drop) return;
+      if (r.drop) { if (btn.isConnected) { btn.classList.remove('on'); btn.textContent = "● M'enregistrer"; } return; }
+      const stale = rec !== r || recStarting;   // un nouvel enregistrement a déjà été lancé : ne rien rejouer par-dessus
       if (recUrl) URL.revokeObjectURL(recUrl);
       recUrl = URL.createObjectURL(new Blob(chunks, { type: r.mimeType }));
-      if (btn.isConnected) { btn.classList.remove('on'); btn.textContent = '● Réenregistrer'; }
       const p = $('[data-act=myplay]'); if (p) p.disabled = false;
+      if (stale) return;
+      if (btn.isConnected) { btn.classList.remove('on'); btn.textContent = '● Réenregistrer'; }
       playSrc(recUrl);
     };
     r.start(); btn.classList.add('on'); btn.textContent = '■ Stop';
-  } catch (e) { alertBox('Micro indisponible. Autorise le micro pour cette page (il faut une adresse en https ou localhost).'); }
+  } catch (e) { recStarting = false; alertBox('Micro indisponible. Autorise le micro pour cette page (il faut une adresse en https ou localhost).'); }
 }
 function alertBox(msg) { const d = document.createElement('div'); d.className = 'card'; d.style.borderColor = 'var(--bad)'; d.textContent = msg; $('#view').prepend(d); setTimeout(() => d.remove(), 6000); }
 const recRow = () => `<div class="row" style="justify-content:center"><button class="rec" data-act="rec">● M'enregistrer</button><button data-act="myplay" disabled>▶ Ma voix</button></div>`;
