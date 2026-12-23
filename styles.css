@@ -51,7 +51,7 @@ button.r3{border-color:var(--info);color:var(--info)}
 .tag.fam{color:var(--acc);border-color:var(--acc)} .tag.vul{color:var(--bad);border-color:var(--bad)}
 .bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:8px 0}
 .bar>i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .25s}
-input[type=search],input[type=text],textarea,select{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}
+input[type=search],input[type=text],input[type=password],textarea,select{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}
 textarea{min-height:110px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}

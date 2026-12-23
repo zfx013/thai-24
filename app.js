@@ -30,10 +30,59 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.srs) return s; } catch (e) { }
   return { srs: {}, log: {}, tones: { ok: 0, n: 0, miss: {} }, updated: 0 };
 }
-function save() { S.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); }
+function save() { S.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); schedulePush(); }
 const logDay = (d = today()) => (S.log[d] = S.log[d] || {});
 function markTask(t) { logDay()[t] = true; save(); }
 const workedDays = () => Object.values(S.log).filter(l => l.rev || l.new || l.n).length;
+
+/* ---------- compte et sauvegarde en ligne (Supabase, facultatif) ---------- */
+const CFG = window.THAI24_CONFIG || {}, AKEY = 'thai24.auth';
+const cloud = () => !!(CFG.url && CFG.key);
+let A = null; try { A = JSON.parse(localStorage.getItem(AKEY)); } catch (e) { }
+let syncState = '', pushTimer = null;
+const setAuth = a => { A = a; a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); };
+async function authCall(path, body) {
+  const r = await fetch(CFG.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Erreur ' + r.status);
+  return j;
+}
+const session = j => ({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email });
+async function token() {
+  if (!A) throw new Error('non connecté');
+  if (A.exp - Date.now() < 60000) {
+    try { setAuth(session(await authCall('token?grant_type=refresh_token', { refresh_token: A.refresh }))); }
+    catch (e) { if (navigator.onLine) setAuth(null); throw e; }
+  }
+  return A.access;
+}
+async function rest(method, query, body) {
+  const r = await fetch(CFG.url + '/rest/v1/progress' + query, { method, headers: { apikey: CFG.key, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw new Error('Sauvegarde : erreur ' + r.status);
+  return method === 'GET' ? r.json() : null;
+}
+/* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
+function merge(a, b) {
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, updated: Math.max(a.updated || 0, b.updated || 0) };
+  for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
+  for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
+  return o;
+}
+async function syncNow() {
+  if (!cloud() || !A) return;
+  try {
+    syncState = 'en cours…';
+    const rows = await rest('GET', '?select=data');
+    if (rows[0] && rows[0].data && rows[0].data.srs) { S = merge(S, rows[0].data); localStorage.setItem(KEY, JSON.stringify(S)); }
+    await rest('POST', '', { user_id: A.id, data: S, updated_at: new Date().toISOString() });
+    syncState = 'sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { syncState = navigator.onLine ? String(e.message || e) : 'hors ligne, sera envoyé plus tard'; }
+  const el = $('#syncst'); if (el) el.textContent = syncState;
+}
+function schedulePush() { if (!cloud() || !A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if ((location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
+const accountCard = () => !cloud() ? '' : A ? `<h2>Compte</h2><div class="card"><p>Connecté : <b>${esc(A.email)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
+  : `<h2>Compte</h2><div class="card"><p class="small">Crée un compte pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p><input type="text" id="aem" placeholder="E-mail" autocomplete="email" autocapitalize="off" inputmode="email"><input type="password" id="apw" placeholder="Mot de passe (8 caractères au moins)" style="margin-top:8px" autocomplete="current-password" autocapitalize="off"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button><button data-act="signup">Créer un compte</button></div><p class="small mut" id="amsg"></p></div>`;
 
 /* ---------- données ---------- */
 const D = { tv: null, items: [], meta: { domains: {}, days: [], ressources: [] }, tones: { sets: [] }, dialogues: [], hymne: { lines: [], links: [] }, culture: [] };
@@ -349,6 +398,7 @@ function vPlus() {
   render(`<h1>Plus</h1>
     <div class="hero"><div class="stat"><div class="num">${L}</div><div class="small mut">appris sur ${D.items.length}</div></div><div class="stat"><div class="num">${mature}</div><div class="small mut">bien ancrés</div></div><div class="stat"><div class="num">${days}</div><div class="small mut">jours travaillés</div></div></div>
     <div class="card"><div class="task"><a href="#/dial">Tous les dialogues</a><a class="go" href="#/dial">›</a></div><div class="task"><a href="#/culture">Fiches culture</a><a class="go" href="#/culture">›</a></div><div class="task"><a href="#/programme">Le programme des ${PROG_DAYS} jours</a><a class="go" href="#/programme">›</a></div><div class="task"><a href="#/ressources">Quoi regarder et écouter</a><a class="go" href="#/ressources">›</a></div><div class="task"><a href="#/test">Mes tests oraux</a><a class="go" href="#/test">›</a></div><div class="task"><a href="#/plan">Mes moments de la journée</a><a class="go" href="#/plan">›</a></div></div>
+    ${accountCard()}
     <h2>Hors ligne</h2>
     <div class="card"><p class="small">Télécharge tout l'audio dans l'appareil pour utiliser l'app sans réseau.</p><button data-act="dl">Télécharger l'audio</button> <span id="dlst" class="small mut"></span></div>
     <h2>Passer d'un appareil à l'autre</h2>
@@ -421,6 +471,19 @@ async function vBoucle() {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
+  if (a === 'login' || a === 'signup') {
+    const email = $('#aem').value.trim(), password = $('#apw').value, msg = $('#amsg');
+    if (!email || password.length < 8) { msg.textContent = 'Entre ton e-mail et un mot de passe de 8 caractères au moins.'; return; }
+    b.disabled = true; msg.textContent = '…';
+    try {
+      let j = a === 'signup' ? await authCall('signup', { email, password }) : await authCall('token?grant_type=password', { email, password });
+      if (!j.access_token) { msg.textContent = 'Compte créé. Ouvre le lien reçu par e-mail pour le confirmer, puis reviens te connecter.'; b.disabled = false; return; }
+      setAuth(session(j)); await syncNow(); vPlus();
+    } catch (e) { msg.textContent = /invalid/i.test(e.message) ? 'E-mail ou mot de passe incorrect.' : /fetch|network/i.test(e.message) ? 'Connexion impossible. Vérifie le réseau.' : e.message; b.disabled = false; }
+    return;
+  }
+  if (a === 'logout') { setAuth(null); return vPlus(); }
+  if (a === 'syncnow') { await syncNow(); return vPlus(); }
   if (a === 'rec') return toggleRec(b);
   if (a === 'trec') return toggleTest(b);
   if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); return route(); }
@@ -486,5 +549,5 @@ function route() {
   ({ '': vToday, rev: vRev, new: vNew, ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg) : vDialList(), hymne: () => vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
-loadData().then(route);
+loadData().then(route).then(() => syncNow()).then(() => { if (cloud() && A && (location.hash || '#/') === '#/') route(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
