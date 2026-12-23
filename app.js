@@ -35,31 +35,28 @@ const logDay = (d = today()) => (S.log[d] = S.log[d] || {});
 function markTask(t) { logDay()[t] = true; save(); }
 const workedDays = () => Object.values(S.log).filter(l => l.rev || l.new || l.n).length;
 
-/* ---------- compte et sauvegarde en ligne (Supabase, facultatif) ---------- */
-const CFG = window.THAI24_CONFIG || {}, AKEY = 'thai24.auth';
-const cloud = () => !!(CFG.url && CFG.key);
+/* ---------- compte et sauvegarde en ligne ----------
+   Volontairement basique : identifiant + mot de passe donnent une clé (empreinte SHA-256), et la progression
+   est rangée sous cette clé dans textdb.online, un service gratuit de stockage de texte. Aucune donnée
+   personnelle n'y est envoyée, seulement l'état des révisions. La copie locale reste la référence. */
+const STORE = 'https://textdb.online', AKEY = 'thai24.compte';
 let A = null; try { A = JSON.parse(localStorage.getItem(AKEY)); } catch (e) { }
 let syncState = '', pushTimer = null;
 const setAuth = a => { A = a; a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); };
-async function authCall(path, body) {
-  const r = await fetch(CFG.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Erreur ' + r.status);
-  return j;
+async function accountKey(user, pass) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('thai24|' + user.trim().toLowerCase() + '|' + pass));
+  return 't24' + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 44);
 }
-const session = j => ({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email });
-async function token() {
-  if (!A) throw new Error('non connecté');
-  if (A.exp - Date.now() < 60000) {
-    try { setAuth(session(await authCall('token?grant_type=refresh_token', { refresh_token: A.refresh }))); }
-    catch (e) { if (navigator.onLine) setAuth(null); throw e; }
-  }
-  return A.access;
-}
-async function rest(method, query, body) {
-  const r = await fetch(CFG.url + '/rest/v1/progress' + query, { method, headers: { apikey: CFG.key, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: body && JSON.stringify(body) });
+async function cloudGet(key) {
+  const r = await fetch(`${STORE}/${key}?t=${Date.now()}`, { cache: 'no-store' });
   if (!r.ok) throw new Error('Sauvegarde : erreur ' + r.status);
-  return method === 'GET' ? r.json() : null;
+  const t = (await r.text()).trim(); if (!t) return null;
+  try { const d = JSON.parse(t); return d && d.srs ? d : null; } catch (e) { return null; }
+}
+async function cloudPut(key, data) {
+  const r = await fetch(STORE + '/update', { method: 'POST', body: new URLSearchParams({ key, value: JSON.stringify(data) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.status !== 1) throw new Error('Sauvegarde refusée');
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
@@ -69,20 +66,22 @@ function merge(a, b) {
   return o;
 }
 async function syncNow() {
-  if (!cloud() || !A) return;
+  if (!A) return null;
+  let found = false;
   try {
     syncState = 'en cours…';
-    const rows = await rest('GET', '?select=data');
-    if (rows[0] && rows[0].data && rows[0].data.srs) { S = merge(S, rows[0].data); localStorage.setItem(KEY, JSON.stringify(S)); }
-    await rest('POST', '', { user_id: A.id, data: S, updated_at: new Date().toISOString() });
+    const remote = await cloudGet(A.key); found = !!remote;
+    if (remote) { S = merge(S, remote); localStorage.setItem(KEY, JSON.stringify(S)); }
+    await cloudPut(A.key, S);
     syncState = 'sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  } catch (e) { syncState = navigator.onLine ? String(e.message || e) : 'hors ligne, sera envoyé plus tard'; }
+  } catch (e) { syncState = navigator.onLine ? 'sauvegarde impossible pour le moment' : 'hors ligne, sera envoyé plus tard'; found = null; }
   const el = $('#syncst'); if (el) el.textContent = syncState;
+  return found;
 }
-function schedulePush() { if (!cloud() || !A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if ((location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
-const accountCard = () => !cloud() ? '' : A ? `<h2>Compte</h2><div class="card"><p>Connecté : <b>${esc(A.email)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
-  : `<h2>Compte</h2><div class="card"><p class="small">Crée un compte pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p><input type="text" id="aem" placeholder="E-mail" autocomplete="email" autocapitalize="off" inputmode="email"><input type="password" id="apw" placeholder="Mot de passe (8 caractères au moins)" style="margin-top:8px" autocomplete="current-password" autocapitalize="off"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button><button data-act="signup">Créer un compte</button></div><p class="small mut" id="amsg"></p></div>`;
+function schedulePush() { if (!A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if (A && (location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
+const accountCard = () => A ? `<h2>Compte</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
+  : `<h2>Compte</h2><div class="card"><p class="small">Choisis un identifiant et un mot de passe : ta progression est sauvegardée en ligne. Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
 
 /* ---------- données ---------- */
 const D = { tv: null, items: [], meta: { domains: {}, days: [], ressources: [] }, tones: { sets: [] }, dialogues: [], hymne: { lines: [], links: [] }, culture: [] };
@@ -471,15 +470,16 @@ async function vBoucle() {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
-  if (a === 'login' || a === 'signup') {
-    const email = $('#aem').value.trim(), password = $('#apw').value, msg = $('#amsg');
-    if (!email || password.length < 8) { msg.textContent = 'Entre ton e-mail et un mot de passe de 8 caractères au moins.'; return; }
+  if (a === 'login') {
+    const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
+    if (user.length < 3 || pass.length < 4) { msg.textContent = 'Identifiant de 3 caractères et mot de passe de 4 caractères au moins.'; return; }
     b.disabled = true; msg.textContent = '…';
-    try {
-      let j = a === 'signup' ? await authCall('signup', { email, password }) : await authCall('token?grant_type=password', { email, password });
-      if (!j.access_token) { msg.textContent = 'Compte créé. Ouvre le lien reçu par e-mail pour le confirmer, puis reviens te connecter.'; b.disabled = false; return; }
-      setAuth(session(j)); await syncNow(); vPlus();
-    } catch (e) { msg.textContent = /invalid/i.test(e.message) ? 'E-mail ou mot de passe incorrect.' : /fetch|network/i.test(e.message) ? 'Connexion impossible. Vérifie le réseau.' : e.message; b.disabled = false; }
+    const had = learned().length;
+    setAuth({ user, key: await accountKey(user, pass) });
+    const found = await syncNow();
+    if (found === null) { setAuth(null); msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
+    vPlus();
+    alertBox(found ? `Progression retrouvée : ${learned().length} mots et phrases.` : `Nouveau compte « ${user} » créé${had ? ' avec la progression de cet appareil' : ''}. Si tu avais déjà un compte, vérifie l'identifiant et le mot de passe.`);
     return;
   }
   if (a === 'logout') { setAuth(null); return vPlus(); }
@@ -549,5 +549,5 @@ function route() {
   ({ '': vToday, rev: vRev, new: vNew, ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg) : vDialList(), hymne: () => vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
-loadData().then(route).then(() => syncNow()).then(() => { if (cloud() && A && (location.hash || '#/') === '#/') route(); });
+loadData().then(route).then(() => syncNow()).then(() => { if (A && (location.hash || '#/') === '#/') route(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
