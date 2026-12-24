@@ -994,7 +994,7 @@ document.addEventListener('click', async e => {
   if (a === 'dl') {
     const ids = [...D.items.map(i => i.id), ...D.tones.sets.flatMap(s => s.items.flatMap(i => [i.id, i.id + '.f'])), ...D.dialogues.flatMap(d => d.lines.map(l => l.id)), ...D.hymne.lines.map(l => l.id)];
     const st = $('#dlst'); let n = 0, ko = 0; b.disabled = true;
-    try { const c = await caches.open('thai24-audio-v2'); for (const id of ids) { try { const u = `audio/${id}.m4a`; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); else ko++; } } catch (x) { ko++; } st.textContent = `${++n} / ${ids.length}`; } st.textContent = ko ? `Terminé, ${ko} fichiers manquants` : 'Audio disponible hors ligne ✓'; }
+    try { const c = await caches.open('thai24-audio-v3'); for (const id of ids) { try { const u = `audio/${id}.m4a`; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); else ko++; } } catch (x) { ko++; } st.textContent = `${++n} / ${ids.length}`; } st.textContent = ko ? `Terminé, ${ko} fichiers manquants` : 'Audio disponible hors ligne ✓'; }
     catch (x) { st.textContent = 'Téléchargement impossible dans ce navigateur.'; }
     b.disabled = false; return;
   }
