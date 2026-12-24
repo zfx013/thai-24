@@ -95,3 +95,18 @@ table.tones td{padding:6px 4px;border-top:1px solid var(--line)}
 button.word{min-height:0;padding:9px 13px;border-radius:12px;font-weight:700;color:var(--acc);font-size:1.05rem}
 button.word:disabled{opacity:.25}
 .word-done{font-weight:700;color:var(--acc);font-size:1.1rem}
+
+/* parcours par niveaux */
+.st{color:var(--acc);letter-spacing:2px;white-space:nowrap}.st i{color:var(--line);font-style:normal}
+.task .st{font-size:.8rem;letter-spacing:0;flex:none}
+.bigstars{font-size:2.2rem;letter-spacing:6px;margin:8px 0 2px}
+.path{display:flex;flex-direction:column;gap:16px;padding:10px 0 24px}
+.lvl{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-left:calc(var(--x)*11%)}
+.lvl .disc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.35rem;background:var(--panel);border:3px solid var(--line);flex:none;box-shadow:0 5px 0 #0009}
+.lvl .inf{display:flex;flex-direction:column;min-width:0}
+.lvl .lt{font-size:.82rem;color:var(--mut)}
+.lvl.full .disc{background:var(--ok);border-color:var(--ok);color:#06281a}
+.lvl.cur .disc{background:var(--acc);border-color:var(--acc);color:var(--acc-txt)}
+.lvl.late .disc{border-color:var(--acc);color:var(--acc)}
+.lvl.lock{opacity:.4}
+#tabs a{font-size:.64rem}
