@@ -1,48 +1,350 @@
 {
-  "intro": "Phleng Châat Thai : 8 vers, 75 syllabes, environ 45 secondes chantées. Apprends d'abord les vers en version parlée (les tons y sont justes), puis chante par-dessus la version chorale. En chantant, on suit la mélodie : elle écrase les tons, c'est normal.",
-  "methode": [
-    "Un distique (2 vers) par séance : écoute le parlé, lis le mot à mot, répète.",
-    "Scande en rythme « long-bref » sans musique, puis chante avec la version chorale ralentie.",
-    "Passe en « Premières lettres », puis « Par cœur ». Reprends toujours depuis le vers 1 pour enchaîner.",
-    "Attention aux demi-syllabes brèves que l'orchestre couvre : sà-là, sà-ngòp, phá-lii, thà-lə̌əng, thá-wii, chá-yoo, phà-thai, èek-kà-râat."
-  ],
-  "audio": [
-    { "t": "Chœur sans introduction (enregistrement vers 1950, domaine public)", "file": "audio/hymne-choeur.m4a" },
-    { "t": "Instrumental pour chanter par-dessus (1958, domaine public)", "file": "audio/hymne-instru.m4a" }
-  ],
-  "lines": [
-    { "id": "hy1", "th": "ประเทศไทยรวมเลือดเนื้อชาติเชื้อไทย", "ro": "prà-thêet thai ruam lʉ̂at nʉ́a châat chʉ́a thai",
-      "fr": "La Thaïlande rassemble la chair et le sang du peuple de souche thaïe.",
-      "words": [ {"ro":"prà-thêet","fr":"pays"}, {"ro":"thai","fr":"thaï"}, {"ro":"ruam","fr":"réunir"}, {"ro":"lʉ̂at","fr":"sang"}, {"ro":"nʉ́a","fr":"chair"}, {"ro":"châat","fr":"nation"}, {"ro":"chʉ́a","fr":"lignée"}, {"ro":"thai","fr":"thaïe"} ] },
-    { "id": "hy2", "th": "เป็นประชารัฐ ไผทของไทยทุกส่วน", "ro": "pen prà-chaa-rát phà-thai khɔ̌ɔng thai thúk sùan",
-      "fr": "C'est l'État du peuple ; chaque parcelle de cette terre appartient aux Thaïs.",
-      "words": [ {"ro":"pen","fr":"être"}, {"ro":"prà-chaa","fr":"peuple"}, {"ro":"rát","fr":"État"}, {"ro":"phà-thai","fr":"terre"}, {"ro":"khɔ̌ɔng","fr":"de"}, {"ro":"thai","fr":"Thaïs"}, {"ro":"thúk","fr":"chaque"}, {"ro":"sùan","fr":"partie"} ] },
-    { "id": "hy3", "th": "อยู่ดำรงคงไว้ได้ทั้งมวล", "ro": "yùu dam-rong khong wái dâai tháng muan",
-      "fr": "Elle a su se maintenir et se préserver tout entière,",
-      "words": [ {"ro":"yùu","fr":"demeurer"}, {"ro":"dam-rong","fr":"subsister"}, {"ro":"khong","fr":"rester"}, {"ro":"wái","fr":"garder"}, {"ro":"dâai","fr":"pouvoir"}, {"ro":"tháng","fr":"tout"}, {"ro":"muan","fr":"ensemble"} ] },
-    { "id": "hy4", "th": "ด้วยไทยล้วนหมาย รักสามัคคี", "ro": "dûai thai lúan mǎai rák sǎa-mák-khii",
-      "fr": "parce que les Thaïs, tous, n'aspirent qu'à l'amour et à l'unité.",
-      "words": [ {"ro":"dûai","fr":"grâce à"}, {"ro":"thai","fr":"Thaïs"}, {"ro":"lúan","fr":"tous"}, {"ro":"mǎai","fr":"viser"}, {"ro":"rák","fr":"aimer"}, {"ro":"sǎa-mák-khii","fr":"unité"} ] },
-    { "id": "hy5", "th": "ไทยนี้รักสงบ แต่ถึงรบไม่ขลาด", "ro": "thai níi rák sà-ngòp tɛ̀ɛ thʉ̌ng róp mâi khlàat",
-      "fr": "Les Thaïs aiment la paix, mais au combat ils ne sont pas lâches.",
-      "words": [ {"ro":"thai","fr":"Thaïs"}, {"ro":"níi","fr":"ces"}, {"ro":"rák","fr":"aimer"}, {"ro":"sà-ngòp","fr":"paix"}, {"ro":"tɛ̀ɛ","fr":"mais"}, {"ro":"thʉ̌ng","fr":"quand vient"}, {"ro":"róp","fr":"combattre"}, {"ro":"mâi","fr":"ne pas"}, {"ro":"khlàat","fr":"lâche"} ] },
-    { "id": "hy6", "th": "เอกราชจะไม่ให้ใครข่มขี่", "ro": "èek-kà-râat jà mâi hâi khrai khòm khìi",
-      "fr": "Leur indépendance, ils ne laisseront personne la fouler aux pieds.",
-      "words": [ {"ro":"èek-kà-râat","fr":"indépendance"}, {"ro":"jà","fr":"(futur)"}, {"ro":"mâi","fr":"ne pas"}, {"ro":"hâi","fr":"laisser"}, {"ro":"khrai","fr":"quiconque"}, {"ro":"khòm khìi","fr":"opprimer"} ] },
-    { "id": "hy7", "th": "สละเลือดทุกหยาดเป็นชาติพลี", "ro": "sà-là lʉ̂at thúk yàat pen châat phá-lii",
-      "fr": "Ils verseront jusqu'à la dernière goutte de leur sang en offrande à la nation,",
-      "words": [ {"ro":"sà-là","fr":"sacrifier"}, {"ro":"lʉ̂at","fr":"sang"}, {"ro":"thúk","fr":"chaque"}, {"ro":"yàat","fr":"goutte"}, {"ro":"pen","fr":"comme"}, {"ro":"châat","fr":"nation"}, {"ro":"phá-lii","fr":"offrande"} ] },
-    { "id": "hy8", "th": "เถลิงประเทศชาติไทยทวี มีชัย ชโย", "ro": "thà-lə̌əng prà-thêet châat thai thá-wii mii chai chá-yoo",
-      "fr": "pour élever toujours plus haut la nation thaïe. Victoire ! Hourra !",
-      "words": [ {"ro":"thà-lə̌əng","fr":"élever"}, {"ro":"prà-thêet","fr":"pays"}, {"ro":"châat","fr":"nation"}, {"ro":"thai","fr":"thaïe"}, {"ro":"thá-wii","fr":"croître"}, {"ro":"mii","fr":"avoir"}, {"ro":"chai","fr":"victoire"}, {"ro":"chá-yoo","fr":"hourra"} ] }
-  ],
-  "links": [
-    { "t": "Voix seule, sans musique, tempo lent (OVERDRIVE LIVE)", "url": "https://www.youtube.com/watch?v=Y2CJmTkM1w8" },
-    { "t": "Explication vers par vers en anglais, chant au piano à 9:08 (Thai With Sarah)", "url": "https://www.youtube.com/watch?v=1A7iWJf_YHQ" },
-    { "t": "Leçon pour écoliers thaïs, très lente", "url": "https://www.youtube.com/watch?v=QeHYen0fwwA" },
-    { "t": "En français : traduction (Amm et Christine)", "url": "https://www.youtube.com/watch?v=gjRwPxRb7j4" },
-    { "t": "Version télé de 8 h et 18 h, avec l'annonce parlée", "url": "https://www.youtube.com/watch?v=6gOr72J_7wk" },
-    { "t": "Sans voix, paroles à l'écran, pour chanter par-dessus", "url": "https://www.youtube.com/watch?v=sK1E5MkE1xs" }
-  ],
-  "etiquette": "À 8 h et 18 h, l'hymne passe partout (stations BTS et MRT, parcs, gares, marchés). On s'arrête, debout, immobile et en silence jusqu'à la fin ; pas besoin de chanter, les adultes ne chantent pas. Au cinéma, avant le film, ce n'est pas cet hymne mais l'hymne royal (Sǎnsə̌ən Phrá Baa-rá-mii) : tout le monde se lève. Astuce YouTube : la roue dentée permet de ralentir à 0,75× sans changer la hauteur."
+ "intro": "Phleng Châat Thai : 8 vers, 75 syllabes, environ 45 secondes chantées. Apprends d'abord les vers en version parlée (les tons y sont justes), puis chante par-dessus la version chorale. En chantant, on suit la mélodie : elle écrase les tons, c'est normal.",
+ "methode": [
+  "Un distique (2 vers) par séance : écoute le parlé, lis le mot à mot, répète.",
+  "Scande en rythme « long-bref » sans musique, puis chante avec la version chorale ralentie.",
+  "Passe en « Premières lettres », puis « Par cœur ». Reprends toujours depuis le vers 1 pour enchaîner.",
+  "Attention aux demi-syllabes brèves que l'orchestre couvre : sà-là, sà-ngòp, phá-lii, thà-lə̌əng, thá-wii, chá-yoo, phà-thai, èek-kà-râat."
+ ],
+ "audio": [
+  {
+   "t": "Chœur sans introduction (enregistrement vers 1950, domaine public)",
+   "file": "audio/hymne-choeur.m4a"
+  },
+  {
+   "t": "Instrumental pour chanter par-dessus (1958, domaine public)",
+   "file": "audio/hymne-instru.m4a"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hy1",
+   "th": "ประเทศไทยรวมเลือดเนื้อชาติเชื้อไทย",
+   "ro": "prà-thêet thai ruam lʉ̂at nʉ́a châat chʉ́a thai",
+   "fr": "La Thaïlande rassemble la chair et le sang du peuple de souche thaïe.",
+   "words": [
+    {
+     "ro": "prà-thêet",
+     "fr": "pays"
+    },
+    {
+     "ro": "thai",
+     "fr": "thaï"
+    },
+    {
+     "ro": "ruam",
+     "fr": "réunir"
+    },
+    {
+     "ro": "lʉ̂at",
+     "fr": "sang"
+    },
+    {
+     "ro": "nʉ́a",
+     "fr": "chair"
+    },
+    {
+     "ro": "châat",
+     "fr": "nation"
+    },
+    {
+     "ro": "chʉ́a",
+     "fr": "lignée"
+    },
+    {
+     "ro": "thai",
+     "fr": "thaïe"
+    }
+   ]
+  },
+  {
+   "id": "hy2",
+   "th": "เป็นประชารัฐ ไผทของไทยทุกส่วน",
+   "ro": "pen prà-chaa-rát phà-thai khɔ̌ɔng thai thúk sùan",
+   "fr": "C'est l'État du peuple ; chaque parcelle de cette terre appartient aux Thaïs.",
+   "words": [
+    {
+     "ro": "pen",
+     "fr": "être"
+    },
+    {
+     "ro": "prà-chaa",
+     "fr": "peuple"
+    },
+    {
+     "ro": "rát",
+     "fr": "État"
+    },
+    {
+     "ro": "phà-thai",
+     "fr": "terre"
+    },
+    {
+     "ro": "khɔ̌ɔng",
+     "fr": "de"
+    },
+    {
+     "ro": "thai",
+     "fr": "Thaïs"
+    },
+    {
+     "ro": "thúk",
+     "fr": "chaque"
+    },
+    {
+     "ro": "sùan",
+     "fr": "partie"
+    }
+   ],
+   "say": "เป็นประชารัฐ ผะไทของไทยทุกส่วน"
+  },
+  {
+   "id": "hy3",
+   "th": "อยู่ดำรงคงไว้ได้ทั้งมวล",
+   "ro": "yùu dam-rong khong wái dâai tháng muan",
+   "fr": "Elle a su se maintenir et se préserver tout entière,",
+   "words": [
+    {
+     "ro": "yùu",
+     "fr": "demeurer"
+    },
+    {
+     "ro": "dam-rong",
+     "fr": "subsister"
+    },
+    {
+     "ro": "khong",
+     "fr": "rester"
+    },
+    {
+     "ro": "wái",
+     "fr": "garder"
+    },
+    {
+     "ro": "dâai",
+     "fr": "pouvoir"
+    },
+    {
+     "ro": "tháng",
+     "fr": "tout"
+    },
+    {
+     "ro": "muan",
+     "fr": "ensemble"
+    }
+   ]
+  },
+  {
+   "id": "hy4",
+   "th": "ด้วยไทยล้วนหมาย รักสามัคคี",
+   "ro": "dûai thai lúan mǎai rák sǎa-mák-khii",
+   "fr": "parce que les Thaïs, tous, n'aspirent qu'à l'amour et à l'unité.",
+   "words": [
+    {
+     "ro": "dûai",
+     "fr": "grâce à"
+    },
+    {
+     "ro": "thai",
+     "fr": "Thaïs"
+    },
+    {
+     "ro": "lúan",
+     "fr": "tous"
+    },
+    {
+     "ro": "mǎai",
+     "fr": "viser"
+    },
+    {
+     "ro": "rák",
+     "fr": "aimer"
+    },
+    {
+     "ro": "sǎa-mák-khii",
+     "fr": "unité"
+    }
+   ]
+  },
+  {
+   "id": "hy5",
+   "th": "ไทยนี้รักสงบ แต่ถึงรบไม่ขลาด",
+   "ro": "thai níi rák sà-ngòp tɛ̀ɛ thʉ̌ng róp mâi khlàat",
+   "fr": "Les Thaïs aiment la paix, mais au combat ils ne sont pas lâches.",
+   "words": [
+    {
+     "ro": "thai",
+     "fr": "Thaïs"
+    },
+    {
+     "ro": "níi",
+     "fr": "ces"
+    },
+    {
+     "ro": "rák",
+     "fr": "aimer"
+    },
+    {
+     "ro": "sà-ngòp",
+     "fr": "paix"
+    },
+    {
+     "ro": "tɛ̀ɛ",
+     "fr": "mais"
+    },
+    {
+     "ro": "thʉ̌ng",
+     "fr": "quand vient"
+    },
+    {
+     "ro": "róp",
+     "fr": "combattre"
+    },
+    {
+     "ro": "mâi",
+     "fr": "ne pas"
+    },
+    {
+     "ro": "khlàat",
+     "fr": "lâche"
+    }
+   ]
+  },
+  {
+   "id": "hy6",
+   "th": "เอกราชจะไม่ให้ใครข่มขี่",
+   "ro": "èek-kà-râat jà mâi hâi khrai khòm khìi",
+   "fr": "Leur indépendance, ils ne laisseront personne la fouler aux pieds.",
+   "words": [
+    {
+     "ro": "èek-kà-râat",
+     "fr": "indépendance"
+    },
+    {
+     "ro": "jà",
+     "fr": "(futur)"
+    },
+    {
+     "ro": "mâi",
+     "fr": "ne pas"
+    },
+    {
+     "ro": "hâi",
+     "fr": "laisser"
+    },
+    {
+     "ro": "khrai",
+     "fr": "quiconque"
+    },
+    {
+     "ro": "khòm khìi",
+     "fr": "opprimer"
+    }
+   ]
+  },
+  {
+   "id": "hy7",
+   "th": "สละเลือดทุกหยาดเป็นชาติพลี",
+   "ro": "sà-là lʉ̂at thúk yàat pen châat phá-lii",
+   "fr": "Ils verseront jusqu'à la dernière goutte de leur sang en offrande à la nation,",
+   "words": [
+    {
+     "ro": "sà-là",
+     "fr": "sacrifier"
+    },
+    {
+     "ro": "lʉ̂at",
+     "fr": "sang"
+    },
+    {
+     "ro": "thúk",
+     "fr": "chaque"
+    },
+    {
+     "ro": "yàat",
+     "fr": "goutte"
+    },
+    {
+     "ro": "pen",
+     "fr": "comme"
+    },
+    {
+     "ro": "châat",
+     "fr": "nation"
+    },
+    {
+     "ro": "phá-lii",
+     "fr": "offrande"
+    }
+   ]
+  },
+  {
+   "id": "hy8",
+   "th": "เถลิงประเทศชาติไทยทวี มีชัย ชโย",
+   "ro": "thà-lə̌əng prà-thêet châat thai thá-wii mii chai chá-yoo",
+   "fr": "pour élever toujours plus haut la nation thaïe. Victoire ! Hourra !",
+   "words": [
+    {
+     "ro": "thà-lə̌əng",
+     "fr": "élever"
+    },
+    {
+     "ro": "prà-thêet",
+     "fr": "pays"
+    },
+    {
+     "ro": "châat",
+     "fr": "nation"
+    },
+    {
+     "ro": "thai",
+     "fr": "thaïe"
+    },
+    {
+     "ro": "thá-wii",
+     "fr": "croître"
+    },
+    {
+     "ro": "mii",
+     "fr": "avoir"
+    },
+    {
+     "ro": "chai",
+     "fr": "victoire"
+    },
+    {
+     "ro": "chá-yoo",
+     "fr": "hourra"
+    }
+   ],
+   "say": "ถะเหลิงประเทศชาติไทยทะวี มีชัย ชะโย"
+  }
+ ],
+ "links": [
+  {
+   "t": "Voix seule, sans musique, tempo lent (OVERDRIVE LIVE)",
+   "url": "https://www.youtube.com/watch?v=Y2CJmTkM1w8"
+  },
+  {
+   "t": "Explication vers par vers en anglais, chant au piano à 9:08 (Thai With Sarah)",
+   "url": "https://www.youtube.com/watch?v=1A7iWJf_YHQ"
+  },
+  {
+   "t": "Leçon pour écoliers thaïs, très lente",
+   "url": "https://www.youtube.com/watch?v=QeHYen0fwwA"
+  },
+  {
+   "t": "En français : traduction (Amm et Christine)",
+   "url": "https://www.youtube.com/watch?v=gjRwPxRb7j4"
+  },
+  {
+   "t": "Version télé de 8 h et 18 h, avec l'annonce parlée",
+   "url": "https://www.youtube.com/watch?v=6gOr72J_7wk"
+  },
+  {
+   "t": "Sans voix, paroles à l'écran, pour chanter par-dessus",
+   "url": "https://www.youtube.com/watch?v=sK1E5MkE1xs"
+  }
+ ],
+ "etiquette": "À 8 h et 18 h, l'hymne passe partout (stations BTS et MRT, parcs, gares, marchés). On s'arrête, debout, immobile et en silence jusqu'à la fin ; pas besoin de chanter, les adultes ne chantent pas. Au cinéma, avant le film, ce n'est pas cet hymne mais l'hymne royal (Sǎnsə̌ən Phrá Baa-rá-mii) : tout le monde se lève. Astuce YouTube : la roue dentée permet de ralentir à 0,75× sans changer la hauteur."
 }

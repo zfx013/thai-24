@@ -110,3 +110,21 @@ button.word:disabled{opacity:.25}
 .lvl.late .disc{border-color:var(--acc);color:var(--acc)}
 .lvl.lock{opacity:.4}
 #tabs a{font-size:.64rem}
+
+/* progression et récompenses */
+.ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;font-size:1.05rem}.ring small{font-size:.6em;color:var(--mut)}
+.ring.full{background:var(--ok)}.ring.full b{color:var(--ok)}
+.ring.big{width:84px;height:84px}.ring.big b{font-size:1.35rem}
+.nextup{display:flex;align-items:center;gap:14px;text-align:left;margin:10px 0}
+.st em{font-style:normal;color:var(--mut);font-size:.8rem;letter-spacing:0;margin-left:4px}
+.ringd{--p:0;padding:5px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0)}
+.lvl .disc{border-color:var(--bg,#12141a)}
+.party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000a;overflow:hidden}
+.party .box{background:var(--panel);border:1px solid var(--acc);border-radius:20px;padding:22px 28px;text-align:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.party .box .bigstars i{color:var(--line)}
+.party>i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.asr{text-align:center;margin-top:8px;min-height:1.2em}.asr .verdict{margin:0}

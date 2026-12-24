@@ -32,7 +32,10 @@ function load() {
 }
 function save() { S.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); schedulePush(); }
 const logDay = (d = today()) => (S.log[d] = S.log[d] || {});
-function markTask(t) { logDay()[t] = true; save(); }
+const dayKey = n => { const [y, mo, d] = START.split('-').map(Number); return dstr(new Date(y, mo - 1, d + n - 1)); };
+const taskDay = () => typeof fromDay === 'number' && fromDay && fromDay <= dayN() ? dayKey(fromDay) : today();   // un exercice lancé depuis un niveau passé compte pour ce niveau
+function markTask(t) { logDay(taskDay())[t] = true; save(); }
+var fromDay = 0;   // niveau du parcours d'où l'on a ouvert l'exercice
 const DONE = () => (S.done = S.done || {});
 const isDone = (k, id) => !!DONE()[k + ':' + id];
 function setDone(k, id) { DONE()[k + ':' + id] = 1; save(); }
@@ -65,7 +68,7 @@ async function cloudPut(key, data) {
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, updated: Math.max(a.updated || 0, b.updated || 0) };
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
   for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
   for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
   for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
@@ -120,6 +123,7 @@ function halt() {
   scene++; stopSound();
   if (rec && rec.state === 'recording') { rec.drop = true; rec.stop(); }
   if (trec && trec.state === 'recording') { trec.quiet = true; trec.stop(); }
+  if (asrCur) { try { asrCur.abort(); } catch (e) { } asrCur = null; }
 }
 /* joue un son ; la promesse rend true s'il est allé au bout, false s'il a été coupé */
 function playSrc(src, th, rate = 1) {
@@ -171,7 +175,27 @@ async function toggleRec(btn) {
   } catch (e) { recStarting = false; alertBox('Micro indisponible. Autorise le micro pour cette page (il faut une adresse en https ou localhost).'); }
 }
 function alertBox(msg) { const d = document.createElement('div'); d.className = 'card'; d.style.borderColor = 'var(--bad)'; d.textContent = msg; $('#view').prepend(d); setTimeout(() => d.remove(), 6000); }
-const recRow = () => `<div class="row" style="justify-content:center"><button class="rec" data-act="rec">● M'enregistrer</button><button data-act="myplay" disabled>▶ Ma voix</button></div>`;
+/* test de prononciation : la dictée du téléphone écoute, on compare ce qu'elle a compris au thaï attendu */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let asrCur = null;
+const thNorm = s => String(s || '').replace(/[^\u0E00-\u0E7F]/g, '').replace(/ครับ|คับ|ค่ะ|คะ|ๆ/g, '');
+function asr(btn) {
+  const out = btn.closest('.recbox').querySelector('.asr');
+  halt(); const want = thNorm(btn.dataset.th), label = btn.textContent;
+  let r, got = false;
+  try { r = new SR(); } catch (e) { out.textContent = "Test de prononciation indisponible dans ce navigateur."; return; }
+  r.lang = 'th-TH'; r.maxAlternatives = 5; r.interimResults = false; asrCur = r;
+  r.onresult = e => {
+    got = true; const alts = [...e.results[0]].map(a => a.transcript), hit = alts.find(a => thNorm(a) === want), heard = hit || alts[0] || '';
+    const known = D.items.find(i => thNorm(i.th) === thNorm(heard));
+    out.innerHTML = hit ? `<span class="verdict ok">Compris ✓</span> Le téléphone a reconnu ta phrase.`
+      : `<span class="verdict ko">Pas encore.</span> Le téléphone a compris : <b>${esc(heard)}</b>${known ? ` — « ${esc(known.ro)} », ${esc(known.fr)}` : ''}. Réécoute en lent et réessaie.`;
+  };
+  r.onerror = e => { got = true; out.textContent = e.error === 'no-speech' ? "Je n'ai rien entendu. Réessaie plus près du micro." : /not-allowed|service/.test(e.error) ? "Micro ou dictée refusés. Sur iPhone : Réglages > Général > Clavier > Activer Dictée, puis autorise le micro. Si ça ne marche pas depuis l'icône de l'écran d'accueil, ouvre l'app dans Safari." : "Test indisponible pour l'instant (" + e.error + ")."; };
+  r.onend = () => { asrCur = null; btn.classList.remove('on'); btn.textContent = label; if (!got) out.textContent = "Je n'ai rien entendu. Réessaie."; };
+  try { r.start(); btn.classList.add('on'); btn.textContent = '🎤 Parle maintenant…'; out.textContent = ''; } catch (e) { out.textContent = 'Test indisponible pour l\'instant.'; }
+}
+const recRow = th => `<div class="recbox"><div class="row" style="justify-content:center"><button class="rec" data-act="rec">● M'enregistrer</button><button data-act="myplay" disabled>▶ Ma voix</button></div>${th && SR ? `<div class="row" style="justify-content:center;margin-top:8px"><button class="rec" data-act="asr" data-th="${esc(th)}">🎤 Tester ma prononciation</button></div><div class="asr small"></div>` : ''}</div>`;
 
 /* ---------- répétition espacée ---------- */
 const STEPS = [1, 3, 7, 14];   // échelle fixe, suffisante sur 24 jours
@@ -197,9 +221,9 @@ let ctx = {};   // état de l'écran courant
 function render(html, tab) {
   view.innerHTML = html; window.scrollTo(0, 0);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  setTimeout(checkReward, 250);
 }
 const regTag = r => r === 'fam' ? '<span class="tag fam">familier</span>' : r === 'vul' ? '<span class="tag vul">vulgaire — à éviter</span>' : '';
-let fromDay = 0;   // niveau du parcours d'où l'on a ouvert l'exercice
 const home = () => fromDay ? '#/jour/' + fromDay : '#/';
 const back = h => `<a class="back" href="${h || home()}">‹ Retour</a>`;
 
@@ -211,7 +235,7 @@ function vToday() {
   const due = dueItems().length, nw = newItems().length;
   if (due === 0 && learned().length && !L0.rev) markTask('rev');
   const l = { ...L0, new: !nw, dial: m.dialogue && isDone('dial', m.dialogue), cult: m.culture && isDone('cult', m.culture) };
-  const late = D.meta.days.filter(d => d.n < n && stars(d.n) < 3);
+  const late = D.meta.days.filter(d => d.n < n && pct(d.n) < 100);
   const T = (key, label, href, extra = '') => `<div class="task ${l[key] ? 'ok' : ''}"><span class="chk">${l[key] ? '✓' : ''}</span><a href="${href}">${label}${extra ? ` <span class="mut small">${extra}</span>` : ''}</a><a class="go" href="${href}">›</a></div>`;
   const P = S.plan || {};
   const test = TEST_DAYS.includes(n);
@@ -229,10 +253,8 @@ function vToday() {
       <div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours travaillés</div></div>
       <div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div>
     </div>
-    <div class="card"><b>${esc(m.titre || '')}</b>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}
-      <div class="bar"><i style="width:${Math.round(doneN / all.length * 100)}%"></i></div>
-      <div class="small mut">${doneN} étapes sur ${all.length} · journée minimale = les révisions</div></div>
-    ${late.length ? `<div class="card" style="border-color:var(--acc)"><b>À rattraper</b>${late.slice(0, 3).map(d => `<div class="task"><span class="st">${starStr(stars(d.n))}</span><a href="#/jour/${d.n}">Jour ${d.n} <span class="mut small">${esc(dayParts(d.n).filter(p => !p.done).map(p => p.short).join(', '))}</span></a><a class="go" href="#/jour/${d.n}">›</a></div>`).join('')}</div>` : ''}
+    <div class="card"><div class="nextup">${ring(pct(n))}<div><b>${esc(m.titre || '')}</b><div class="st">${starStr(stars(n))}</div><div class="small mut">${(left0 => left0.length ? 'Il te reste : ' + esc(left0.map(x => x.short).join(', ')) : 'Niveau du jour terminé à 100 %')(dayParts(n).filter(x => !x.done))}</div></div></div>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}</div>
+    ${late.length ? `<div class="card" style="border-color:var(--acc)"><b>À rattraper</b>${late.slice(0, 3).map(d => `<div class="task"><span class="st">${starStr(stars(d.n))}</span><a href="#/jour/${d.n}">Jour ${d.n} · ${pct(d.n)} % <span class="mut small">${esc(dayParts(d.n).filter(p => !p.done).map(p => p.short).join(', '))}</span></a><a class="go" href="#/jour/${d.n}">›</a></div>`).join('')}</div>` : ''}
     ${blocks.map(([t, p, ts]) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${p ? `<div class="small mut">Ton plan : ${esc(p)}</div>` : ''}${ts.join('')}</div>`).join('')}
     ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
     ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
@@ -244,14 +266,39 @@ function vToday() {
    Les étoiles portent sur ce qui se rattrape : les mots du jour, le jeu de rôle, la fiche culture.
    Les niveaux s'ouvrent avec le calendrier ; un niveau complet ouvre le suivant un jour plus tôt. */
 function dayParts(n) {
-  const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length;
-  if (its.length) parts.push({ short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, extra: `${got} / ${its.length}` });
+  const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length, lg = S.log[dayKey(n)] || {};
+  if (its.length) parts.push({ short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
   const d = m.dialogue && D.dialogues.find(x => x.id === m.dialogue), c = m.culture && D.culture.find(x => x.id === m.culture);
   if (d) parts.push({ short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
   if (c) parts.push({ short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
+  parts.push({ short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
+    { short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` },
+    { short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
   return parts;
 }
-const stars = n => { const p = dayParts(n), d = p.filter(x => x.done).length; return !p.length ? 0 : d === p.length ? 3 : Math.floor(3 * d / p.length); };
+const pct = n => { const p = dayParts(n); return Math.round(100 * p.reduce((a, x) => a + (x.frac != null ? x.frac : x.done ? 1 : 0), 0) / p.length); };
+const stars = n => { const p = pct(n); return p >= 100 ? 3 : p >= 60 ? 2 : p >= 30 ? 1 : 0; };
+const ring = (p, cls = '') => `<div class="ring ${cls} ${p >= 100 ? 'full' : ''}" style="--p:${p}"><b>${p}<small>%</small></b></div>`;
+/* ce qu'il reste à faire dans le niveau, affiché à la fin de chaque exercice */
+function nextUp() {
+  const n = fromDay || dayN(), left = dayParts(n).filter(x => !x.done), p = pct(n);
+  return `<div class="nextup">${ring(p)}<div><div class="st">${starStr(stars(n))}</div><div class="small mut">Jour ${n} · ${left.length ? 'il te reste : ' + esc(left.map(x => x.short).join(', ')) : 'niveau terminé à 100 %'}</div></div></div>
+    ${left.length ? `<p><a class="btn primary" style="width:100%" href="${left[0].href}">Continuer : ${left[0].label}</a></p>` : ''}
+    <p><a class="btn ${left.length ? '' : 'primary'}" style="width:100%" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></p>`;
+}
+/* une étoile gagnée se fête, un niveau à 100 % encore plus */
+function checkReward() {
+  if (!D.meta.days.length) return;
+  if (!S.seen) { S.seen = {}; D.meta.days.forEach(d => S.seen[d.n] = stars(d.n)); return; }
+  for (const d of D.meta.days) { const st = stars(d.n); if (st > (S.seen[d.n] || 0)) { S.seen[d.n] = st; save(); return celebrate(d.n, st); } }
+}
+function celebrate(n, st) {
+  const o = document.createElement('div'); o.className = 'party';
+  const cols = ['#f5b83d', '#4cc38a', '#6aa9ff', '#ef6b6b', '#eef0f4'];
+  o.innerHTML = `${st === 3 ? Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('') : ''}
+    <div class="box"><div class="bigstars st">${starStr(st)}</div><b>${st === 3 ? `Niveau ${n} terminé !` : `Jour ${n} : ${st === 1 ? 'première' : 'deuxième'} étoile`}</b><div class="small mut">${st === 3 ? '100 % — rien à rattraper.' : pct(n) + ' % du niveau'}</div></div>`;
+  o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), st === 3 ? 3200 : 2000);
+}
 const starStr = k => `${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i>`;
 const unlocked = n => n <= dayN() || (n === dayN() + 1 && stars(dayN()) === 3);
 const dayDate = n => { const [y, mo, d] = START.split('-').map(Number); return new Date(y, mo - 1, d + n - 1).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
@@ -260,10 +307,10 @@ function vParcours() {
   const nodes = D.meta.days.map(d => {
     const st = stars(d.n), open = unlocked(d.n); total += st;
     const cls = !open ? 'lock' : st === 3 ? 'full' : d.n < cur ? 'late' : 'cur';
-    return `<a class="lvl ${cls}" style="--x:${[0, 1, 2, 1][(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}"><span class="disc">${open ? d.n : '🔒'}</span><span class="inf"><span class="st">${starStr(st)}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : d.n === cur ? " · aujourd'hui" : ''}</span></span></a>`;
+    return `<a class="lvl ${cls}" style="--x:${[0, 1, 2, 1][(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}"><span class="ringd" style="--p:${open ? pct(d.n) : 0}"><span class="disc">${open ? d.n : '🔒'}</span></span><span class="inf"><span class="st">${starStr(st)}${open ? ` <em>${pct(d.n)} %</em>` : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : d.n === cur ? " · aujourd'hui" : ''}</span></span></a>`;
   });
   render(`<h1>Parcours</h1>
-    <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${D.meta.days.length * 3}</div></div><div class="stat"><div class="num">${D.meta.days.filter(d => stars(d.n) === 3).length}</div><div class="small mut">niveaux complets</div></div><div class="stat"><div class="num">${cur}</div><div class="small mut">niveau du jour</div></div></div>
+    <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${D.meta.days.length * 3}</div></div><div class="stat"><div class="num">${D.meta.days.filter(d => stars(d.n) === 3).length}</div><div class="small mut">niveaux complets</div></div><div class="stat"><div class="num">${Math.round(D.meta.days.reduce((a, d) => a + pct(d.n), 0) / D.meta.days.length)}%</div><div class="small mut">du programme</div></div></div>
     <p class="small mut">Un niveau par jour. Touche un niveau pour refaire ou rattraper ses exercices. Un niveau à trois étoiles ouvre le suivant en avance.</p>
     <div class="path">${nodes.join('')}</div>`, 'parcours');
   const el = $('#lv' + cur); if (el) el.scrollIntoView({ block: 'center' });
@@ -275,10 +322,10 @@ function vJour(n) {
   fromDay = n;
   const parts = dayParts(n), st = stars(n), its = D.items.filter(i => i.day === n);
   render(`${back('#/parcours')}<h1>Jour ${n}</h1>
-    <div class="card center"><b>${esc(m.titre || '')}</b>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="bigstars st">${starStr(st)}</div><div class="small mut">${dayDate(n)} · ${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}</div></div>
+    <div class="card center"><b>${esc(m.titre || '')}</b>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px">${ring(pct(n), 'big')}<div class="bigstars st">${starStr(st)}</div></div><div class="small mut">${dayDate(n)} · ${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}${st === 3 ? ' · niveau terminé' : ''}</div></div>
     ${n > dayN() ? '<p class="small mut">Tu prends un jour d\'avance. Garde quand même tes révisions quotidiennes en priorité.</p>' : ''}
     <div class="card">${parts.map(p => `<div class="task ${p.done ? 'ok' : ''}"><span class="chk">${p.done ? '✓' : ''}</span><a href="${p.href}">${p.label} <span class="mut small">${esc(p.extra)}</span></a><a class="go" href="${p.href}">${p.done ? 'Refaire' : '›'}</a></div>`).join('')}</div>
-    ${n === dayN() ? '<p><a class="btn" style="width:100%" href="#/">Les routines du jour : révisions, écoute, tons, hymne</a></p>' : ''}
+    ${n === dayN() ? '<p><a class="btn" style="width:100%" href="#/">Les révisions du jour</a></p>' : n < dayN() ? '<p class="small mut">Un exercice lancé depuis cette page compte pour ce niveau.</p>' : ''}
     ${its.length ? `<h2>Les mots de ce niveau</h2><div class="card">${its.map(i => S.srs[i.id] ? `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>` : `<div class="entry"><div class="t"><span class="mut">${esc(i.fr)}</span><div class="small mut">pas encore appris</div></div></div>`).join('')}</div>` : ''}`, 'parcours');
 }
 
@@ -305,7 +352,7 @@ function drawFlash() {
   if (!ctx.q.length) {
     if (ctx.mode === 'rev') markTask('rev');
     if (ctx.mode === 'test') return learnNext();
-    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues${ctx.miss ? `, ${ctx.miss} erreur${ctx.miss > 1 ? 's' : ''} retravaillée${ctx.miss > 1 ? 's' : ''}` : ', sans erreur'}.</p><a class="btn primary" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></div>`, 'today');
+    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues${ctx.miss ? `, ${ctx.miss} erreur${ctx.miss > 1 ? 's' : ''} retravaillée${ctx.miss > 1 ? 's' : ''}` : ', sans erreur'}.</p>${nextUp()}</div>`, 'today');
   }
   const it = byId[ctx.q[0]], c = S.srs[it.id], step = c ? c.step : -1, t = toks(it.ro);
   const kind = ctx.mode !== 'test' && t.length >= 3 && (step >= 1 || Math.random() < .5) ? 'build' : ctx.mode === 'test' || Math.random() < .6 ? 'choose' : 'hear';
@@ -338,7 +385,7 @@ function settle(ok) {
   grade(it.id, ok ? 2 : 0);
   $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — la bonne réponse :'}</div><div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>${ctx.kind === 'choose' ? '' : `<div class="small">${esc(it.fr)}</div>`}${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
     <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>`;
-  $('#nx').innerHTML = `<p class="center small mut">Répète-le à voix haute, puis continue.</p><button class="primary wide" data-act="qnext">${ok ? 'Suivant' : 'Suivant (elle reviendra)'}</button>`;
+  $('#nx').innerHTML = `<p class="center small mut">Répète-le à voix haute, puis continue.</p>${recRow(it.th)}<div style="height:10px"></div><button class="primary wide" data-act="qnext">${ok ? 'Suivant' : 'Suivant (elle reviendra)'}</button>`;
   play(it.id, it.th);
 }
 
@@ -353,7 +400,7 @@ function vNew(day) {
 }
 function learnNext() {
   const L = ctx.learn;
-  if (!L || !L.pool.length) { markNew(); return render(`<h1>Bien joué</h1><div class="card center"><p>${L ? L.count : 0} nouveaux éléments appris. Ils reviendront demain en révision.</p><a class="btn primary" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></div>`, 'today'); }
+  if (!L || !L.pool.length) { markNew(); return render(`<h1>Bien joué</h1><div class="card center"><p>${L ? L.count : 0} nouveaux éléments appris. Ils reviendront demain en révision.</p>${nextUp()}</div>`, 'today'); }
   const batch = L.pool.splice(0, NEW_BATCH);
   ctx = { learn: L, mode: 'present', batch, i: 0 };
   drawPresent();
@@ -368,8 +415,8 @@ function drawPresent() {
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
     </div>
     <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>
-    <p class="center small mut">Écoute, puis répète trois fois à voix haute.</p>
-    ${recRow()}
+    <p class="center small mut">Écoute, puis répète trois fois à voix haute. <a href="#/sons">Aide pour les sons</a></p>
+    ${recRow(it.th)}
     <div class="row" style="margin-top:14px"><button class="ghost" data-act="stopnew">Arrêter là</button><button class="primary grow" data-act="pnext">${ctx.i + 1 < ctx.batch.length ? 'Suivant' : 'Mini-test'}</button></div>`, 'today');
   play(it.id, it.th);
 }
@@ -383,7 +430,7 @@ function vListen() {
   drawListen();
 }
 function drawListen() {
-  if (ctx.i >= ctx.q.length) { markTask('ecoute'); return render(`<h1>Quiz d'écoute</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.q.length}</div><div class="small mut">bonnes réponses</div></div></div><p><a class="btn primary" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></p></div>`, 'today'); }
+  if (ctx.i >= ctx.q.length) { markTask('ecoute'); return render(`<h1>Quiz d'écoute</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.q.length}</div><div class="small mut">bonnes réponses</div></div></div><p>${nextUp()}</p></div>`, 'today'); }
   const it = byId[ctx.q[ctx.i]];
   const opts = shuffle([it, ...shuffle(ctx.pool.filter(x => x.id !== it.id && x.fr !== it.fr)).slice(0, 3)]);
   ctx.ans = it.id; ctx.locked = false;
@@ -393,14 +440,40 @@ function drawListen() {
   play(it.id, it.th);
 }
 
+/* ----- Guide des sons : ce que la romanisation veut dire pour une bouche française ----- */
+const SONS = [
+  ['p · ph · b', "« p » se dit sec, sans souffle, comme dans « papa ». « ph » est ce même p suivi d'un souffle d'air (pose la main devant ta bouche : tu dois le sentir). Ce n'est jamais un « f ». « b » est celui du français.", 't12'],
+  ['t · th · d', "« t » sec, sans souffle, comme en français. « th » = t + souffle ; ce n'est jamais le « th » anglais. « d » comme en français.", 't13'],
+  ['k · kh', "« k » sec, sans souffle, presque un « g ». « kh » = k + souffle. Même logique que p / ph.", 't11'],
+  ['j · ch', "« j » se dit « dj » très sec, sans souffle (jamais le « j » de « je »). « ch » se dit « tch » avec un souffle.", null],
+  ['ng en début de mot', "Le son final de « parking », mais placé au début. Dis « parking-aan » et garde seulement « ngaan ».", 't27'],
+  ['Voyelle courte ou longue', "Une voyelle écrite deux fois (aa, ii, ɔɔ) dure deux fois plus longtemps. La longueur change le mot : tiens vraiment les longues.", 't17'],
+  ['Encore courte ou longue', "Même contraste, avec une finale coupée.", 't22'],
+  ['ʉ et u', "« u » est le « ou » français. Pour « ʉ », dis « ou » mais étire les lèvres comme pour sourire, sans les arrondir.", 't28'],
+  ['ə · i · e · ɛ', "« ə » = le « eu » de « peur ». « e » = « é ». « ɛ » = le « è » de « père ». « ɔ » (ailleurs) = le « o » ouvert de « porte ».", 't29'],
+  ['Finales coupées -k -p -t', "En fin de mot, k, p et t ne se relâchent pas : la bouche se met en position et s'arrête net, sans laisser sortir d'air.", 't30'],
+  ['Finales -n -ng -m', "Trois finales nasales à tenir distinctes : langue derrière les dents (n), fond de la gorge (ng), lèvres fermées (m).", 't31'],
+  ['r et l', "« r » est roulé du bout de la langue. Dans la rue à Bangkok, il devient souvent « l » ou disparaît : « khráp » s'entend « kháp ». Les deux se comprennent.", null]
+];
+function vSons() {
+  fromDay = 0;
+  render(`<h1>Prononciation</h1>
+    <div class="card"><b>Comment travailler une phrase difficile</b>
+      <p class="small">1. Écoute en « Lent » deux fois, sans parler.<br>2. Dis-la par morceaux en partant de la fin : le dernier mot, puis les deux derniers, puis toute la phrase.<br>3. Enregistre-toi et compare à la voix.<br>4. « Tester ma prononciation » : le téléphone écrit ce qu'il a compris. S'il comprend un autre mot, c'est souvent le ton ou le souffle (p / ph, t / th, k / kh).</p></div>
+    <a class="card" style="display:block;text-decoration:none;color:inherit;border-color:var(--acc)" href="#/tons"><b>Les cinq tons</b><div class="small mut">L'explication, ton score et l'entraînement par questions ›</div></a>
+    <h2>Les sons qui posent problème</h2>
+    ${SONS.map(([t, txt, id]) => { const set = id && D.tones.sets.find(s => s.id === id); return `<div class="card"><b>${t}</b><p class="small">${txt}</p>${set ? set.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>`).join('') + `<p><a class="btn" style="width:100%" href="#/sons/${id}">Quiz : lequel entends-tu ?</a></p>` : ''}</div>`; }).join('')}`, 'tons');
+}
+
 /* ----- Tons ----- */
 // Chaque mot existe en voix d'homme (id) et de femme (id.f) ; tones-voix.json liste celles dont le ton a été contrôlé.
 const tvoices = id => D.tv ? (D.tv[id] || []) : ['h'];
 const tfile = id => { const v = tvoices(id); const k = v.length ? v[Math.floor(Math.random() * v.length)] : 'h'; return k === 'f' ? id + '.f' : id; };
 const TONES = { m: 'moyen', l: 'bas', f: 'descendant', h: 'haut', r: 'montant' };
 function vTones() {
+  fromDay = 0;
   const t = S.tones, pct = t.n ? Math.round(t.ok / t.n * 100) : 0;
-  render(`<h1>Les tons</h1>
+  render(`${back('#/sons')}<h1>Les tons</h1>
     <div class="card"><p>Le thaï a cinq tons. Un même son avec un autre ton est un autre mot. L'oreille s'entraîne : on te fait écouter, tu choisis.</p>
       <table class="tones">
         <tr><td><b>a</b></td><td>moyen</td><td class="mut">voix posée, plate</td></tr>
@@ -414,21 +487,21 @@ function vTones() {
     <h2>Séries à écouter</h2>
     ${D.tones.sets.map(s => `<div class="card">${s.titre ? `<div class="small mut">${esc(s.titre)}</div>` : ''}${s.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><span class="th">${esc(i.th)}</span><div class="small">${esc(i.fr)} <span class="mut">· ${TONES[i.tone] || ''}${tvoices(i.id).length ? '' : ' · audio non contrôlé'}</span></div></div></div>`).join('')}</div>`).join('')}`, 'tons');
 }
-function vTonesGo() {
+function vTonesGo(only) {
   if (!D.tones.sets.length) return render(`<h1>Tons</h1><p>Contenu en préparation.</p>`, 'tons');
-  ctx = { mode: 'tone', i: 0, ok: 0, n: TONE_Q };
+  ctx = { mode: 'tone', i: 0, ok: 0, n: only ? 8 : TONE_Q, only: only || null };
   drawTone();
 }
 function drawTone() {
-  if (ctx.i >= ctx.n) { markTask('tons'); return render(`<h1>Tons</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Vise 80 % avant le départ.</p><p><a class="btn" href="#/tons/go">Rejouer</a> <a class="btn primary" href="#/">Programme</a></p></div>`, 'tons'); }
+  if (ctx.i >= ctx.n) { if (!ctx.only) markTask('tons'); return render(`<h1>${ctx.only ? 'Sons' : 'Tons'}</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Vise 80 % avant le départ.</p><p><button data-act="tagain">Rejouer</button></p>${ctx.only ? '<p><a class="btn primary" style="width:100%" href="#/sons">Retour aux sons</a></p>' : nextUp()}</div>`, 'tons'); }
   // séries ratées plus souvent
-  const pool = D.tones.sets.slice(0, 8 + 2 * dayN()).map(s => ({ ...s, items: s.items.filter(i => tvoices(i.id).length) })).filter(s => s.items.length > 1);
+  const pool = (ctx.only ? D.tones.sets.filter(s => ctx.only.includes(s.id)) : D.tones.sets.slice(0, 8 + 2 * dayN())).map(s => ({ ...s, items: s.items.filter(i => tvoices(i.id).length) })).filter(s => s.items.length > 1);
   if (!pool.length) return render(`<h1>Tons</h1><p>Audio en préparation.</p>`, 'tons');   // séries débloquées peu à peu, des contrastes larges aux plus fins
   const w = pool.map(s => 1 + 2 * (S.tones.miss[s.id] || 0));
   let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while ((r -= w[k]) > 0) k++;
   const set = pool[k], it = set.items[Math.floor(Math.random() * set.items.length)];
   ctx.set = set; ctx.ans = it.id; ctx.it = it; ctx.file = tfile(it.id); ctx.locked = false;
-  render(`${back('#/tons')}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.n * 100)}%"></i></div>
+  render(`${back(ctx.only ? '#/sons' : fromDay ? home() : '#/tons')}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.n * 100)}%"></i></div>
     <div class="flash" style="min-height:140px"><div class="mut small">Lequel entends-tu ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="tq">▶ Réécouter</button></div></div>
     <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${esc(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div><div id="nx"></div>`, 'tons');
   play(ctx.file, it.th);
@@ -491,7 +564,7 @@ function drawD() {
   }
   if (st.t === 'mine') {
     render(`${head}<div class="flash"><div class="mut small">À toi de dire :</div><div class="fr">${esc(l.fr)}</div><div class="ro" style="font-size:1.35rem">${esc(l.ro)}</div>${gloss(l)}</div>${say}
-      <p class="center small mut">Regarde le mot à mot, écoute, puis répète deux fois à voix haute.</p>${recRow()}<div style="height:10px"></div>${next("C'est répété")}`, 'today');
+      <p class="center small mut">Regarde le mot à mot, écoute, puis répète deux fois à voix haute.</p>${recRow(l.th)}<div style="height:10px"></div>${next("C'est répété")}`, 'today');
     return play(l.id, l.th);
   }
   if (st.t === 'build') {
@@ -519,11 +592,12 @@ function dialFinish() {
   render(`<h1>Scène jouée</h1><div class="card center">${day ? `<div class="bigstars st">${starStr(stars(day))}</div><div class="small mut">Jour ${day}</div>` : ''}
     <p>${ctx.err ? `${ctx.err} erreur${ctx.err > 1 ? 's' : ''}, reprise${ctx.err > 1 ? 's' : ''} en cours de route.` : 'Sans faute.'}</p>
     <p class="small mut">Pour aller plus loin : rejoue-la en cachant tes répliques, à voix haute, jusqu'à ne plus hésiter.</p>
-    <p><a class="btn" href="#/dial/${esc(d.id)}">Revoir le texte</a> <a class="btn primary" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></p></div>`, 'today');
+    <p><a class="btn" href="#/dial/${esc(d.id)}">Revoir le texte</a> ${nextUp()}</p></div>`, 'today');
 }
 
 /* ----- Hymne ----- */
 function vHymne(mode = 'learn') {
+  fromDay = 0;
   const H = D.hymne;
   if (!H.lines.length) return render(`<h1>L'hymne national</h1><p>Contenu en préparation.</p>`, 'hymne');
   ctx = { mode: 'hymne', hm: mode, open: {} };
@@ -608,7 +682,7 @@ function drawH() {
     render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1} — répète avec la voix</div><div class="ro">${esc(l.ro)}</div><div class="small">${esc(l.fr)}</div></div>
       <div class="row" style="justify-content:center"><button data-act="hsay" data-r="0.65">▶ Lent</button><button data-act="hsay" data-r="0.85">▶ Normal</button></div>
       <p class="center small mut">Trois fois à voix haute : d'abord en même temps que la voix, puis seul. Scande en rythme, sans chanter. Enregistre-toi pour comparer.</p>
-      ${recRow()}<div style="height:10px"></div>${next("C'est répété")}`, 'hymne');
+      ${recRow(l.th)}<div style="height:10px"></div>${next("C'est répété")}`, 'hymne');
     return play(l.id, l.th, 0.65);
   }
   if (st.t === 'ordre') {
@@ -661,11 +735,12 @@ function hymnFinish() {
   const n = Object.keys(st).length, T = D.hymne.lines.length, bad = [...touched].filter(i => ctx.errs[i]).map(i => i + 1);
   render(`<h1>Séance terminée</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${n} / ${T}</div><div class="small mut">vers appris</div></div></div>
     <p class="small">${bad.length ? `À consolider : vers ${bad.join(', ')}. ${bad.length > 1 ? 'Ils reviendront' : 'Il reviendra'} demain.` : 'Aucune erreur sur les vers du jour.'} ${n < T ? 'Les prochains vers arrivent selon le programme.' : 'Tu as tous les vers : place au par cœur.'}</p>
-    <a class="btn primary" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></div>`, 'hymne');
+    ${nextUp()}</div>`, 'hymne');
 }
 
 /* ----- Carnet : recherche ----- */
 function vCarnet() {
+  fromDay = 0;
   ctx = { mode: 'carnet', q: ctx.cq || '', dom: ctx.cdom || 'all' };
   render(`<h1>Carnet</h1>
     <input type="search" id="q" placeholder="Chercher en français ou en thaï romanisé…" value="${esc(ctx.q)}" autocomplete="off" autocapitalize="off">
@@ -696,6 +771,7 @@ function vCulture(id) {
 
 /* ----- Plus ----- */
 function vPlus() {
+  fromDay = 0;
   const L = learned().length, mature = learned().filter(i => S.srs[i.id].ivl >= 7).length;
   const days = workedDays();
   render(`<h1>Plus</h1>
@@ -776,7 +852,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
   // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
-  if (!['rec', 'trec', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  if (!['rec', 'trec', 'asr', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
   const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
@@ -793,6 +869,8 @@ document.addEventListener('click', async e => {
   if (a === 'logout') { setAuth(null); return vPlus(); }
   if (a === 'syncnow') { await syncNow(); return vPlus(); }
   if (a === 'rec') return toggleRec(b);
+  if (a === 'asr') return asr(b);
+  if (a === 'tagain') return vTonesGo(ctx.only);
   if (a === 'trec') return toggleTest(b);
   if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); return route(); }
   if (a === 'myplay') return recUrl && playSrc(recUrl);
@@ -927,7 +1005,7 @@ function route() {
   const [, p, arg, arg2] = (location.hash || '#/').split('/');
   halt();
   const keep = { cq: ctx.cq, cdom: ctx.cdom }; ctx = keep;
-  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
+  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), sons: () => arg ? vTonesGo([arg]) : vSons(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
 loadData().then(route).then(() => syncNow()).then(() => { if (A && (location.hash || '#/') === '#/') route(); });
