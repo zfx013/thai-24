@@ -4,8 +4,8 @@
   "description": "Programme intensif de thaï avant Bangkok",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#14161c",
-  "theme_color": "#14161c",
+  "background_color": "#0e1027",
+  "theme_color": "#0e1027",
   "lang": "fr",
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },

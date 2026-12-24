@@ -68,10 +68,10 @@ async function cloudPut(key, data) {
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
   for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
   for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
-  for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
+  for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss', 'xp']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
   return o;
 }
 async function syncNow() {
@@ -91,6 +91,84 @@ function schedulePush() { if (!A) return; clearTimeout(pushTimer); pushTimer = s
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if (A && (location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
 const accountCard = () => A ? `<h2>Compte</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
   : `<h2>Compte</h2><div class="card"><p class="small">Choisis un identifiant et un mot de passe : ta progression est sauvegardée en ligne. Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
+
+/* ---------- jeu : XP, rang, série, combo, sons ----------
+   Principes tirés de recherche/06-gamification.md : la récompense suit la justesse et non le volume, la série
+   pardonne deux jours manqués, pas de classement, pas d'effets pendant l'hymne. */
+const RANKS = [[0, '🧳', 'Touriste'], [400, '🗺️', 'Curieux'], [1500, '🛺', 'Voyageur'], [4000, '🍜', 'Habitué du soi'], [8000, '🗣️', 'Farang bavard'], [13000, '🏙️', 'Presque local'], [20000, '🐘', 'Khon Krung Thêep']];
+const XP = () => { if (S.xp == null) S.xp = Object.values(S.log).reduce((a, l) => a + (l.n || 0) * 8, 0); return S.xp; };
+const rank = () => { const x = XP(); let k = 0; RANKS.forEach((r, i) => { if (x >= r[0]) k = i; }); const nx = RANKS[k + 1]; return { k, ico: RANKS[k][1], name: RANKS[k][2], next: nx, p: nx ? Math.round(100 * (x - RANKS[k][0]) / (nx[0] - RANKS[k][0])) : 100 }; };
+let combo = 0, sess = { xp: 0, ok: 0, ko: 0, max: 0 };
+function startSess() { combo = 0; sess = { xp: 0, ok: 0, ko: 0, max: 0 }; }
+function addXp(n) {
+  const before = rank().k; S.xp = XP() + n; sess.xp += n;
+  const l = logDay(today()); l.xp = (l.xp || 0) + n; save(); updateHud(n);
+  const r = rank(); if (r.k > before) setTimeout(() => party(`<span class="big">${r.ico}</span><b>Nouveau rang : ${r.name}</b><div class="small mut">${XP().toLocaleString('fr-FR')} XP</div>`, true, 'win'), 700);
+}
+function score(ok, pts = 10) {
+  const quiet = ctx.mode === 'hs';   // l'hymne se travaille sans effets
+  if (ok) { combo++; sess.ok++; sess.max = Math.max(sess.max, combo); if (!quiet) sfx('ok'); addXp(pts + (quiet ? 0 : Math.min(5, combo - 1))); }
+  else { combo = 0; sess.ko++; if (!quiet) sfx('ko'); updateHud(); }
+}
+const dfromnum = t => { const d = new Date(t * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const active = d => { const l = S.log[d]; return !!l && ((l.xp || 0) > 0 || (l.n || 0) > 0); };
+/* série de jours : deux jours manqués sont pardonnés automatiquement */
+function streak() {
+  let n = 0, jok = 2;
+  for (let t = tnum(); t >= dnum(START); t--) { if (active(dfromnum(t))) n++; else if (t === tnum()) continue; else if (jok > 0 && n > 0) jok--; else if (n > 0) break; }
+  return { n, jok };
+}
+let AC = null;
+function sfx(kind) {
+  if (S.mute) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const notes = { ok: [[660, 0], [990, .08]], ko: [[196, 0], [147, .1]], star: [[784, 0], [1175, .1]], win: [[523, 0], [659, .1], [784, .2], [1047, .32]] }[kind];
+    notes.forEach(([f, t]) => { const o = AC.createOscillator(), g = AC.createGain(), a = AC.currentTime + t; o.type = kind === 'ko' ? 'square' : 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(kind === 'ko' ? .07 : .16, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + .2); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + .22); });
+  } catch (e) { }
+}
+/* laisse passer le petit son de réponse avant de faire entendre le thaï */
+const later = (fn, ms = 380) => { const s = scene; setTimeout(() => { if (s === scene) fn(); }, ms); };
+function updateHud(gain) {
+  const h = $('#hud'); if (!h) return;
+  if (!S.plan) { h.innerHTML = ''; return; }
+  const st = streak(), r = rank();
+  h.innerHTML = `<span class="pill fire ${active(today()) ? '' : 'off'}">🔥 <b>${st.n}</b></span><a class="rank" href="#/passeport"><span class="ri">${r.ico}</span><span class="rc"><span class="rn">${r.name}</span><span class="rbar"><i style="width:${r.p}%"></i></span></span></a>${combo > 1 && document.body.classList.contains('play') ? `<span class="pill combo">x${combo}</span>` : ''}<span class="pill xp">⚡ <b>${XP().toLocaleString('fr-FR')}</b>${gain ? `<span class="xpfly">+${gain}</span>` : ''}</span>`;
+}
+const chang = (th, fr) => `<div class="chang"><span class="el">🐘</span><div class="bub">${th ? `<i>${th}</i>` : ''}${fr}</div></div>`;
+/* bilan affiché à la fin de chaque séance */
+function sessCard() {
+  const t = sess.ok + sess.ko; if (!t && !sess.xp) return '';
+  if (!sess.paid) { sess.paid = true; addXp(10 + (t >= 5 && !sess.ko ? 20 : 0)); if (ctx.mode !== 'hs') sfx('win'); }
+  const acc = t ? Math.round(100 * sess.ok / t) : 100;
+  const m = acc >= 90 ? ['kèng mâak !', t >= 5 && !sess.ko ? 'Sans faute : bonus de 20 XP.' : 'Très fort.'] : acc >= 65 ? ['dii mâak', 'Très bien, continue comme ça.'] : ['sûu sûu !', 'Courage : ce qui a été raté va revenir.'];
+  return `${chang(m[0], m[1])}<div class="result"><div><b>+${sess.xp}</b><span>XP</span></div><div><b>${acc}%</b><span>justesse</span></div><div><b>x${sess.max}</b><span>meilleur combo</span></div></div>`;
+}
+function party(html, confetti, sound) {
+  document.querySelectorAll('.party').forEach(x => x.remove());
+  const o = document.createElement('div'); o.className = 'party';
+  const cols = ['#ffc43d', '#3ddc97', '#5cc8ff', '#ff6fb5', '#9b7bff'];
+  o.innerHTML = `${confetti ? Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('') : ''}<div class="box">${html}</div>`;
+  o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), confetti ? 3400 : 2100);
+  if (sound) sfx(sound);
+}
+const BADGES = [
+  ['🎒', 'Premier pas', 'un premier mot appris', () => learned().length >= 1],
+  ['🍜', 'Commande passée', '50 mots et phrases', () => learned().length >= 50],
+  ['🛺', 'En vadrouille', '150 mots et phrases', () => learned().length >= 150],
+  ['🏙️', 'Comme chez soi', 'tout le programme appris', () => learned().length >= 290],
+  ['⭐', 'Premier niveau', 'un niveau à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 1],
+  ['🌟', 'Semaine pleine', '7 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 7],
+  ['🏆', 'Le grand voyage', 'les 24 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 24],
+  ['🔥', 'Régulier', '3 jours de suite', () => streak().n >= 3],
+  ['🌋', 'Inarrêtable', '7 jours de suite', () => streak().n >= 7],
+  ['🎭', 'Acteur', '5 jeux de rôle joués', () => Object.keys(DONE()).filter(k => k.startsWith('dial:')).length >= 5],
+  ['🪷', 'Savoir-vivre', '10 fiches culture lues', () => Object.keys(DONE()).filter(k => k.startsWith('cult:')).length >= 10],
+  ['🎯', 'Oreille fine', '80 % aux tons sur 100 réponses', () => S.tones.n >= 100 && S.tones.ok / S.tones.n >= .8],
+  ['🎶', 'Phleng Châat', "les 8 vers de l'hymne", () => Object.keys(HY()).length >= 8],
+  ['⚓', 'Bien ancré', '100 mots solides', () => learned().filter(i => S.srs[i.id].ivl >= 7).length >= 100],
+  ['🎙️', 'Micro ouvert', 'un test oral enregistré', () => Object.values(S.log).some(l => l.test)]
+];
 
 /* ---------- données ---------- */
 const D = { tv: null, items: [], meta: { domains: {}, days: [], ressources: [] }, tones: { sets: [] }, dialogues: [], hymne: { lines: [], links: [] }, culture: [] };
@@ -221,13 +299,15 @@ let ctx = {};   // état de l'écran courant
 function render(html, tab) {
   view.innerHTML = html; window.scrollTo(0, 0);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
-  setTimeout(checkReward, 250);
+  updateHud(); setTimeout(checkReward, 250);
 }
 const regTag = r => r === 'fam' ? '<span class="tag fam">familier</span>' : r === 'vul' ? '<span class="tag vul">vulgaire — à éviter</span>' : '';
 const home = () => fromDay ? '#/jour/' + fromDay : '#/';
 const back = h => `<a class="back" href="${h || home()}">‹ Retour</a>`;
 
 /* ----- Aujourd'hui ----- */
+const LICO = ['🙏', '🔢', '💰', '🍜', '🧋', '🛺', '🧭', '🤝', '🌶️', '⏰', '😮', '🍻', '💬', '🛍️', '😎', '📱', '🚑', '🗣️', '🏨', '🌾', '🇹🇭', '🧠', '🎬', '✈️'];
+const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}"><span class="qi">${ico}</span><a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
 function vToday() {
   if (!S.plan) return vPlan();
   fromDay = 0;
@@ -236,30 +316,32 @@ function vToday() {
   if (due === 0 && learned().length && !L0.rev) markTask('rev');
   const l = { ...L0, new: !nw, dial: m.dialogue && isDone('dial', m.dialogue), cult: m.culture && isDone('cult', m.culture) };
   const late = D.meta.days.filter(d => d.n < n && pct(d.n) < 100);
-  const T = (key, label, href, extra = '') => `<div class="task ${l[key] ? 'ok' : ''}"><span class="chk">${l[key] ? '✓' : ''}</span><a href="${href}">${label}${extra ? ` <span class="mut small">${extra}</span>` : ''}</a><a class="go" href="${href}">›</a></div>`;
-  const P = S.plan || {};
-  const test = TEST_DAYS.includes(n);
-  const blocks = [
-    ['Matin — réviser', P.matin, [T('rev', 'Révisions du jour', '#/rev', due ? `${due} cartes` : 'à jour'), T('ecoute', "Quiz d'écoute", '#/ecoute', `${LISTEN_Q} questions`)]],
-    ['Midi — apprendre', P.midi, [T('new', 'Nouveaux mots et phrases', '#/new', nw ? `${nw} à apprendre` : 'rien de nouveau'), T('hymne', "L'hymne", '#/hymne', 'séance guidée'), test ? T('test', 'Test oral enregistré', '#/test', '60 secondes') : '']],
-    ['Soir — parler', P.soir, [m.dialogue ? T('dial', 'Jeu de rôle du jour', `#/dial/${m.dialogue}`, 'avec les mots du jour') : '', T('tons', 'Entraînement aux tons', '#/tons/go', `${TONE_Q} questions`), m.culture ? T('cult', 'Fiche culture', `#/culture/${m.culture}`) : '']]
-  ];
-  const all = ['rev', 'ecoute', 'hymne', 'new', 'tons'].concat(m.dialogue ? ['dial'] : [], m.culture ? ['cult'] : [], test ? ['test'] : []);
-  const doneN = all.filter(k => l[k]).length;
+  const P = S.plan || {}, test = TEST_DAYS.includes(n);
+  // les quêtes du jour, dans l'ordre conseillé
+  const Q = [
+    ['rev', '🔁', 'Révisions du jour', '#/rev', due ? `${due} cartes` : 'à jour', 0],
+    ['ecoute', '🎧', "Quiz d'écoute", '#/ecoute', `${LISTEN_Q} questions`, 0],
+    ['new', '✨', 'Nouveaux mots et phrases', '#/new', nw ? `${nw} à apprendre` : 'rien de nouveau', 1],
+    ['hymne', '🎶', "L'hymne", '#/hymne', 'séance guidée', 1],
+    test ? ['test', '🎙️', 'Test oral enregistré', '#/test', '60 secondes', 1] : null,
+    m.dialogue ? ['dial', '🎭', 'Jeu de rôle du jour', `#/dial/${m.dialogue}`, 'avec les mots du jour', 2] : null,
+    ['tons', '🎯', 'Entraînement aux tons', '#/tons/go', `${TONE_Q} questions`, 2],
+    m.culture ? ['cult', '🪷', 'Fiche culture', `#/culture/${m.culture}`, '', 2] : null
+  ].filter(Boolean);
+  const todo = Q.filter(q => !l[q[0]]), nextQ = todo[0], p = pct(n);
+  const msg = !todo.length ? ['yɔ̂ɔt yîam !', 'Journée bouclée. À demain !'] : todo.length === Q.length ? ['sà-wàt-dii khráp !', `Jour ${n} : ${esc(m.titre || '')}. On y va ?`] : ['sûu sûu !', `Encore ${todo.length} quête${todo.length > 1 ? 's' : ''} aujourd'hui.`];
+  const blocks = [['☀️ Matin — réviser', P.matin], ['🍜 Midi — apprendre', P.midi], ['🌙 Soir — parler', P.soir]];
   render(`
-    <h1>${left > 0 ? `Jour ${n} sur ${PROG_DAYS}` : 'Sur place 🇹🇭'}</h1>
-    <div class="hero">
-      <div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant Bangkok</div></div>
-      <div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours travaillés</div></div>
-      <div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div>
-    </div>
-    <div class="card"><div class="nextup">${ring(pct(n))}<div><b>${esc(m.titre || '')}</b><div class="st">${starStr(stars(n))}</div><div class="small mut">${(left0 => left0.length ? 'Il te reste : ' + esc(left0.map(x => x.short).join(', ')) : 'Niveau du jour terminé à 100 %')(dayParts(n).filter(x => !x.done))}</div></div></div>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}</div>
-    ${late.length ? `<div class="card" style="border-color:var(--acc)"><b>À rattraper</b>${late.slice(0, 3).map(d => `<div class="task"><span class="st">${starStr(stars(d.n))}</span><a href="#/jour/${d.n}">Jour ${d.n} · ${pct(d.n)} % <span class="mut small">${esc(dayParts(d.n).filter(p => !p.done).map(p => p.short).join(', '))}</span></a><a class="go" href="#/jour/${d.n}">›</a></div>`).join('')}</div>` : ''}
-    ${blocks.map(([t, p, ts]) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${p ? `<div class="small mut">Ton plan : ${esc(p)}</div>` : ''}${ts.join('')}</div>`).join('')}
-    ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
-    ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
-    ${m.conseil ? `<div class="card small"><b>Conseil du jour.</b> ${esc(m.conseil)}</div>` : ''}
-    <p><a class="btn" style="width:100%" href="#/parcours">★ Voir tout le parcours</a></p>`, 'today');
+    ${chang(msg[0], msg[1])}
+    <div class="card today"><div class="row" style="flex-wrap:nowrap"><span class="ico">${LICO[n - 1] || '⭐'}</span><div class="grow"><div class="small mut">${left > 0 ? `NIVEAU ${n} SUR ${PROG_DAYS} · J-${left} ✈️` : 'SUR PLACE 🇹🇭'}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
+      ${m.focus ? `<p class="small mut">${esc(m.focus)}</p>` : ''}
+      ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">★ Voir le parcours</a>`}</div>
+    ${late.length ? `<div class="card" style="border-color:var(--acc-d)"><b>À rattraper</b>${late.slice(0, 3).map(d => quest(LICO[d.n - 1], `Jour ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
+    ${blocks.map(([t, plan], k) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${plan ? `<div class="small mut">Ton plan : ${esc(plan)}</div>` : ''}${Q.filter(q => q[5] === k).map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}</div>`).join('')}
+    <div class="hero"><div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant Bangkok</div></div><div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div></div>
+    ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">📻 En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
+    ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">🍿 Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
+    ${m.conseil ? `<div class="card small"><b>💡 Conseil du jour.</b> ${esc(m.conseil)}</div>` : ''}`, 'today');
 }
 
 /* ----- Parcours : un niveau par jour, trois étoiles par niveau -----
@@ -267,13 +349,13 @@ function vToday() {
    Les niveaux s'ouvrent avec le calendrier ; un niveau complet ouvre le suivant un jour plus tôt. */
 function dayParts(n) {
   const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length, lg = S.log[dayKey(n)] || {};
-  if (its.length) parts.push({ short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
+  if (its.length) parts.push({ ico: '✨', short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
   const d = m.dialogue && D.dialogues.find(x => x.id === m.dialogue), c = m.culture && D.culture.find(x => x.id === m.culture);
-  if (d) parts.push({ short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
-  if (c) parts.push({ short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
-  parts.push({ short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
-    { short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` },
-    { short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
+  if (d) parts.push({ ico: '🎭', short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
+  if (c) parts.push({ ico: '🪷', short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
+  parts.push({ ico: '🎧', short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
+    { ico: '🎯', short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` },
+    { ico: '🎶', short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
   return parts;
 }
 const pct = n => { const p = dayParts(n); return Math.round(100 * p.reduce((a, x) => a + (x.frac != null ? x.frac : x.done ? 1 : 0), 0) / p.length); };
@@ -288,31 +370,48 @@ function nextUp() {
 }
 /* une étoile gagnée se fête, un niveau à 100 % encore plus */
 function checkReward() {
-  if (!D.meta.days.length) return;
-  if (!S.seen) { S.seen = {}; D.meta.days.forEach(d => S.seen[d.n] = stars(d.n)); return; }
-  for (const d of D.meta.days) { const st = stars(d.n); if (st > (S.seen[d.n] || 0)) { S.seen[d.n] = st; save(); return celebrate(d.n, st); } }
+  if (!D.meta.days.length || !S.plan) return;
+  if (!S.seen) { S.seen = {}; D.meta.days.forEach(d => S.seen[d.n] = stars(d.n)); }
+  if (!S.badges) { S.badges = {}; BADGES.forEach((b, i) => { if (b[3]()) S.badges[i] = 1; }); }
+  for (const d of D.meta.days) {
+    const st = stars(d.n); if (st <= (S.seen[d.n] || 0)) continue;
+    S.seen[d.n] = st; save();
+    if (st === 3) { addXp(50); return party(`<div class="bigstars st">${starStr(3)}</div><b>Niveau ${d.n} terminé !</b><div class="small mut">100 % · coffre du niveau : +50 XP</div>`, true, 'win'); }
+    return party(`<div class="bigstars st">${starStr(st)}</div><b>Jour ${d.n} : ${st === 1 ? 'première' : 'deuxième'} étoile</b><div class="small mut">${pct(d.n)} % du niveau</div>`, false, 'star');
+  }
+  const i = BADGES.findIndex((b, k) => !S.badges[k] && b[3]());
+  if (i >= 0) { S.badges[i] = 1; save(); party(`<span class="big">${BADGES[i][0]}</span><b>Trophée : ${BADGES[i][1]}</b><div class="small mut">${BADGES[i][2]}</div>`, true, 'star'); }
 }
-function celebrate(n, st) {
-  const o = document.createElement('div'); o.className = 'party';
-  const cols = ['#f5b83d', '#4cc38a', '#6aa9ff', '#ef6b6b', '#eef0f4'];
-  o.innerHTML = `${st === 3 ? Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('') : ''}
-    <div class="box"><div class="bigstars st">${starStr(st)}</div><b>${st === 3 ? `Niveau ${n} terminé !` : `Jour ${n} : ${st === 1 ? 'première' : 'deuxième'} étoile`}</b><div class="small mut">${st === 3 ? '100 % — rien à rattraper.' : pct(n) + ' % du niveau'}</div></div>`;
-  o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), st === 3 ? 3200 : 2000);
+function vPasseport() {
+  fromDay = 0; const r = rank(), st = streak(), L = learned().length, full = D.meta.days.filter(d => pct(d.n) >= 100).length;
+  render(`<h1>Passeport</h1>
+    <div class="card today center"><div style="font-size:3.6rem;line-height:1.1">${r.ico}</div><div class="tt">${r.name}</div>
+      <div class="bar"><i style="width:${r.p}%"></i></div><div class="small mut">${XP().toLocaleString('fr-FR')} XP${r.next ? ` · prochain rang « ${r.next[2]} » à ${r.next[0].toLocaleString('fr-FR')} XP` : ' · rang maximal'}</div></div>
+    <div class="hero"><div class="stat"><div class="num">🔥 ${st.n}</div><div class="small mut">jours de suite · ${st.jok} joker${st.jok > 1 ? 's' : ''}</div></div><div class="stat"><div class="num">${workedDays()}/${PROG_DAYS}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${L}</div><div class="small mut">mots et phrases</div></div></div>
+    <p class="small mut">La série pardonne deux jours manqués. Les XP récompensent les bonnes réponses, les séances finies et les niveaux à 100 %.</p>
+    <h2>Trophées · ${BADGES.filter(b => b[3]()).length} sur ${BADGES.length}</h2>
+    <div class="badges">${BADGES.map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${b[0]}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
+    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task ${i <= r.k ? 'ok' : ''}"><span class="qi">${x[1]}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
+    <p class="small mut">${full} niveau${full > 1 ? 'x' : ''} à 100 % · ${D.meta.days.reduce((a, d) => a + stars(d.n), 0)} étoiles sur ${D.meta.days.length * 3}</p>`, 'plus');
 }
 const starStr = k => `${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i>`;
 const unlocked = n => n <= dayN() || (n === dayN() + 1 && stars(dayN()) === 3);
 const dayDate = n => { const [y, mo, d] = START.split('-').map(Number); return new Date(y, mo - 1, d + n - 1).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 function vParcours() {
-  fromDay = 0; const cur = dayN(); let total = 0;
-  const nodes = D.meta.days.map(d => {
-    const st = stars(d.n), open = unlocked(d.n); total += st;
-    const cls = !open ? 'lock' : st === 3 ? 'full' : d.n < cur ? 'late' : 'cur';
-    return `<a class="lvl ${cls}" style="--x:${[0, 1, 2, 1][(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}"><span class="ringd" style="--p:${open ? pct(d.n) : 0}"><span class="disc">${open ? d.n : '🔒'}</span></span><span class="inf"><span class="st">${starStr(st)}${open ? ` <em>${pct(d.n)} %</em>` : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : d.n === cur ? " · aujourd'hui" : ''}</span></span></a>`;
+  fromDay = 0; const cur = dayN(), days = D.meta.days, ROW = 112, CX = [16, 30, 44, 30]; let total = 0;
+  const pts = days.map((d, i) => [CX[i % 4], i * ROW + 56]);
+  const curve = k => pts.slice(0, k).map((q, i) => i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + ROW / 2} ${q[0]} ${q[1] - ROW / 2} ${q[0]} ${q[1]}` : `M${q[0]} ${q[1]}`).join(' ');
+  const reached = Math.max(1, days.filter(d => unlocked(d.n)).length);
+  const nodes = days.map(d => {
+    const st = stars(d.n), open = unlocked(d.n), p = open ? pct(d.n) : 0; total += st;
+    const cls = !open ? 'lock' : p >= 100 ? 'full' : d.n < cur ? 'late' : d.n === cur ? 'cur' : '';
+    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${open ? LICO[d.n - 1] || '⭐' : '🔒'}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' 🎙️' : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : ''}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}</span></span></a>`;
   });
-  render(`<h1>Parcours</h1>
-    <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${D.meta.days.length * 3}</div></div><div class="stat"><div class="num">${D.meta.days.filter(d => stars(d.n) === 3).length}</div><div class="small mut">niveaux complets</div></div><div class="stat"><div class="num">${Math.round(D.meta.days.reduce((a, d) => a + pct(d.n), 0) / D.meta.days.length)}%</div><div class="small mut">du programme</div></div></div>
-    <p class="small mut">Un niveau par jour. Touche un niveau pour refaire ou rattraper ses exercices. Un niveau à trois étoiles ouvre le suivant en avance.</p>
-    <div class="path">${nodes.join('')}</div>`, 'parcours');
+  const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
+  render(`<div class="trip"><span class="plane">✈️</span><b>En route pour Bangkok</b><span class="small">${daysLeft() > 0 ? `Décollage dans ${daysLeft()} jours` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div>
+    <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${days.length * 3}</div></div><div class="stat"><div class="num">${days.filter(d => pct(d.n) >= 100).length}</div><div class="small mut">niveaux à 100 %</div></div><div class="stat"><div class="num">${cur}</div><div class="small mut">niveau du jour</div></div></div>
+    <p class="small mut">Touche un niveau pour le jouer, le finir ou le refaire. Un niveau à 100 % ouvre le suivant un jour plus tôt.</p>
+    <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="#353c74" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="#ffc43d" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
   const el = $('#lv' + cur); if (el) el.scrollIntoView({ block: 'center' });
 }
 function vJour(n) {
@@ -321,10 +420,10 @@ function vJour(n) {
   if (!unlocked(n)) return render(`${back('#/parcours')}<h1>Jour ${n}</h1><div class="card center"><p>🔒 Ce niveau s'ouvre le ${dayDate(n)}.</p><p class="small mut">Termine le niveau du jour à trois étoiles pour ouvrir le suivant en avance.</p></div>`, 'parcours');
   fromDay = n;
   const parts = dayParts(n), st = stars(n), its = D.items.filter(i => i.day === n);
-  render(`${back('#/parcours')}<h1>Jour ${n}</h1>
-    <div class="card center"><b>${esc(m.titre || '')}</b>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px">${ring(pct(n), 'big')}<div class="bigstars st">${starStr(st)}</div></div><div class="small mut">${dayDate(n)} · ${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}${st === 3 ? ' · niveau terminé' : ''}</div></div>
+  render(`${back('#/parcours')}<h1>${LICO[n - 1] || ''} Niveau ${n}</h1>
+    <div class="card today center"><div class="tt">${esc(m.titre || '')}</div>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px">${ring(pct(n), 'big')}<div class="bigstars st">${starStr(st)}</div></div><div class="small mut">${dayDate(n)} · ${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}${st === 3 ? ' · niveau terminé' : ''}</div></div>
     ${n > dayN() ? '<p class="small mut">Tu prends un jour d\'avance. Garde quand même tes révisions quotidiennes en priorité.</p>' : ''}
-    <div class="card">${parts.map(p => `<div class="task ${p.done ? 'ok' : ''}"><span class="chk">${p.done ? '✓' : ''}</span><a href="${p.href}">${p.label} <span class="mut small">${esc(p.extra)}</span></a><a class="go" href="${p.href}">${p.done ? 'Refaire' : '›'}</a></div>`).join('')}</div>
+    <div class="card">${parts.map(p => quest(p.ico, p.label, p.extra, p.href, p.done, 'refaire')).join('')}</div>
     ${n === dayN() ? '<p><a class="btn" style="width:100%" href="#/">Les révisions du jour</a></p>' : n < dayN() ? '<p class="small mut">Un exercice lancé depuis cette page compte pour ce niveau.</p>' : ''}
     ${its.length ? `<h2>Les mots de ce niveau</h2><div class="card">${its.map(i => S.srs[i.id] ? `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>` : `<div class="entry"><div class="t"><span class="mut">${esc(i.fr)}</span><div class="small mut">pas encore appris</div></div></div>`).join('')}</div>` : ''}`, 'parcours');
 }
@@ -335,6 +434,7 @@ function vJour(n) {
 function vRev() {
   const q = dueItems().map(i => i.id);
   if (!q.length) { if (learned().length) markTask('rev'); return render(`${back()}<h1>Révisions</h1><div class="card center"><p>Rien à réviser pour l'instant. ${learned().length ? 'Tu es à jour.' : 'Commence par les nouveaux mots.'}</p><a class="btn primary" href="#/new">Nouveaux mots</a></div>`, 'today'); }
+  startSess();
   ctx = { mode: 'rev', q, total: q.length, done: 0, miss: 0 };
   drawFlash();
 }
@@ -352,7 +452,7 @@ function drawFlash() {
   if (!ctx.q.length) {
     if (ctx.mode === 'rev') markTask('rev');
     if (ctx.mode === 'test') return learnNext();
-    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues${ctx.miss ? `, ${ctx.miss} erreur${ctx.miss > 1 ? 's' : ''} retravaillée${ctx.miss > 1 ? 's' : ''}` : ', sans erreur'}.</p>${nextUp()}</div>`, 'today');
+    return render(`<h1>Terminé</h1><div class="card center"><p>${ctx.done} cartes revues${ctx.miss ? `, ${ctx.miss} erreur${ctx.miss > 1 ? 's' : ''} retravaillée${ctx.miss > 1 ? 's' : ''}` : ', sans erreur'}.</p>${sessCard()}${nextUp()}</div>`, 'today');
   }
   const it = byId[ctx.q[0]], c = S.srs[it.id], step = c ? c.step : -1, t = toks(it.ro);
   const kind = ctx.mode !== 'test' && t.length >= 3 && (step >= 1 || Math.random() < .5) ? 'build' : ctx.mode === 'test' || Math.random() < .6 ? 'choose' : 'hear';
@@ -382,11 +482,11 @@ function drawBuild() {
 /* la réponse est donnée : l'app note, montre la bonne réponse, la fait entendre */
 function settle(ok) {
   const it = byId[ctx.ans]; ctx.locked = true; ctx.okLast = ok;
-  grade(it.id, ok ? 2 : 0);
+  grade(it.id, ok ? 2 : 0); score(ok, 10);
   $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — la bonne réponse :'}</div><div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>${ctx.kind === 'choose' ? '' : `<div class="small">${esc(it.fr)}</div>`}${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
     <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>`;
   $('#nx').innerHTML = `<p class="center small mut">Répète-le à voix haute, puis continue.</p>${recRow(it.th)}<div style="height:10px"></div><button class="primary wide" data-act="qnext">${ok ? 'Suivant' : 'Suivant (elle reviendra)'}</button>`;
-  play(it.id, it.th);
+  later(() => play(it.id, it.th));
 }
 
 /* ----- Nouveaux éléments : présentation par 5 puis mini-test ----- */
@@ -395,12 +495,13 @@ function vNew(day) {
   if (day && !unlocked(+day)) return vParcours();
   const pool = day ? D.items.filter(i => i.day === +day && !S.srs[i.id]) : newItems();
   if (!pool.length) { markNew(); return render(`${back()}<h1>Nouveaux mots</h1><div class="card center"><p>${day ? 'Tous les mots de ce niveau sont appris.' : "Tout le contenu prévu jusqu'à aujourd'hui est appris."}</p><a class="btn primary" href="${home()}">Retour</a></div>`, 'today'); }
+  startSess();
   ctx.learn = { pool: pool.slice(0, 40).map(i => i.id), count: 0 };
   learnNext();
 }
 function learnNext() {
   const L = ctx.learn;
-  if (!L || !L.pool.length) { markNew(); return render(`<h1>Bien joué</h1><div class="card center"><p>${L ? L.count : 0} nouveaux éléments appris. Ils reviendront demain en révision.</p>${nextUp()}</div>`, 'today'); }
+  if (!L || !L.pool.length) { markNew(); return render(`<h1>Bien joué</h1><div class="card center"><p>${L ? L.count : 0} nouveaux éléments appris. Ils reviendront demain en révision.</p>${sessCard()}${nextUp()}</div>`, 'today'); }
   const batch = L.pool.splice(0, NEW_BATCH);
   ctx = { learn: L, mode: 'present', batch, i: 0 };
   drawPresent();
@@ -426,11 +527,12 @@ function vListen() {
   const L = learned();
   if (L.length < 4) return render(`${back()}<h1>Quiz d'écoute</h1><div class="card center"><p>Apprends d'abord quelques mots.</p><a class="btn primary" href="#/new">Nouveaux mots</a></div>`, 'today');
   const weak = L.slice().sort((a, b) => (S.srs[a.id].ivl - S.srs[b.id].ivl) || Math.random() - .5).slice(0, Math.max(LISTEN_Q * 2, 20));
+  startSess();
   ctx = { mode: 'listen', q: shuffle(weak).slice(0, LISTEN_Q).map(i => i.id), i: 0, ok: 0, pool: L };
   drawListen();
 }
 function drawListen() {
-  if (ctx.i >= ctx.q.length) { markTask('ecoute'); return render(`<h1>Quiz d'écoute</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.q.length}</div><div class="small mut">bonnes réponses</div></div></div><p>${nextUp()}</p></div>`, 'today'); }
+  if (ctx.i >= ctx.q.length) { markTask('ecoute'); return render(`<h1>Quiz d'écoute</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.q.length}</div><div class="small mut">bonnes réponses</div></div></div><p>${sessCard()}${nextUp()}</p></div>`, 'today'); }
   const it = byId[ctx.q[ctx.i]];
   const opts = shuffle([it, ...shuffle(ctx.pool.filter(x => x.id !== it.id && x.fr !== it.fr)).slice(0, 3)]);
   ctx.ans = it.id; ctx.locked = false;
@@ -489,11 +591,12 @@ function vTones() {
 }
 function vTonesGo(only) {
   if (!D.tones.sets.length) return render(`<h1>Tons</h1><p>Contenu en préparation.</p>`, 'tons');
+  startSess();
   ctx = { mode: 'tone', i: 0, ok: 0, n: only ? 8 : TONE_Q, only: only || null };
   drawTone();
 }
 function drawTone() {
-  if (ctx.i >= ctx.n) { if (!ctx.only) markTask('tons'); return render(`<h1>${ctx.only ? 'Sons' : 'Tons'}</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Vise 80 % avant le départ.</p><p><button data-act="tagain">Rejouer</button></p>${ctx.only ? '<p><a class="btn primary" style="width:100%" href="#/sons">Retour aux sons</a></p>' : nextUp()}</div>`, 'tons'); }
+  if (ctx.i >= ctx.n) { if (!ctx.only) markTask('tons'); return render(`<h1>${ctx.only ? 'Sons' : 'Tons'}</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Vise 80 % avant le départ.</p><p><button data-act="tagain">Rejouer</button></p>${ctx.only ? '<p><a class="btn primary" style="width:100%" href="#/sons">Retour aux sons</a></p>' : sessCard() + nextUp()}</div>`, 'tons'); }
   // séries ratées plus souvent
   const pool = (ctx.only ? D.tones.sets.filter(s => ctx.only.includes(s.id)) : D.tones.sets.slice(0, 8 + 2 * dayN())).map(s => ({ ...s, items: s.items.filter(i => tvoices(i.id).length) })).filter(s => s.items.length > 1);
   if (!pool.length) return render(`<h1>Tons</h1><p>Audio en préparation.</p>`, 'tons');   // séries débloquées peu à peu, des contrastes larges aux plus fins
@@ -538,6 +641,7 @@ function vDialGo(d) {
   L.forEach((l, j) => { if (l.who !== 'moi') steps.push({ t: 'comp', j }); else { steps.push({ t: 'mine', j }); if (dtoks(l.ro).length >= 3) steps.push({ t: 'build', j }); } });
   L.forEach((l, j) => { if (l.who === 'moi') steps.push({ t: 'reply', j }); });
   steps.push({ t: 'fin' });
+  startSess();
   ctx = { mode: 'ds', d, steps, k: 0, err: 0 };
   drawD();
 }
@@ -592,7 +696,7 @@ function dialFinish() {
   render(`<h1>Scène jouée</h1><div class="card center">${day ? `<div class="bigstars st">${starStr(stars(day))}</div><div class="small mut">Jour ${day}</div>` : ''}
     <p>${ctx.err ? `${ctx.err} erreur${ctx.err > 1 ? 's' : ''}, reprise${ctx.err > 1 ? 's' : ''} en cours de route.` : 'Sans faute.'}</p>
     <p class="small mut">Pour aller plus loin : rejoue-la en cachant tes répliques, à voix haute, jusqu'à ne plus hésiter.</p>
-    <p><a class="btn" href="#/dial/${esc(d.id)}">Revoir le texte</a> ${nextUp()}</p></div>`, 'today');
+    <p><a class="btn" href="#/dial/${esc(d.id)}">Revoir le texte</a> ${sessCard()}${nextUp()}</p></div>`, 'today');
 }
 
 /* ----- Hymne ----- */
@@ -655,6 +759,7 @@ function vHymneGo() {
   const L = [...P.known, ...P.fresh], pairs = L.filter(i => L.includes(i + 1));
   shuffle(pairs).sort((a, b) => (P.fresh.includes(b) || P.fresh.includes(b + 1)) - (P.fresh.includes(a) || P.fresh.includes(a + 1))).slice(0, 4).forEach(i => steps.push({ t: 'lien', i }));
   steps.push({ t: 'chant' });
+  startSess();
   ctx = { mode: 'hs', steps, k: 0, errs: {}, fresh: P.fresh, rev: P.rev, upto: Math.max(-1, ...L) + 1 };
   drawH();
 }
@@ -735,7 +840,7 @@ function hymnFinish() {
   const n = Object.keys(st).length, T = D.hymne.lines.length, bad = [...touched].filter(i => ctx.errs[i]).map(i => i + 1);
   render(`<h1>Séance terminée</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${n} / ${T}</div><div class="small mut">vers appris</div></div></div>
     <p class="small">${bad.length ? `À consolider : vers ${bad.join(', ')}. ${bad.length > 1 ? 'Ils reviendront' : 'Il reviendra'} demain.` : 'Aucune erreur sur les vers du jour.'} ${n < T ? 'Les prochains vers arrivent selon le programme.' : 'Tu as tous les vers : place au par cœur.'}</p>
-    ${nextUp()}</div>`, 'hymne');
+    ${sessCard()}${nextUp()}</div>`, 'hymne');
 }
 
 /* ----- Carnet : recherche ----- */
@@ -777,6 +882,7 @@ function vPlus() {
   render(`<h1>Plus</h1>
     <div class="hero"><div class="stat"><div class="num">${L}</div><div class="small mut">appris sur ${D.items.length}</div></div><div class="stat"><div class="num">${mature}</div><div class="small mut">bien ancrés</div></div><div class="stat"><div class="num">${days}</div><div class="small mut">jours travaillés</div></div></div>
     <div class="card"><div class="task"><a href="#/dial">Tous les dialogues</a><a class="go" href="#/dial">›</a></div><div class="task"><a href="#/culture">Fiches culture</a><a class="go" href="#/culture">›</a></div><div class="task"><a href="#/programme">Le programme des ${PROG_DAYS} jours</a><a class="go" href="#/programme">›</a></div><div class="task"><a href="#/ressources">Quoi regarder et écouter</a><a class="go" href="#/ressources">›</a></div><div class="task"><a href="#/test">Mes tests oraux</a><a class="go" href="#/test">›</a></div><div class="task"><a href="#/plan">Mes moments de la journée</a><a class="go" href="#/plan">›</a></div></div>
+    <div class="card"><div class="task"><span class="qi">🛂</span><a href="#/passeport">Passeport : rang, série, trophées</a><a class="go" href="#/passeport">›</a></div><div class="task"><span class="qi">${S.mute ? '🔇' : '🔔'}</span><a>Sons du jeu</a><button data-act="mute" style="min-height:0">${S.mute ? 'Activer' : 'Couper'}</button></div></div>
     ${accountCard()}
     <h2>Hors ligne</h2>
     <div class="card"><p class="small">Télécharge tout l'audio dans l'appareil pour utiliser l'app sans réseau.</p><button data-act="dl">Télécharger l'audio</button> <span id="dlst" class="small mut"></span></div>
@@ -852,7 +958,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
   // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
-  if (!['rec', 'trec', 'asr', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  if (!['rec', 'trec', 'asr', 'mute', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
   const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
@@ -870,6 +976,7 @@ document.addEventListener('click', async e => {
   if (a === 'syncnow') { await syncNow(); return vPlus(); }
   if (a === 'rec') return toggleRec(b);
   if (a === 'asr') return asr(b);
+  if (a === 'mute') { S.mute = !S.mute; save(); if (!S.mute) sfx('ok'); return vPlus(); }
   if (a === 'tagain') return vTonesGo(ctx.only);
   if (a === 'trec') return toggleTest(b);
   if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); return route(); }
@@ -890,28 +997,31 @@ document.addEventListener('click', async e => {
     if (ctx.locked) return; ctx.locked = true;
     const l = ctx.d.lines[ctx.steps[ctx.k].j], ok = ctx.sel.map(k => ctx.bank[k]).join(' ') === dtoks(l.ro).join(' ');
     $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
+    score(ok, 10);
     if (!ok) dialAgain();
     $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — la bonne phrase :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div>${ok ? '' : gloss(l)}`;
     $('#nx').innerHTML = `<p class="center small mut">Redis-la à voix haute.</p><button class="primary wide" data-act="dnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
-    return play(l.id, l.th);
+    return later(() => play(l.id, l.th));
   }
   if (a === 'dnext') { ctx.k++; return drawD(); }
   if (a === 'dsay') { const st = ctx.steps[ctx.k], L = ctx.d.lines, l = st.t === 'reply' && !ctx.locked ? L[st.j - 1] : L[st.j]; return l && play(l.id, l.th, +b.dataset.r); }
   if (a === 'dpick') {
     if (ctx.locked) return; ctx.locked = true;
     const st = ctx.steps[ctx.k], l = ctx.d.lines[st.j], ok = b.dataset.ok === '1';
+    score(ok, 5);
     b.classList.add(ok ? 'good' : 'wrong'); const g = view.querySelector('[data-ok="1"]'); if (g) g.classList.add('good');
     if (!ok) dialAgain();
     $('#fb').innerHTML = st.t === 'comp' ? `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté'}</div><div class="small">${esc(l.fr)}</div>${gloss(l)}`
       : `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — ta réplique :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div><div class="small">${esc(l.fr)}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">${st.t === 'comp' ? 'Regarde le mot à mot.' : 'Dis ta réplique à voix haute.'}</p><button class="primary wide" data-act="dnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
-    if (st.t === 'reply') play(l.id, l.th);
+    if (st.t === 'reply') later(() => play(l.id, l.th));
     return;
   }
   if (a === 'bcheck' && ctx.mode === 'hs') {
     if (ctx.locked) return; ctx.locked = true;
     const l = D.hymne.lines[ctx.steps[ctx.k].i], ok = ctx.sel.map(k => ctx.bank[k]).join(' ') === l.ro;
     $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
+    score(ok, 10);
     if (!ok) { hymnErr(); hymnAgain(); }
     $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — le bon ordre :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">Redis-le à voix haute.</p><button class="primary wide" data-act="hnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
@@ -923,6 +1033,7 @@ document.addEventListener('click', async e => {
   if (a === 'hpick') {
     if (ctx.locked) { if (b.dataset.line) { const l = D.hymne.lines[+b.dataset.line]; play(l.id, l.th, 0.85); } return; }
     ctx.locked = true; const ok = b.dataset.ok === '1', k0 = ctx.k;
+    score(ok, 5);
     b.classList.add(ok ? 'good' : 'wrong'); const g = view.querySelector('[data-ok="1"]'); if (g) g.classList.add('good');
     if (ctx.steps[ctx.k].t === 'lien') { const l = D.hymne.lines[ctx.steps[ctx.k].i + 1]; play(l.id, l.th, 0.85); }
     if (ok && ctx.steps[ctx.k].t === 'sens') { setTimeout(() => { if (ctx !== c0 || ctx.k !== k0) return; halt(); ctx.k++; drawH(); }, 700); return; }
@@ -932,10 +1043,11 @@ document.addEventListener('click', async e => {
   }
   if (a === 'hword') {
     if (ctx.locked) return;
-    if (b.dataset.w !== ctx.toks[ctx.pos]) { b.classList.add('wrong'); b.disabled = true; if (!b.dataset.c) { b.dataset.c = 1; ctx.miss++; } return; }
+    if (b.dataset.w !== ctx.toks[ctx.pos]) { b.classList.add('wrong'); b.disabled = true; if (!b.dataset.c) { b.dataset.c = 1; ctx.miss++; score(false); } return; }
     if (++ctx.pos < ctx.toks.length) return drawSuite();
     ctx.locked = true; const l = D.hymne.lines[ctx.steps[ctx.k].i], m = ctx.miss;
-    if (m) hymnErr(); if (m >= 2) hymnAgain();
+    if (m) { hymnErr(); addXp(5); } else score(true, 15);
+    if (m >= 2) hymnAgain();
     $('#ans').innerHTML = `<span class="ro" style="font-size:1.2rem">${esc(l.ro)}</span>`; $('#hw').innerHTML = '';
     $('#fb').innerHTML = `<div class="verdict ${m ? 'ko' : 'ok'}">${m ? `${m} hésitation${m > 1 ? 's' : ''}` : 'Sans faute ✓'}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">Redis le vers en entier, à voix haute.</p><button class="primary wide" data-act="hnext">${m >= 2 && !ctx.steps[ctx.k].redo ? 'Suivant (on y reviendra)' : 'Suivant'}</button>`;
@@ -962,6 +1074,7 @@ document.addEventListener('click', async e => {
     if (ctx.locked) { if (a === 'tpick') { const w = ctx.set.items.find(o => o.id === b.dataset.id); if (w) play(tfile(w.id), w.th); } return; }   // après la réponse, toucher un mot le rejoue
     ctx.locked = true;
     const ok = b.dataset.id === ctx.ans; if (ok) ctx.ok++;
+    score(ok, 5);
     b.classList.add(ok ? 'good' : 'wrong');
     const good = view.querySelector(`[data-id="${CSS.escape(ctx.ans)}"]`); if (good) good.classList.add('good');
     if (a === 'tpick') { S.tones.n++; if (ok) { S.tones.ok++; S.tones.miss[ctx.set.id] = Math.max(0, (S.tones.miss[ctx.set.id] || 0) - 1); } else S.tones.miss[ctx.set.id] = (S.tones.miss[ctx.set.id] || 0) + 1; save(); }
@@ -969,8 +1082,8 @@ document.addEventListener('click', async e => {
     // juste : on enchaîne ; faux : on écoute la différence, puis on passe quand on veut
     if (ok) { const i0 = ctx.i; setTimeout(() => { if (ctx !== c0 || ctx.i !== i0) return; halt(); ctx.i++; a === 'pick' ? drawListen() : drawTone(); }, 800); return; }
     $('#nx').innerHTML = `<p class="center small mut">${a === 'tpick' ? 'Écoute la différence : le bon, puis ton choix. Touche un mot pour le réentendre.' : 'Réécoute, puis continue.'}</p><button class="primary wide" data-act="qgo">Suivant</button>`;
-    if (a === 'tpick') { const w = ctx.set.items.find(o => o.id === b.dataset.id); if (!(await play(ctx.file, ctx.it.th)) || s !== scene) return; await wait(350); if (s !== scene) return; play(tfile(w.id), w.th); }
-    else { const x = byId[ctx.ans]; play(x.id, x.th); }
+    if (a === 'tpick') { const w = ctx.set.items.find(o => o.id === b.dataset.id); await wait(380); if (s !== scene) return; if (!(await play(ctx.file, ctx.it.th)) || s !== scene) return; await wait(350); if (s !== scene) return; play(tfile(w.id), w.th); }
+    else { const x = byId[ctx.ans]; later(() => play(x.id, x.th)); }
     return;
   }
   if (a === 'qgo') { ctx.i++; return ctx.mode === 'listen' ? drawListen() : drawTone(); }
@@ -983,7 +1096,7 @@ document.addEventListener('click', async e => {
   if (a === 'hall') { for (const l of D.hymne.lines) { await play(l.id, l.th, 0.85); if (s !== scene) return; await wait(300); if (s !== scene) return; } return; }
   if (a === 'hrate') { document.querySelectorAll('.hsong').forEach(x => { x.preservesPitch = true; x.playbackRate = +b.dataset.v; x.defaultPlaybackRate = +b.dataset.v; }); document.querySelectorAll('[data-act=hrate]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (a === 'hreveal') { b.textContent = b.dataset.ro; return; }
-  if (a === 'cdone') { setDone('cult', b.dataset.id); if (dayMeta().culture === b.dataset.id) markTask('cult'); location.hash = home(); return; }
+  if (a === 'cdone') { if (!isDone('cult', b.dataset.id)) { addXp(15); sfx('star'); } setDone('cult', b.dataset.id); if (dayMeta().culture === b.dataset.id) markTask('cult'); location.hash = home(); return; }
   if (a === 'cdom') { ctx.dom = ctx.cdom = b.dataset.d; return drawCarnet(); }
   if (a === 'exp') { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#code').value = c; try { await navigator.clipboard.writeText(c); b.textContent = 'Copié ✓'; } catch (x) { $('#code').select(); } return; }
   if (a === 'imp') {
@@ -1003,9 +1116,10 @@ document.addEventListener('click', async e => {
 /* ---------- routeur ---------- */
 function route() {
   const [, p, arg, arg2] = (location.hash || '#/').split('/');
+  document.body.classList.toggle('play', ['rev', 'new', 'ecoute', 'test'].includes(p) || (p === 'tons' && arg === 'go') || (p === 'sons' && !!arg) || (p === 'dial' && arg2 === 'go') || (p === 'hymne' && arg === 'go'));
   halt();
   const keep = { cq: ctx.cq, cdom: ctx.cdom }; ctx = keep;
-  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), sons: () => arg ? vTonesGo([arg]) : vSons(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
+  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, passeport: vPasseport, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), sons: () => arg ? vTonesGo([arg]) : vSons(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
 loadData().then(route).then(() => syncNow()).then(() => { if (A && (location.hash || '#/') === '#/') route(); });
