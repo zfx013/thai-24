@@ -22,8 +22,8 @@
  "days": [
   {
    "n": 1,
-   "titre": "Reprendre ses marques",
-   "focus": "Salutations, politesse, se présenter : ce que tu sais déjà, mais dit avec les bons tons.",
+   "titre": "Les premiers mots",
+   "focus": "Saluer, remercier, se présenter : les phrases de tous les jours, dites avec les bons tons.",
    "dialogue": "dial01",
    "hymne": "Vers 1 et 2",
    "culture": "c01",
@@ -109,7 +109,7 @@
     "txt": "Loecsen : leçon « Taxi » et « Transports ».",
     "url": "https://www.loecsen.com/fr/cours-thai"
    },
-   "conseil": "Fin de semaine 1 : si les révisions débordent, apprends moins de nouveautés demain."
+   "conseil": "Septième niveau : si les révisions débordent, apprends moins de nouveautés au prochain."
   },
   {
    "n": 8,
@@ -122,7 +122,7 @@
     "txt": "HelloTalk : crée ton profil et poste un premier message vocal de présentation.",
     "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
    },
-   "conseil": "Test oral n° 2 aujourd'hui. Puis écoute celui du jour 1."
+   "conseil": "Test oral n° 2 aujourd'hui. Puis écoute celui du niveau 1."
   },
   {
    "n": 9,
@@ -174,7 +174,7 @@
     "txt": "Comprehensible Thai : vidéo 5.",
     "url": "https://www.youtube.com/playlist?list=PLgdZTyVWfUhlxVi68zFEL8Lu5Q0Bocgbp"
    },
-   "conseil": "Rejoue les dialogues des jours 4 et 6 de mémoire."
+   "conseil": "Rejoue les dialogues des niveaux 4 et 6 de mémoire."
   },
   {
    "n": 13,
@@ -226,7 +226,7 @@
     "txt": "HelloTalk : propose un court appel vocal à un partenaire.",
     "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
    },
-   "conseil": "Test oral n° 3. Compare avec le jour 8."
+   "conseil": "Test oral n° 3. Compare avec le niveau 8."
   },
   {
    "n": 17,
@@ -252,7 +252,7 @@
     "txt": "Thai with Grace : 2 histoires lentes.",
     "url": "https://www.youtube.com/@thaiwithgrace9231"
    },
-   "conseil": "Dernier jour à 15 nouveautés. Ensuite on allège pour consolider."
+   "conseil": "Dernier niveau à 15 nouveautés. Ensuite on allège pour consolider."
   },
   {
    "n": 19,
@@ -291,7 +291,7 @@
     "txt": "Loecsen : rejoue à voix haute les situations déjà vues.",
     "url": "https://www.loecsen.com/fr/cours-thai"
    },
-   "conseil": "Dernières nouveautés. À partir de demain, on ne fait plus que consolider."
+   "conseil": "Dernières nouveautés. Ensuite, on ne fait plus que consolider."
   },
   {
    "n": 22,
@@ -301,7 +301,7 @@
    "hymne": "Chante-le en entier, deux fois",
    "culture": "c22",
    "ecoute": {
-    "txt": "HelloTalk : un message vocal où tu racontes ton programme à Bangkok.",
+    "txt": "HelloTalk : un message vocal où tu racontes ton programme en Thaïlande.",
     "url": "https://apps.apple.com/fr/app/hellotalk-apprendre-la-langue/id557130558"
    },
    "conseil": "Rejoue de mémoire : restaurant, taxi, prix."
@@ -327,7 +327,7 @@
    "hymne": "Une dernière fois, debout",
    "culture": "c24",
    "ecoute": {
-    "txt": "Écoute ton test du jour 1, puis celui d’aujourd’hui.",
+    "txt": "Écoute ton test du niveau 1, puis celui d’aujourd’hui.",
     "url": ""
    },
    "conseil": "Test oral final. Sur place, le carnet te sert d’antisèche : cherche en français, écoute, répète."

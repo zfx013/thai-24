@@ -1,8 +1,7 @@
 'use strict';
 /* Thaï 24 — application d'entraînement quotidien. Aucune dépendance. */
 
-const START = '2026-12-23';   // jour 1 du programme
-const DEPART = '2027-01-15';  // départ pour Bangkok
+const PROG_DAYS = 24;          // un niveau par jour en rythme intensif, à son rythme sinon
 const KEY = 'thai24.v1';
 const TEST_DAYS = [1, 8, 16, 24];
 const NEW_BATCH = 5;          // nouveaux éléments présentés avant un mini-test
@@ -14,33 +13,55 @@ const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u030
   .replace(/ʉ/g, 'u').replace(/ɯ/g, 'u').replace(/ə/g, 'e').replace(/ɤ/g, 'e').replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').replace(/[-’']/g, ' ').replace(/\s+/g, ' ').trim();
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+/* pictogrammes (dessinés dans index.html), illustrations, romanisation colorée selon le ton */
+const ICO = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const pic = (n, cls = '') => `<img class="${cls}" src="img/${n}.webp" alt="" decoding="async">`;
+const lico = n => 'niveau-' + String(n).padStart(2, '0');
+const tcls = x => { const n = x.normalize('NFD'); return n.includes('\u0302') ? 'f' : n.includes('\u030c') ? 'r' : n.includes('\u0300') ? 'l' : n.includes('\u0301') ? 'h' : 'm'; };
+const LEGEND = `<div class="legend"><span class="t-m">moyen</span><span class="t-l">bas</span><span class="t-f">descendant</span><span class="t-h">haut</span><span class="t-r">montant</span></div>`;
+const rz = ro => String(ro ?? '').split(/([\s\-,?!.…/()«»]+)/).map((x, i) => i % 2 ? esc(x) : x ? `<span class="t-${tcls(x)}">${esc(x)}</span>` : '').join('');
+
 /* ---------- dates ---------- */
 const pad = n => String(n).padStart(2, '0');
 const dstr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dnum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
 const today = () => dstr();
 const tnum = () => dnum(today());
-const PROG_DAYS = dnum(DEPART) - dnum(START) + 1;
-const dayN = () => Math.max(1, Math.min(PROG_DAYS, tnum() - dnum(START) + 1));
-const daysLeft = () => dnum(DEPART) - tnum();
+/* Niveau du jour. Rythme intensif (S.cal) : un niveau par jour de calendrier depuis S.start.
+   À son rythme : le niveau suivant s'ouvre le lendemain du jour où tous les mots du niveau en cours sont appris. */
+function dayN() {
+  if (S.cal || !S.start) return Math.max(1, Math.min(PROG_DAYS, tnum() - dnum(S.start || today()) + 1));
+  const c = S.cur = S.cur || { n: 1, d: today() };
+  if (c.d !== today() && c.n < PROG_DAYS && D.items.length && D.items.filter(i => i.day === c.n).every(i => S.srs[i.id])) { c.n++; c.d = today(); }
+  return c.n;
+}
+const daysLeft = () => S.depart ? dnum(S.depart) - tnum() : null;
 
 /* ---------- état ---------- */
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.srs) return s; } catch (e) { }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.srs) {
+      // progression d'avant la version publique : programme daté, voix d'homme, hymne au programme
+      if (!s.start && s.plan) { s.start = '2026-12-23'; s.depart = '2027-01-15'; s.cal = true; s.genre = 'm'; s.hymneOn = true; }
+      if (!s.lv && s.start) { s.lv = {}; for (const [d, l] of Object.entries(s.log || {})) { const n = dnum(d) - dnum(s.start) + 1; if (n >= 1 && n <= PROG_DAYS) for (const k of ['ecoute', 'tons', 'hymne']) if (l[k]) (s.lv[n] = s.lv[n] || {})[k] = 1; } }
+      return s;
+    }
+  } catch (e) { }
   return { srs: {}, log: {}, tones: { ok: 0, n: 0, miss: {} }, updated: 0 };
 }
 function save() { S.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); schedulePush(); }
 const logDay = (d = today()) => (S.log[d] = S.log[d] || {});
-const dayKey = n => { const [y, mo, d] = START.split('-').map(Number); return dstr(new Date(y, mo - 1, d + n - 1)); };
-const taskDay = () => typeof fromDay === 'number' && fromDay && fromDay <= dayN() ? dayKey(fromDay) : today();   // un exercice lancé depuis un niveau passé compte pour ce niveau
-function markTask(t) { logDay(taskDay())[t] = true; save(); }
+const LV = n => (S.lv || {})[n] || {};   // étapes faites dans chaque niveau
+/* un exercice lancé depuis la page d'un niveau compte pour ce niveau ; sinon pour le niveau du jour */
+function markTask(t) { const n = fromDay || dayN(); S.lv = S.lv || {}; (S.lv[n] = S.lv[n] || {})[t] = 1; if (n === dayN()) logDay()[t] = true; save(); }
 var fromDay = 0;   // niveau du parcours d'où l'on a ouvert l'exercice
 const DONE = () => (S.done = S.done || {});
 const isDone = (k, id) => !!DONE()[k + ':' + id];
 function setDone(k, id) { DONE()[k + ':' + id] = 1; save(); }
 /* les anciennes coches « du jour » deviennent des étapes terminées du niveau correspondant */
-function migrate() { for (const [d, l] of Object.entries(S.log)) { const m = D.meta.days.find(x => x.n === dnum(d) - dnum(START) + 1); if (!m) continue; if (l.dial && m.dialogue) DONE()['dial:' + m.dialogue] = 1; if (l.cult && m.culture) DONE()['cult:' + m.culture] = 1; } }
+function migrate() { for (const [d, l] of Object.entries(S.log)) { const m = S.cal && S.start && D.meta.days.find(x => x.n === dnum(d) - dnum(S.start) + 1); if (!m) continue; if (l.dial && m.dialogue) DONE()['dial:' + m.dialogue] = 1; if (l.cult && m.culture) DONE()['cult:' + m.culture] = 1; } }
 const workedDays = () => Object.values(S.log).filter(l => l.rev || l.new || l.n).length;
 
 /* ---------- compte et sauvegarde en ligne ----------
@@ -68,7 +89,7 @@ async function cloudPut(key, data) {
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, start: [a.start, b.start].filter(Boolean).sort()[0], depart: newer.depart, cal: newer.cal, genre: newer.genre || a.genre || b.genre, hymneOn: newer.hymneOn, cur: !a.cur ? b.cur : !b.cur ? a.cur : a.cur.n >= b.cur.n ? a.cur : b.cur, lv: Object.fromEntries([...new Set([...Object.keys(a.lv || {}), ...Object.keys(b.lv || {})])].map(k => [k, { ...(b.lv || {})[k], ...(a.lv || {})[k] }])), hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
   for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
   for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
   for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss', 'xp']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
@@ -89,13 +110,13 @@ async function syncNow() {
 }
 function schedulePush() { if (!A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if (A && (location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
-const accountCard = () => A ? `<h2>Compte</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
-  : `<h2>Compte</h2><div class="card"><p class="small">Choisis un identifiant et un mot de passe : ta progression est sauvegardée en ligne. Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
+const accountCard = () => A ? `<h2>Sauvegarde en ligne</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
+  : `<h2>Sauvegarde en ligne</h2><div class="card"><p class="small">Facultatif. Choisis un identifiant et un mot de passe : ta progression est copiée en ligne (chez textdb.online, voir « À propos »). Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
 
 /* ---------- jeu : XP, rang, série, combo, sons ----------
    Principes tirés de recherche/06-gamification.md : la récompense suit la justesse et non le volume, la série
    pardonne deux jours manqués, pas de classement, pas d'effets pendant l'hymne. */
-const RANKS = [[0, '🧳', 'Touriste'], [400, '🗺️', 'Curieux'], [1500, '🛺', 'Voyageur'], [4000, '🍜', 'Habitué du soi'], [8000, '🗣️', 'Farang bavard'], [13000, '🏙️', 'Presque local'], [20000, '🐘', 'Khon Krung Thêep']];
+const RANKS = [[0, 'niveau-19', 'Touriste'], [400, 'niveau-07', 'Curieux'], [1500, 'niveau-06', 'Voyageur'], [4000, 'niveau-04', 'Habitué du soi'], [8000, 'niveau-13', 'Farang bavard'], [13000, 'niveau-15', 'Presque local'], [20000, 'chang-bravo', 'Khon Krung Thêep']];
 const XP = () => { if (S.xp == null) S.xp = Object.values(S.log).reduce((a, l) => a + (l.n || 0) * 8, 0); return S.xp; };
 const rank = () => { const x = XP(); let k = 0; RANKS.forEach((r, i) => { if (x >= r[0]) k = i; }); const nx = RANKS[k + 1]; return { k, ico: RANKS[k][1], name: RANKS[k][2], next: nx, p: nx ? Math.round(100 * (x - RANKS[k][0]) / (nx[0] - RANKS[k][0])) : 100 }; };
 let combo = 0, sess = { xp: 0, ok: 0, ko: 0, max: 0 };
@@ -103,7 +124,7 @@ function startSess() { combo = 0; sess = { xp: 0, ok: 0, ko: 0, max: 0 }; }
 function addXp(n) {
   const before = rank().k; S.xp = XP() + n; sess.xp += n;
   const l = logDay(today()); l.xp = (l.xp || 0) + n; save(); updateHud(n);
-  const r = rank(); if (r.k > before) setTimeout(() => party(`<span class="big">${r.ico}</span><b>Nouveau rang : ${r.name}</b><div class="small mut">${XP().toLocaleString('fr-FR')} XP</div>`, true, 'win'), 700);
+  const r = rank(); if (r.k > before) setTimeout(() => party(`${pic(r.ico, 'stamp')}<b>Nouveau rang : ${r.name}</b><div class="small mut">${XP().toLocaleString('fr-FR')} XP</div>`, true, 'win'), 700);
 }
 function score(ok, pts = 10) {
   const quiet = ctx.mode === 'hs';   // l'hymne se travaille sans effets
@@ -114,9 +135,13 @@ const dfromnum = t => { const d = new Date(t * 864e5); return `${d.getUTCFullYea
 const active = d => { const l = S.log[d]; return !!l && ((l.xp || 0) > 0 || (l.n || 0) > 0); };
 /* série de jours : deux jours manqués sont pardonnés automatiquement */
 function streak() {
-  let n = 0, jok = 2;
-  for (let t = tnum(); t >= dnum(START); t--) { if (active(dfromnum(t))) n++; else if (t === tnum()) continue; else if (jok > 0 && n > 0) jok--; else if (n > 0) break; }
-  return { n, jok };
+  let n = 0, used = 0, gap = 0;
+  for (let t = tnum(); t >= tnum() - 400; t--) {
+    if (active(dfromnum(t))) { n++; used += gap; gap = 0; }
+    else if (t === tnum()) continue;
+    else if (used + ++gap > 2) break;
+  }
+  return { n, jok: n ? 2 - used : 2 };
 }
 let AC = null;
 function sfx(kind) {
@@ -131,44 +156,46 @@ function sfx(kind) {
 const later = (fn, ms = 380) => { const s = scene; setTimeout(() => { if (s === scene) fn(); }, ms); };
 function updateHud(gain) {
   const h = $('#hud'); if (!h) return;
-  if (!S.plan) { h.innerHTML = ''; return; }
+  if (!S.start) { h.innerHTML = ''; return; }
   const st = streak(), r = rank();
-  h.innerHTML = `<span class="pill fire ${active(today()) ? '' : 'off'}">🔥 <b>${st.n}</b></span><a class="rank" href="#/passeport"><span class="ri">${r.ico}</span><span class="rc"><span class="rn">${r.name}</span><span class="rbar"><i style="width:${r.p}%"></i></span></span></a>${combo > 1 && document.body.classList.contains('play') ? `<span class="pill combo">x${combo}</span>` : ''}<span class="pill xp">⚡ <b>${XP().toLocaleString('fr-FR')}</b>${gain ? `<span class="xpfly">+${gain}</span>` : ''}</span>`;
+  h.innerHTML = `<span class="pill fire ${active(today()) ? '' : 'off'}">${ICO('flame')}<b>${st.n}</b></span><a class="rank" href="#/passeport">${pic(r.ico, 'ri')}<span class="rc"><span class="rn">${r.name}</span><span class="rbar"><i style="width:${r.p}%"></i></span></span></a>${combo > 1 && document.body.classList.contains('play') ? `<span class="pill combo">x${combo}</span>` : ''}<span class="pill xp">${ICO('bolt')}<b>${XP().toLocaleString('fr-FR')}</b>${gain ? `<span class="xpfly">+${gain}</span>` : ''}</span>`;
 }
-const chang = (th, fr) => `<div class="chang"><span class="el">🐘</span><div class="bub">${th ? `<i>${th}</i>` : ''}${fr}</div></div>`;
+const chang = (th, fr, mood = 'salut') => `<div class="chang">${pic('chang-' + mood, 'el')}<div class="bub">${th ? `<i>${rz(th)}</i>` : ''}${fr}</div></div>`;
 /* bilan affiché à la fin de chaque séance */
 function sessCard() {
   const t = sess.ok + sess.ko; if (!t && !sess.xp) return '';
   if (!sess.paid) { sess.paid = true; addXp(10 + (t >= 5 && !sess.ko ? 20 : 0)); if (ctx.mode !== 'hs') sfx('win'); }
   const acc = t ? Math.round(100 * sess.ok / t) : 100;
   const m = acc >= 90 ? ['kèng mâak !', t >= 5 && !sess.ko ? 'Sans faute : bonus de 20 XP.' : 'Très fort.'] : acc >= 65 ? ['dii mâak', 'Très bien, continue comme ça.'] : ['sûu sûu !', 'Courage : ce qui a été raté va revenir.'];
-  return `${chang(m[0], m[1])}<div class="result"><div><b>+${sess.xp}</b><span>XP</span></div><div><b>${acc}%</b><span>justesse</span></div><div><b>x${sess.max}</b><span>meilleur combo</span></div></div>`;
+  return `${chang(m[0], m[1], acc >= 90 ? 'bravo' : acc >= 65 ? 'salut' : 'courage')}<div class="result"><div><b>+${sess.xp}</b><span>XP</span></div><div><b>${acc}%</b><span>justesse</span></div><div><b>x${sess.max}</b><span>meilleur combo</span></div></div>`;
 }
 function party(html, confetti, sound) {
   document.querySelectorAll('.party').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'party';
-  const cols = ['#ffc43d', '#3ddc97', '#5cc8ff', '#ff6fb5', '#9b7bff'];
+  const cols = ['#f5a623', '#0f7c7a', '#e5432d', '#f28ba8', '#fffaf0'];
   o.innerHTML = `${confetti ? Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('') : ''}<div class="box">${html}</div>`;
   o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), confetti ? 3400 : 2100);
   if (sound) sfx(sound);
 }
-const BADGES = [
-  ['🎒', 'Premier pas', 'un premier mot appris', () => learned().length >= 1],
-  ['🍜', 'Commande passée', '50 mots et phrases', () => learned().length >= 50],
-  ['🛺', 'En vadrouille', '150 mots et phrases', () => learned().length >= 150],
-  ['🏙️', 'Comme chez soi', 'tout le programme appris', () => learned().length >= 290],
-  ['⭐', 'Premier niveau', 'un niveau à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 1],
-  ['🌟', 'Semaine pleine', '7 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 7],
-  ['🏆', 'Le grand voyage', 'les 24 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 24],
-  ['🔥', 'Régulier', '3 jours de suite', () => streak().n >= 3],
-  ['🌋', 'Inarrêtable', '7 jours de suite', () => streak().n >= 7],
-  ['🎭', 'Acteur', '5 jeux de rôle joués', () => Object.keys(DONE()).filter(k => k.startsWith('dial:')).length >= 5],
-  ['🪷', 'Savoir-vivre', '10 fiches culture lues', () => Object.keys(DONE()).filter(k => k.startsWith('cult:')).length >= 10],
-  ['🎯', 'Oreille fine', '80 % aux tons sur 100 réponses', () => S.tones.n >= 100 && S.tones.ok / S.tones.n >= .8],
-  ['🎶', 'Phleng Châat', "les 8 vers de l'hymne", () => Object.keys(HY()).length >= 8],
-  ['⚓', 'Bien ancré', '100 mots solides', () => learned().filter(i => S.srs[i.id].ivl >= 7).length >= 100],
-  ['🎙️', 'Micro ouvert', 'un test oral enregistré', () => Object.values(S.log).some(l => l.test)]
+const BADGES_ALL = [
+  ['bag', 'Premier pas', 'un premier mot appris', () => learned().length >= 1],
+  ['bowl', 'Commande passée', '50 mots et phrases', () => learned().length >= 50],
+  ['map', 'En vadrouille', '150 mots et phrases', () => learned().length >= 150],
+  ['home', 'Comme chez soi', 'tout le programme appris', () => learned().length >= 290],
+  ['star', 'Premier niveau', 'un niveau à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 1],
+  ['spark', 'Semaine pleine', '7 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 7],
+  ['cup', 'Le grand voyage', 'les 24 niveaux à 100 %', () => D.meta.days.filter(d => pct(d.n) >= 100).length >= 24],
+  ['flame', 'Régulier', '3 jours de suite', () => streak().n >= 3],
+  ['bolt', 'Inarrêtable', '7 jours de suite', () => streak().n >= 7],
+  ['chat', 'Acteur', '5 jeux de rôle joués', () => Object.keys(DONE()).filter(k => k.startsWith('dial:')).length >= 5],
+  ['lotus', 'Savoir-vivre', '10 fiches culture lues', () => Object.keys(DONE()).filter(k => k.startsWith('cult:')).length >= 10],
+  ['tone', 'Oreille fine', '80 % aux tons sur 100 réponses', () => S.tones.n >= 100 && S.tones.ok / S.tones.n >= .8],
+  ['music', 'Phleng Châat', "les 8 vers de l'hymne", () => Object.keys(HY()).length >= 8, () => S.hymneOn],
+  ['anchor', 'Bien ancré', '100 mots solides', () => learned().filter(i => S.srs[i.id].ivl >= 7).length >= 100],
+  ['mic', 'Micro ouvert', 'un test oral enregistré', () => Object.values(S.log).some(l => l.test)]
 ];
+
+const BADGES = () => BADGES_ALL.map((b, i) => [...b.slice(0, 4), i]).filter((b, j) => !BADGES_ALL[j][4] || BADGES_ALL[j][4]());
 
 /* ---------- données ---------- */
 const D = { tv: null, items: [], meta: { domains: {}, days: [], ressources: [] }, tones: { sets: [] }, dialogues: [], hymne: { lines: [], links: [] }, culture: [] };
@@ -177,10 +204,21 @@ async function loadData() {
   const get = async (f, def) => { try { const r = await fetch(`data/${f}.json`); if (!r.ok) throw 0; return await r.json(); } catch (e) { return def; } };
   [D.items, D.meta, D.tones, D.dialogues, D.hymne, D.culture] = await Promise.all([
     get('items', []), get('meta', D.meta), get('tones', D.tones), get('dialogues', []), get('hymne', D.hymne), get('culture', [])]);
-  D.tv = await get('tones-voix', null); D.gloses = await get('gloses', {});
+  D.tv = await get('tones-voix', null); D.gloses = await get('gloses', {}); D.fem = await get('feminin', {});
   byId = Object.fromEntries(D.items.map(i => [i.id, i]));
-  migrate();
+  applyGenre(); migrate();
 }
+/* Locutrice : ce que dit l'apprenante passe à khâ / khá / chǎn, avec la voix de femme (fichiers id.w). */
+const W = new Set();
+function applyGenre() {
+  const f = S.genre === 'f'; W.clear();
+  for (const x of [...D.items, ...D.dialogues.flatMap(d => d.lines.filter(l => l.who === 'moi'))]) {
+    x.m0 = x.m0 || { th: x.th, ro: x.ro, fr: x.fr };
+    Object.assign(x, x.m0, f ? D.fem[x.id] : null);
+    if (f) W.add(x.id);
+  }
+}
+const pol = () => S.genre === 'f' ? 'khâ' : 'khráp';
 const dayMeta = (n = dayN()) => D.meta.days.find(d => d.n === n) || { n, titre: `Jour ${n}` };
 
 /* ---------- audio ----------
@@ -216,7 +254,8 @@ function playSrc(src, th, rate = 1) {
     if (pr) pr.catch(e => { if (g !== gen || (e && e.name === 'AbortError')) return; e && e.name === 'NotAllowedError' ? end(false) : fallback(); });
   });
 }
-const play = (id, th, rate = 1) => playSrc(`audio/${id}.m4a`, th, rate);
+const afile = id => W.has(id) ? id + '.w' : id;
+const play = (id, th, rate = 1) => playSrc(`audio/${afile(id)}.m4a`, th, rate);
 function tts(th, rate = 1) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !th) return res();
@@ -259,7 +298,7 @@ let asrCur = null;
 const thNorm = s => String(s || '').replace(/[^\u0E00-\u0E7F]/g, '').replace(/ครับ|คับ|ค่ะ|คะ|ๆ/g, '');
 function asr(btn) {
   const out = btn.closest('.recbox').querySelector('.asr');
-  halt(); const want = thNorm(btn.dataset.th), label = btn.textContent;
+  halt(); const want = thNorm(btn.dataset.th), label = btn.innerHTML;
   let r, got = false;
   try { r = new SR(); } catch (e) { out.textContent = "Test de prononciation indisponible dans ce navigateur."; return; }
   r.lang = 'th-TH'; r.maxAlternatives = 5; r.interimResults = false; asrCur = r;
@@ -267,13 +306,13 @@ function asr(btn) {
     got = true; const alts = [...e.results[0]].map(a => a.transcript), hit = alts.find(a => thNorm(a) === want), heard = hit || alts[0] || '';
     const known = D.items.find(i => thNorm(i.th) === thNorm(heard));
     out.innerHTML = hit ? `<span class="verdict ok">Compris ✓</span> Le téléphone a reconnu ta phrase.`
-      : `<span class="verdict ko">Pas encore.</span> Le téléphone a compris : <b>${esc(heard)}</b>${known ? ` — « ${esc(known.ro)} », ${esc(known.fr)}` : ''}. Réécoute en lent et réessaie.`;
+      : `<span class="verdict ko">Pas encore.</span> Le téléphone a compris : <b>${esc(heard)}</b>${known ? ` — « ${rz(known.ro)} », ${esc(known.fr)}` : ''}. Réécoute en lent et réessaie.`;
   };
   r.onerror = e => { got = true; out.textContent = e.error === 'no-speech' ? "Je n'ai rien entendu. Réessaie plus près du micro." : /not-allowed|service/.test(e.error) ? "Micro ou dictée refusés. Sur iPhone : Réglages > Général > Clavier > Activer Dictée, puis autorise le micro. Si ça ne marche pas depuis l'icône de l'écran d'accueil, ouvre l'app dans Safari." : "Test indisponible pour l'instant (" + e.error + ")."; };
-  r.onend = () => { asrCur = null; btn.classList.remove('on'); btn.textContent = label; if (!got) out.textContent = "Je n'ai rien entendu. Réessaie."; };
-  try { r.start(); btn.classList.add('on'); btn.textContent = '🎤 Parle maintenant…'; out.textContent = ''; } catch (e) { out.textContent = 'Test indisponible pour l\'instant.'; }
+  r.onend = () => { asrCur = null; btn.classList.remove('on'); btn.innerHTML = label; if (!got) out.textContent = "Je n'ai rien entendu. Réessaie."; };
+  try { r.start(); btn.classList.add('on'); btn.textContent = 'Parle maintenant…'; out.textContent = "C'est la dictée de ton appareil qui écoute : le résultat est indicatif."; } catch (e) { out.textContent = 'Test indisponible pour l\'instant.'; }
 }
-const recRow = th => `<div class="recbox"><div class="row" style="justify-content:center"><button class="rec" data-act="rec">● M'enregistrer</button><button data-act="myplay" disabled>▶ Ma voix</button></div>${th && SR ? `<div class="row" style="justify-content:center;margin-top:8px"><button class="rec" data-act="asr" data-th="${esc(th)}">🎤 Tester ma prononciation</button></div><div class="asr small"></div>` : ''}</div>`;
+const recRow = th => `<div class="recbox"><div class="recs"><button class="rec mini" data-act="rec">● M'enregistrer</button><button class="mini" data-act="myplay" disabled>▶ Ma voix</button>${th && SR ? `<button class="rec mini" data-act="asr" data-th="${esc(th)}">${ICO('mic')} Tester</button>` : ''}</div>${th && SR ? '<div class="asr small" aria-live="polite"></div>' : ''}</div>`;
 
 /* ---------- répétition espacée ---------- */
 const STEPS = [1, 3, 7, 14];   // échelle fixe, suffisante sur 24 jours
@@ -299,6 +338,7 @@ let ctx = {};   // état de l'écran courant
 function render(html, tab) {
   view.innerHTML = html; window.scrollTo(0, 0);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  const th = $('#tab-hymne'); if (th) th.hidden = !S.hymneOn;
   updateHud(); setTimeout(checkReward, 250);
 }
 const regTag = r => r === 'fam' ? '<span class="tag fam">familier</span>' : r === 'vul' ? '<span class="tag vul">vulgaire — à éviter</span>' : '';
@@ -306,56 +346,54 @@ const home = () => fromDay ? '#/jour/' + fromDay : '#/';
 const back = h => `<a class="back" href="${h || home()}">‹ Retour</a>`;
 
 /* ----- Aujourd'hui ----- */
-const LICO = ['🙏', '🔢', '💰', '🍜', '🧋', '🛺', '🧭', '🤝', '🌶️', '⏰', '😮', '🍻', '💬', '🛍️', '😎', '📱', '🚑', '🗣️', '🏨', '🌾', '🇹🇭', '🧠', '🎬', '✈️'];
-const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}"><span class="qi">${ico}</span><a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
+const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}">${/^(niveau|chang)/.test(ico) ? `<span class="qi">${pic(ico)}</span>` : `<span class="qi k-${ico}">${ICO(ico)}</span>`}<a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
 function vToday() {
-  if (!S.plan) return vPlan();
   fromDay = 0;
   const n = dayN(), m = dayMeta(), L0 = logDay(), left = daysLeft();
   const due = dueItems().length, nw = newItems().length;
   if (due === 0 && learned().length && !L0.rev) markTask('rev');
-  const l = { ...L0, new: !nw, dial: m.dialogue && isDone('dial', m.dialogue), cult: m.culture && isDone('cult', m.culture) };
+  const l = { ...L0, rev: L0.rev || !due, new: !nw, dial: m.dialogue && isDone('dial', m.dialogue), cult: m.culture && isDone('cult', m.culture) };
   const late = D.meta.days.filter(d => d.n < n && pct(d.n) < 100);
   const P = S.plan || {}, test = TEST_DAYS.includes(n);
   // les quêtes du jour, dans l'ordre conseillé
   const Q = [
-    ['rev', '🔁', 'Révisions du jour', '#/rev', due ? `${due} cartes` : 'à jour', 0],
-    ['ecoute', '🎧', "Quiz d'écoute", '#/ecoute', `${LISTEN_Q} questions`, 0],
-    ['new', '✨', 'Nouveaux mots et phrases', '#/new', nw ? `${nw} à apprendre` : 'rien de nouveau', 1],
-    ['hymne', '🎶', "L'hymne", '#/hymne', 'séance guidée', 1],
-    test ? ['test', '🎙️', 'Test oral enregistré', '#/test', '60 secondes', 1] : null,
-    m.dialogue ? ['dial', '🎭', 'Jeu de rôle du jour', `#/dial/${m.dialogue}`, 'avec les mots du jour', 2] : null,
-    ['tons', '🎯', 'Entraînement aux tons', '#/tons/go', `${TONE_Q} questions`, 2],
-    m.culture ? ['cult', '🪷', 'Fiche culture', `#/culture/${m.culture}`, '', 2] : null
+    ['rev', 'repeat', 'Révisions du jour', '#/rev', due ? `${due} cartes` : 'à jour', 0],
+    ['ecoute', 'ear', "Quiz d'écoute", '#/ecoute', `${LISTEN_Q} questions`, 0],
+    ['new', 'spark', 'Nouveaux mots et phrases', '#/new', nw ? `${nw} à apprendre` : 'rien de nouveau', 1],
+    S.hymneOn ? ['hymne', 'music', "L'hymne", '#/hymne', 'séance guidée', 1] : null,
+    test ? ['test', 'mic', 'Test oral enregistré', '#/test', '60 secondes', 1] : null,
+    m.dialogue ? ['dial', 'chat', 'Jeu de rôle du jour', `#/dial/${m.dialogue}`, 'avec les mots du jour', 2] : null,
+    ['tons', 'tone', 'Entraînement aux tons', '#/tons/go', `${TONE_Q} questions`, 2],
+    m.culture ? ['cult', 'lotus', 'Fiche culture', `#/culture/${m.culture}`, '', 2] : null
   ].filter(Boolean);
   const todo = Q.filter(q => !l[q[0]]), nextQ = todo[0], p = pct(n);
-  const msg = !todo.length ? ['yɔ̂ɔt yîam !', 'Journée bouclée. À demain !'] : todo.length === Q.length ? ['sà-wàt-dii khráp !', `Jour ${n} : ${esc(m.titre || '')}. On y va ?`] : ['sûu sûu !', `Encore ${todo.length} quête${todo.length > 1 ? 's' : ''} aujourd'hui.`];
-  const blocks = [['☀️ Matin — réviser', P.matin], ['🍜 Midi — apprendre', P.midi], ['🌙 Soir — parler', P.soir]];
+  const msg = !todo.length ? ['yɔ̂ɔt yîam !', 'Journée bouclée. À demain !'] : todo.length === Q.length ? [`sà-wàt-dii ${pol()} !`, `Niveau ${n} : ${esc(m.titre || '')}. On y va ?`] : ['sûu sûu !', `Encore ${todo.length} quête${todo.length > 1 ? 's' : ''} aujourd'hui.`];
+  const blocks = [[`${ICO('sun')} Matin — réviser`, P.matin], [`${ICO('bowl')} Midi — apprendre`, P.midi], [`${ICO('moon')} Soir — parler`, P.soir]];
   render(`
     ${chang(msg[0], msg[1])}
-    <div class="card today"><div class="row" style="flex-wrap:nowrap"><span class="ico">${LICO[n - 1] || '⭐'}</span><div class="grow"><div class="small mut">${left > 0 ? `NIVEAU ${n} SUR ${PROG_DAYS} · J-${left} ✈️` : 'SUR PLACE 🇹🇭'}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
+    <div class="card pic today">${pic(lico(n), 'cover')}<div class="in"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><div class="kick">${left > 0 ? `Niveau ${n} sur ${PROG_DAYS} · départ J-${left}` : `Niveau ${n} sur ${PROG_DAYS}`}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
       ${m.focus ? `<p class="small mut">${esc(m.focus)}</p>` : ''}
-      ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">★ Voir le parcours</a>`}</div>
-    ${late.length ? `<div class="card" style="border-color:var(--acc-d)"><b>À rattraper</b>${late.slice(0, 3).map(d => quest(LICO[d.n - 1], `Jour ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
+      ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">Voir le parcours</a>`}</div></div>
+    ${late.length ? `<div class="card"><h2 style="margin-top:0">${ICO('hour')} À rattraper</h2>${late.slice(0, 3).map(d => quest(lico(d.n), `Niveau ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
     ${blocks.map(([t, plan], k) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${plan ? `<div class="small mut">Ton plan : ${esc(plan)}</div>` : ''}${Q.filter(q => q[5] === k).map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}</div>`).join('')}
-    <div class="hero"><div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant Bangkok</div></div><div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div></div>
-    ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">📻 En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
-    ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">🍿 Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
-    ${m.conseil ? `<div class="card small"><b>💡 Conseil du jour.</b> ${esc(m.conseil)}</div>` : ''}`, 'today');
+    <div class="hero">${left != null ? `<div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant le départ</div></div>` : `<div class="stat"><div class="num">${streak().n}</div><div class="small mut">jours de suite</div></div>`}<div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div></div>
+    ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">${ICO('radio')} En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
+    ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">${ICO('tv')} Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
+    ${m.conseil ? `<div class="card small"><b>${ICO('bulb')} Conseil du jour.</b> ${esc(m.conseil)}</div>` : ''}`, 'today');
 }
 
 /* ----- Parcours : un niveau par jour, trois étoiles par niveau -----
    Les étoiles portent sur ce qui se rattrape : les mots du jour, le jeu de rôle, la fiche culture.
    Les niveaux s'ouvrent avec le calendrier ; un niveau complet ouvre le suivant un jour plus tôt. */
 function dayParts(n) {
-  const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length, lg = S.log[dayKey(n)] || {};
-  if (its.length) parts.push({ ico: '✨', short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
+  const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length, lg = LV(n);
+  if (its.length) parts.push({ ico: 'spark', short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
   const d = m.dialogue && D.dialogues.find(x => x.id === m.dialogue), c = m.culture && D.culture.find(x => x.id === m.culture);
-  if (d) parts.push({ ico: '🎭', short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
-  if (c) parts.push({ ico: '🪷', short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
-  parts.push({ ico: '🎧', short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
-    { ico: '🎯', short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` },
-    { ico: '🎶', short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
+  if (d) parts.push({ ico: 'chat', short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
+  if (c) parts.push({ ico: 'lotus', short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
+  parts.push({ ico: 'ear', short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
+    { ico: 'tone', short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` });
+  if (S.hymneOn) parts.push({ ico: 'music', short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
   return parts;
 }
 const pct = n => { const p = dayParts(n); return Math.round(100 * p.reduce((a, x) => a + (x.frac != null ? x.frac : x.done ? 1 : 0), 0) / p.length); };
@@ -364,39 +402,40 @@ const ring = (p, cls = '') => `<div class="ring ${cls} ${p >= 100 ? 'full' : ''}
 /* ce qu'il reste à faire dans le niveau, affiché à la fin de chaque exercice */
 function nextUp() {
   const n = fromDay || dayN(), left = dayParts(n).filter(x => !x.done), p = pct(n);
-  return `<div class="nextup">${ring(p)}<div><div class="st">${starStr(stars(n))}</div><div class="small mut">Jour ${n} · ${left.length ? 'il te reste : ' + esc(left.map(x => x.short).join(', ')) : 'niveau terminé à 100 %'}</div></div></div>
+  return `<div class="nextup">${ring(p)}<div><div class="st">${starStr(stars(n))}</div><div class="small mut">Niveau ${n} · ${left.length ? 'il te reste : ' + esc(left.map(x => x.short).join(', ')) : 'niveau terminé à 100 %'}</div></div></div>
     ${left.length ? `<p><a class="btn primary" style="width:100%" href="${left[0].href}">Continuer : ${left[0].label}</a></p>` : ''}
-    <p><a class="btn ${left.length ? '' : 'primary'}" style="width:100%" href="${home()}">${fromDay ? 'Retour au jour ' + fromDay : 'Retour au programme'}</a></p>`;
+    <p><a class="btn ${left.length ? '' : 'primary'}" style="width:100%" href="${home()}">${fromDay ? 'Retour au niveau ' + fromDay : 'Retour au programme'}</a></p>`;
 }
 /* une étoile gagnée se fête, un niveau à 100 % encore plus */
 function checkReward() {
-  if (!D.meta.days.length || !S.plan) return;
+  if (!D.meta.days.length || !S.start) return;
   if (!S.seen) { S.seen = {}; D.meta.days.forEach(d => S.seen[d.n] = stars(d.n)); }
-  if (!S.badges) { S.badges = {}; BADGES.forEach((b, i) => { if (b[3]()) S.badges[i] = 1; }); }
+  if (!S.badges) { S.badges = {}; BADGES().forEach(b => { if (b[3]()) S.badges[b[4]] = 1; }); }
   for (const d of D.meta.days) {
     const st = stars(d.n); if (st <= (S.seen[d.n] || 0)) continue;
     S.seen[d.n] = st; save();
     if (st === 3) { addXp(50); return party(`<div class="bigstars st">${starStr(3)}</div><b>Niveau ${d.n} terminé !</b><div class="small mut">100 % · coffre du niveau : +50 XP</div>`, true, 'win'); }
-    return party(`<div class="bigstars st">${starStr(st)}</div><b>Jour ${d.n} : ${st === 1 ? 'première' : 'deuxième'} étoile</b><div class="small mut">${pct(d.n)} % du niveau</div>`, false, 'star');
+    return party(`<div class="bigstars st">${starStr(st)}</div><b>Niveau ${d.n} : ${st === 1 ? 'première' : 'deuxième'} étoile</b><div class="small mut">${pct(d.n)} % du niveau</div>`, false, 'star');
   }
-  const i = BADGES.findIndex((b, k) => !S.badges[k] && b[3]());
-  if (i >= 0) { S.badges[i] = 1; save(); party(`<span class="big">${BADGES[i][0]}</span><b>Trophée : ${BADGES[i][1]}</b><div class="small mut">${BADGES[i][2]}</div>`, true, 'star'); }
+  const nb = BADGES().find(b => !S.badges[b[4]] && b[3]());
+  if (nb) { S.badges[nb[4]] = 1; save(); party(`<span class="bi big">${ICO(nb[0])}</span><b>Trophée : ${nb[1]}</b><div class="small mut">${nb[2]}</div>`, true, 'star'); }
 }
 function vPasseport() {
   fromDay = 0; const r = rank(), st = streak(), L = learned().length, full = D.meta.days.filter(d => pct(d.n) >= 100).length;
   render(`<h1>Passeport</h1>
-    <div class="card today center"><div style="font-size:3.6rem;line-height:1.1">${r.ico}</div><div class="tt">${r.name}</div>
+    <div class="card today center">${pic(r.ico, 'stamp')}<div class="kick" style="margin-top:10px">Ton rang</div><div class="tt">${r.name}</div>
       <div class="bar"><i style="width:${r.p}%"></i></div><div class="small mut">${XP().toLocaleString('fr-FR')} XP${r.next ? ` · prochain rang « ${r.next[2]} » à ${r.next[0].toLocaleString('fr-FR')} XP` : ' · rang maximal'}</div></div>
-    <div class="hero"><div class="stat"><div class="num">🔥 ${st.n}</div><div class="small mut">jours de suite · ${st.jok} joker${st.jok > 1 ? 's' : ''}</div></div><div class="stat"><div class="num">${workedDays()}/${PROG_DAYS}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${L}</div><div class="small mut">mots et phrases</div></div></div>
+    <div class="hero"><div class="stat"><div class="num">${st.n}</div><div class="small mut">jours de suite · ${st.jok} joker${st.jok > 1 ? 's' : ''}</div></div><div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${L}</div><div class="small mut">mots et phrases</div></div></div>
     <p class="small mut">La série pardonne deux jours manqués. Les XP récompensent les bonnes réponses, les séances finies et les niveaux à 100 %.</p>
-    <h2>Trophées · ${BADGES.filter(b => b[3]()).length} sur ${BADGES.length}</h2>
-    <div class="badges">${BADGES.map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${b[0]}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
-    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task ${i <= r.k ? 'ok' : ''}"><span class="qi">${x[1]}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
+    <h2>Ce que tu sais dire</h2><div class="card">${Object.entries(D.meta.domains).map(([k, t]) => { const all = D.items.filter(i => i.dom === k), got = all.filter(i => S.srs[i.id]).length; return all.length ? `<div class="dom"><span>${esc(t)}</span><span class="bar"><i style="width:${Math.round(100 * got / all.length)}%"></i></span><b>${got}</b><span class="mut">/ ${all.length}</span></div>` : ''; }).join('')}</div>
+    <h2>Trophées · ${BADGES().filter(b => b[3]()).length} sur ${BADGES().length}</h2>
+    <div class="badges">${BADGES().map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${ICO(b[0])}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
+    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi">${pic(x[1])}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
     <p class="small mut">${full} niveau${full > 1 ? 'x' : ''} à 100 % · ${D.meta.days.reduce((a, d) => a + stars(d.n), 0)} étoiles sur ${D.meta.days.length * 3}</p>`, 'plus');
 }
 const starStr = k => `${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i>`;
 const unlocked = n => n <= dayN() || (n === dayN() + 1 && stars(dayN()) === 3);
-const dayDate = n => { const [y, mo, d] = START.split('-').map(Number); return new Date(y, mo - 1, d + n - 1).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+const dayDate = n => { const [y, mo, d] = S.start.split('-').map(Number); return new Date(y, mo - 1, d + n - 1).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 function vParcours() {
   fromDay = 0; const cur = dayN(), days = D.meta.days, ROW = 112, CX = [16, 30, 44, 30]; let total = 0;
   const pts = days.map((d, i) => [CX[i % 4], i * ROW + 56]);
@@ -405,27 +444,26 @@ function vParcours() {
   const nodes = days.map(d => {
     const st = stars(d.n), open = unlocked(d.n), p = open ? pct(d.n) : 0; total += st;
     const cls = !open ? 'lock' : p >= 100 ? 'full' : d.n < cur ? 'late' : d.n === cur ? 'cur' : '';
-    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${open ? LICO[d.n - 1] || '⭐' : '🔒'}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' 🎙️' : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : ''}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}</span></span></a>`;
+    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${open ? pic(lico(d.n)) : ICO('lock')}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : ''}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}</span></span></a>`;
   });
   const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
-  render(`<div class="trip"><span class="plane">✈️</span><b>En route pour Bangkok</b><span class="small">${daysLeft() > 0 ? `Décollage dans ${daysLeft()} jours` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div>
+  render(`<div class="trip">${pic('scene-vol', 'cover')}<div class="in"><b>En route pour Bangkok</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>
     <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${days.length * 3}</div></div><div class="stat"><div class="num">${days.filter(d => pct(d.n) >= 100).length}</div><div class="small mut">niveaux à 100 %</div></div><div class="stat"><div class="num">${cur}</div><div class="small mut">niveau du jour</div></div></div>
-    <p class="small mut">Touche un niveau pour le jouer, le finir ou le refaire. Un niveau à 100 % ouvre le suivant un jour plus tôt.</p>
-    <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="#353c74" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="#ffc43d" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
+    <p class="small mut">Touche un niveau pour le jouer, le finir ou le refaire. ${S.cal ? 'Un niveau à 100 % ouvre le suivant un jour plus tôt.' : 'Le niveau suivant s\'ouvre le lendemain du jour où tu as appris tous les mots ; tout de suite si tu finis le niveau à 100 %.'}</p>
+    <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="#1b2a4940" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="#e5432d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
   const el = $('#lv' + cur); if (el) el.scrollIntoView({ block: 'center' });
 }
 function vJour(n) {
   n = +n; if (!D.meta.days.some(d => d.n === n)) return vParcours();
   const m = dayMeta(n);
-  if (!unlocked(n)) return render(`${back('#/parcours')}<h1>Jour ${n}</h1><div class="card center"><p>🔒 Ce niveau s'ouvre le ${dayDate(n)}.</p><p class="small mut">Termine le niveau du jour à trois étoiles pour ouvrir le suivant en avance.</p></div>`, 'parcours');
+  if (!unlocked(n)) return render(`${back('#/parcours')}<h1>Niveau ${n}</h1><div class="card center"><p>${ICO('lock')} ${S.cal ? `Ce niveau s'ouvre le ${dayDate(n)}.` : n === dayN() + 1 ? "Ce niveau s'ouvre quand tu as appris tous les mots du niveau en cours." : "Ce niveau s'ouvrira après les précédents."}</p><p class="small mut">Termine le niveau en cours à trois étoiles pour ouvrir le suivant en avance.</p></div>`, 'parcours');
   fromDay = n;
   const parts = dayParts(n), st = stars(n), its = D.items.filter(i => i.day === n);
-  render(`${back('#/parcours')}<h1>${LICO[n - 1] || ''} Niveau ${n}</h1>
-    <div class="card today center"><div class="tt">${esc(m.titre || '')}</div>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px">${ring(pct(n), 'big')}<div class="bigstars st">${starStr(st)}</div></div><div class="small mut">${dayDate(n)} · ${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}${st === 3 ? ' · niveau terminé' : ''}</div></div>
-    ${n > dayN() ? '<p class="small mut">Tu prends un jour d\'avance. Garde quand même tes révisions quotidiennes en priorité.</p>' : ''}
+  render(`${back('#/parcours')}<div class="card pic today center">${pic(lico(n), 'cover')}<div class="in"><div class="kick">Niveau ${n}</div><div class="tt">${esc(m.titre || '')}</div>${m.focus ? `<p class="small">${esc(m.focus)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px">${ring(pct(n), 'big')}<div class="bigstars st">${starStr(st)}</div></div><div class="small mut">${S.cal ? dayDate(n) + ' · ' : ''}${parts.filter(p => p.done).length} étape${parts.filter(p => p.done).length > 1 ? 's' : ''} sur ${parts.length}${st === 3 ? ' · niveau terminé' : ''}</div></div></div>
+    ${n > dayN() ? '<p class="small mut">Tu prends de l\'avance. Garde quand même tes révisions quotidiennes en priorité.</p>' : ''}
     <div class="card">${parts.map(p => quest(p.ico, p.label, p.extra, p.href, p.done, 'refaire')).join('')}</div>
-    ${n === dayN() ? '<p><a class="btn" style="width:100%" href="#/">Les révisions du jour</a></p>' : n < dayN() ? '<p class="small mut">Un exercice lancé depuis cette page compte pour ce niveau.</p>' : ''}
-    ${its.length ? `<h2>Les mots de ce niveau</h2><div class="card">${its.map(i => S.srs[i.id] ? `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>` : `<div class="entry"><div class="t"><span class="mut">${esc(i.fr)}</span><div class="small mut">pas encore appris</div></div></div>`).join('')}</div>` : ''}`, 'parcours');
+    ${n === dayN() ? '<p><a class="btn" style="width:100%" href="#/">Le programme du jour</a></p>' : n < dayN() ? '<p class="small mut">Un exercice lancé depuis cette page compte pour ce niveau.</p>' : ''}
+    ${its.length ? `<h2>Les mots de ce niveau</h2><div class="card">${its.map(i => S.srs[i.id] ? `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><span class="ro">${rz(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>` : `<div class="entry"><div class="t"><span class="mut">${esc(i.fr)}</span><div class="small mut">pas encore appris</div></div></div>`).join('')}</div>` : ''}`, 'parcours');
 }
 
 /* ----- Révisions : des exercices corrigés par l'app (plus d'auto-évaluation) -----
@@ -462,7 +500,7 @@ function drawFlash() {
     const extra = [...new Set(distractors(it, 4).flatMap(x => toks(x.ro)))].filter(w => !t.includes(w)).slice(0, t.length > 5 ? 2 : 3);
     let bank; do { bank = shuffle([...t, ...extra]); } while (bank.slice(0, t.length).join(' ') === it.ro);
     ctx.bank = bank; ctx.sel = [];
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Construis la phrase en thaï</div><div class="fr">${esc(it.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Construis la phrase en thaï</div><div class="fr">${esc(it.fr)}</div><div class="build" id="ans"></div><div id="fb" aria-live="polite"></div></div>
       <div class="bank" id="bank"></div>
       <div class="row" id="bbtn" style="margin-top:12px"><button class="ghost" data-act="bclear">Effacer</button><button class="primary grow" data-act="bcheck" disabled>Valider</button></div><div id="nx"></div>`, 'today');
     return drawBuild();
@@ -470,20 +508,20 @@ function drawFlash() {
   const opts = shuffle([it, ...distractors(it, 3)]);
   render(`${head}<div class="flash" style="min-height:150px">${kind === 'hear'
     ? `<div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div>`
-    : `<div class="mut small">Comment dit-on en thaï ?</div><div class="fr">${esc(it.fr)}</div>`}<div id="fb"></div></div>
-    <div class="opts">${opts.map(o => `<button data-act="qpick" data-id="${esc(o.id)}">${kind === 'hear' ? esc(o.fr) : `<b>${esc(o.ro)}</b>`}</button>`).join('')}</div><div id="nx"></div>`, 'today');
+    : `<div class="mut small">Comment dit-on en thaï ?</div><div class="fr">${esc(it.fr)}</div>`}<div id="fb" aria-live="polite"></div></div>
+    <div class="opts">${opts.map(o => `<button data-act="qpick" data-id="${esc(o.id)}">${kind === 'hear' ? esc(o.fr) : `<b>${rz(o.ro)}</b>`}</button>`).join('')}</div><div id="nx"></div>`, 'today');
   if (kind === 'hear') play(it.id, it.th);
 }
 function drawBuild() {
-  $('#ans').innerHTML = ctx.sel.map((k, n) => `<button class="word" data-act="bdel" data-n="${n}">${esc(ctx.bank[k])}</button>`).join('') || '<span class="mut small">Touche les mots dans l\'ordre</span>';
-  $('#bank').innerHTML = ctx.bank.map((w, k) => `<button class="word" data-act="bw" data-k="${k}" ${ctx.sel.includes(k) ? 'disabled' : ''}>${esc(w)}</button>`).join('');
+  $('#ans').innerHTML = ctx.sel.map((k, n) => `<button class="word" data-act="bdel" data-n="${n}">${rz(ctx.bank[k])}</button>`).join('') || '<span class="mut small">Touche les mots dans l\'ordre</span>';
+  $('#bank').innerHTML = ctx.bank.map((w, k) => `<button class="word" data-act="bw" data-k="${k}" ${ctx.sel.includes(k) ? 'disabled' : ''}>${rz(w)}</button>`).join('');
   const b = $('[data-act=bcheck]'); if (b) b.disabled = !ctx.sel.length;
 }
 /* la réponse est donnée : l'app note, montre la bonne réponse, la fait entendre */
 function settle(ok) {
   const it = byId[ctx.ans]; ctx.locked = true; ctx.okLast = ok;
   grade(it.id, ok ? 2 : 0); score(ok, 10);
-  $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — la bonne réponse :'}</div><div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>${ctx.kind === 'choose' ? '' : `<div class="small">${esc(it.fr)}</div>`}${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+  $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — la bonne réponse :'}</div><div class="ro">${rz(it.ro)}</div><div class="th" lang="th">${esc(it.th)}</div>${ctx.kind === 'choose' ? '' : `<div class="small">${esc(it.fr)}</div>`}${regTag(it.reg)}${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
     <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>`;
   $('#nx').innerHTML = `<p class="center small mut">Répète-le à voix haute, puis continue.</p>${recRow(it.th)}<div style="height:10px"></div><button class="primary wide" data-act="qnext">${ok ? 'Suivant' : 'Suivant (elle reviendra)'}</button>`;
   later(() => play(it.id, it.th));
@@ -511,12 +549,12 @@ function drawPresent() {
   render(`${back()}
     <div class="small mut">Nouveau · ${ctx.i + 1} / ${ctx.batch.length} · ${esc(d)} · encore ${ctx.learn.pool.length} après ce groupe</div>
     <div class="flash">
-      <div class="ro">${esc(it.ro)}</div><div class="th">${esc(it.th)}</div>
+      <div class="ro">${rz(it.ro)}</div><div class="th" lang="th">${esc(it.th)}</div>
       <div class="fr">${esc(it.fr)}</div>${regTag(it.reg)}
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="primary" data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>
     </div>
-    <div class="row" style="justify-content:center"><button data-act="play">▶ Écouter</button><button data-act="slow">▶ Lent</button></div>
-    <p class="center small mut">Écoute, puis répète trois fois à voix haute. <a href="#/sons">Aide pour les sons</a></p>
+    ${LEGEND}<p class="center small mut">La couleur montre le ton. Écoute, puis répète trois fois à voix haute. <a href="#/sons">Aide pour les sons</a></p>
     ${recRow(it.th)}
     <div class="row" style="margin-top:14px"><button class="ghost" data-act="stopnew">Arrêter là</button><button class="primary grow" data-act="pnext">${ctx.i + 1 < ctx.batch.length ? 'Suivant' : 'Mini-test'}</button></div>`, 'today');
   play(it.id, it.th);
@@ -537,7 +575,7 @@ function drawListen() {
   const opts = shuffle([it, ...shuffle(ctx.pool.filter(x => x.id !== it.id && x.fr !== it.fr)).slice(0, 3)]);
   ctx.ans = it.id; ctx.locked = false;
   render(`${back()}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.q.length * 100)}%"></i></div>
-    <div class="flash" style="min-height:140px"><div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div><div id="fb"></div></div>
+    <div class="flash" style="min-height:140px"><div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div><div id="fb" aria-live="polite"></div></div>
     <div class="opts">${opts.map(o => `<button data-act="pick" data-id="${esc(o.id)}">${esc(o.fr)}</button>`).join('')}</div><div id="nx"></div>`, 'today');
   play(it.id, it.th);
 }
@@ -564,7 +602,7 @@ function vSons() {
       <p class="small">1. Écoute en « Lent » deux fois, sans parler.<br>2. Dis-la par morceaux en partant de la fin : le dernier mot, puis les deux derniers, puis toute la phrase.<br>3. Enregistre-toi et compare à la voix.<br>4. « Tester ma prononciation » : le téléphone écrit ce qu'il a compris. S'il comprend un autre mot, c'est souvent le ton ou le souffle (p / ph, t / th, k / kh).</p></div>
     <a class="card" style="display:block;text-decoration:none;color:inherit;border-color:var(--acc)" href="#/tons"><b>Les cinq tons</b><div class="small mut">L'explication, ton score et l'entraînement par questions ›</div></a>
     <h2>Les sons qui posent problème</h2>
-    ${SONS.map(([t, txt, id]) => { const set = id && D.tones.sets.find(s => s.id === id); return `<div class="card"><b>${t}</b><p class="small">${txt}</p>${set ? set.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>`).join('') + `<p><a class="btn" style="width:100%" href="#/sons/${id}">Quiz : lequel entends-tu ?</a></p>` : ''}</div>`; }).join('')}`, 'tons');
+    ${SONS.map(([t, txt, id]) => { const set = id && D.tones.sets.find(s => s.id === id); return `<div class="card"><b>${t}</b><p class="small">${txt}</p>${set ? set.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><span class="ro">${rz(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>`).join('') + `<p><a class="btn" style="width:100%" href="#/sons/${id}">Quiz : lequel entends-tu ?</a></p>` : ''}</div>`; }).join('')}`, 'tons');
 }
 
 /* ----- Tons ----- */
@@ -578,16 +616,16 @@ function vTones() {
   render(`${back('#/sons')}<h1>Les tons</h1>
     <div class="card"><p>Le thaï a cinq tons. Un même son avec un autre ton est un autre mot. L'oreille s'entraîne : on te fait écouter, tu choisis.</p>
       <table class="tones">
-        <tr><td><b>a</b></td><td>moyen</td><td class="mut">voix posée, plate</td></tr>
-        <tr><td><b>à</b></td><td>bas</td><td class="mut">plat, plus grave</td></tr>
-        <tr><td><b>â</b></td><td>descendant</td><td class="mut">part haut et tombe, comme « ah bon ! »</td></tr>
-        <tr><td><b>á</b></td><td>haut</td><td class="mut">aigu, monte un peu à la fin</td></tr>
-        <tr><td><b>ǎ</b></td><td>montant</td><td class="mut">creux puis remonte, comme « hein ? »</td></tr>
+        <tr class="t-m"><td><b>a</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 11h38"/></svg></td><td>moyen</td><td class="mut">voix posée, plate</td></tr>
+        <tr class="t-l"><td><b>à</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 17h38"/></svg></td><td>bas</td><td class="mut">plat, plus grave</td></tr>
+        <tr class="t-f"><td><b>â</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 8c14-6 24 0 38 12"/></svg></td><td>descendant</td><td class="mut">part haut et tombe, comme « ah bon ! »</td></tr>
+        <tr class="t-h"><td><b>á</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 9c16 0 26-2 38-6"/></svg></td><td>haut</td><td class="mut">aigu, monte un peu à la fin</td></tr>
+        <tr class="t-r"><td><b>ǎ</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 12c12 10 24 6 38-8"/></svg></td><td>montant</td><td class="mut">creux puis remonte, comme « hein ? »</td></tr>
       </table></div>
     <div class="hero"><div class="stat"><div class="num">${pct}%</div><div class="small mut">de réussite (${t.n} réponses)</div></div></div>
     <p><a class="btn primary" style="width:100%" href="#/tons/go">Lancer ${TONE_Q} questions</a></p>
     <h2>Séries à écouter</h2>
-    ${D.tones.sets.map(s => `<div class="card">${s.titre ? `<div class="small mut">${esc(s.titre)}</div>` : ''}${s.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}">▶</button><div class="t"><span class="ro">${esc(i.ro)}</span><span class="th">${esc(i.th)}</span><div class="small">${esc(i.fr)} <span class="mut">· ${TONES[i.tone] || ''}${tvoices(i.id).length ? '' : ' · audio non contrôlé'}</span></div></div></div>`).join('')}</div>`).join('')}`, 'tons');
+    ${D.tones.sets.map(s => `<div class="card">${s.titre ? `<div class="small mut">${esc(s.titre)}</div>` : ''}${s.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><span class="ro">${rz(i.ro)}</span><span class="th" lang="th">${esc(i.th)}</span><div class="small">${esc(i.fr)} <span class="mut">· ${TONES[i.tone] || ''}${tvoices(i.id).length ? '' : ' · audio non contrôlé'}</span></div></div></div>`).join('')}</div>`).join('')}`, 'tons');
 }
 function vTonesGo(only) {
   if (!D.tones.sets.length) return render(`<h1>Tons</h1><p>Contenu en préparation.</p>`, 'tons');
@@ -596,7 +634,7 @@ function vTonesGo(only) {
   drawTone();
 }
 function drawTone() {
-  if (ctx.i >= ctx.n) { if (!ctx.only) markTask('tons'); return render(`<h1>${ctx.only ? 'Sons' : 'Tons'}</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Vise 80 % avant le départ.</p><p><button data-act="tagain">Rejouer</button></p>${ctx.only ? '<p><a class="btn primary" style="width:100%" href="#/sons">Retour aux sons</a></p>' : sessCard() + nextUp()}</div>`, 'tons'); }
+  if (ctx.i >= ctx.n) { if (!ctx.only) markTask('tons'); return render(`<h1>${ctx.only ? 'Sons' : 'Tons'}</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.n}</div><div class="small mut">bonnes réponses</div></div></div><p class="small mut">Objectif : 80 % de bonnes réponses.</p><p><button data-act="tagain">Rejouer</button></p>${ctx.only ? '<p><a class="btn primary" style="width:100%" href="#/sons">Retour aux sons</a></p>' : sessCard() + nextUp()}</div>`, 'tons'); }
   // séries ratées plus souvent
   const pool = (ctx.only ? D.tones.sets.filter(s => ctx.only.includes(s.id)) : D.tones.sets.slice(0, 8 + 2 * dayN())).map(s => ({ ...s, items: s.items.filter(i => tvoices(i.id).length) })).filter(s => s.items.length > 1);
   if (!pool.length) return render(`<h1>Tons</h1><p>Audio en préparation.</p>`, 'tons');   // séries débloquées peu à peu, des contrastes larges aux plus fins
@@ -606,7 +644,7 @@ function drawTone() {
   ctx.set = set; ctx.ans = it.id; ctx.it = it; ctx.file = tfile(it.id); ctx.locked = false;
   render(`${back(ctx.only ? '#/sons' : fromDay ? home() : '#/tons')}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.n * 100)}%"></i></div>
     <div class="flash" style="min-height:140px"><div class="mut small">Lequel entends-tu ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="tq">▶ Réécouter</button></div></div>
-    <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${esc(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div><div id="nx"></div>`, 'tons');
+    <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${rz(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div><div id="nx"></div>`, 'tons');
   play(ctx.file, it.th);
 }
 
@@ -615,7 +653,7 @@ function vDialList() {
   render(`${back('#/plus')}<h1>Dialogues</h1>${D.dialogues.map(d => `<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/dial/${esc(d.id)}"><b>${esc(d.titre)}</b><div class="small mut">${esc(d.contexte || '')}</div></a>`).join('') || '<p>Contenu en préparation.</p>'}`, 'plus');
 }
 const dtoks = ro => ro.replace(/[,?!.…]/g, '').trim().split(/\s+/);
-const gloss = l => { const g = (D.gloses || {})[l.id]; return g ? `<div class="words">${g.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join('')}</div>` : ''; };
+const gloss = l => { let g = (D.gloses || {})[l.id]; if (g && W.has(l.id)) { const k = toks(l.ro).filter(w => /^kh[âá]$/.test(w.replace(/[,?!.]/g, ''))); let i = 0; g = g.map(([a, b]) => a === 'khráp' ? [(k[i++] || 'khâ').replace(/[,?!.]/g, ''), b.replace(/homme/g, 'femme')] : a === 'phǒm' ? ['chǎn', b.replace(/homme/g, 'femme')] : [a, b]); } return g ? `<div class="words">${g.map(([a, b]) => `<span><b>${rz(a)}</b>${esc(b)}</span>`).join('')}</div>` : ''; };
 function vDial(id, go) {
   const d = D.dialogues.find(x => x.id === id);
   if (!d) return vDialList();
@@ -631,8 +669,8 @@ function drawDial() {
       <a class="btn primary" style="width:100%" href="#/dial/${esc(d.id)}/go">${done ? 'Rejouer la scène guidée' : 'Commencer'} (environ ${Math.round(d.lines.length * .8)} min)</a></div>
     <h2>Le texte de la scène</h2>
     <div class="row"><button data-act="dall">▶ Tout écouter</button><button data-act="dhide">${ctx.hide ? 'Montrer mes répliques' : 'Cacher mes répliques'}</button></div>
-    <div class="card">${d.lines.map((l, i) => `<div class="line ${l.who === 'moi' ? 'me' : ''}"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="dplay" data-i="${i}">▶</button><div class="grow"><div class="small mut">${l.who === 'moi' ? 'Toi' : esc(l.who)}</div>
-      ${ctx.hide && l.who === 'moi' ? `<div class="fr">${esc(l.fr)}</div><div class="small mut">à toi : dis-le, puis écoute</div>` : `<div class="ro">${esc(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>`}</div></div></div>`).join('')}</div>
+    <div class="card">${d.lines.map((l, i) => `<div class="line ${l.who === 'moi' ? 'me' : ''}"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="dplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow"><div class="small mut">${l.who === 'moi' ? 'Toi' : esc(l.who)}</div>
+      ${ctx.hide && l.who === 'moi' ? `<div class="fr">${esc(l.fr)}</div><div class="small mut">à toi : dis-le, puis écoute</div>` : `<div class="ro">${rz(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>`}</div></div></div>`).join('')}</div>
     ${recRow()}`, 'today');
 }
 /* Scène guidée : écouter → comprendre chaque réplique de l'autre → apprendre les siennes (mot à mot, puis dans l'ordre) → jouer la scène */
@@ -655,19 +693,19 @@ function drawD() {
   const say = `<div class="row" style="justify-content:center"><button data-act="dsay" data-r="1">▶ Écouter</button><button data-act="dsay" data-r="0.7">▶ Lent</button></div>`;
   if (st.t === 'scene') {
     return render(`${head}<p class="small">${esc(d.contexte || '')}</p>
-      <div class="card">${L.map(x => `<div class="line ${x.who === 'moi' ? 'me' : ''}"><div class="small mut">${x.who === 'moi' ? 'Toi' : esc(x.who)}</div><div class="ro">${esc(x.ro)}</div><div class="small">${esc(x.fr)}</div></div>`).join('')}</div>
+      <div class="card">${L.map(x => `<div class="line ${x.who === 'moi' ? 'me' : ''}"><div class="small mut">${x.who === 'moi' ? 'Toi' : esc(x.who)}</div><div class="ro">${rz(x.ro)}</div><div class="small">${esc(x.fr)}</div></div>`).join('')}</div>
       <p><button class="wide" data-act="dall">▶ Écouter toute la scène</button></p>
       <p class="center small mut">Écoute une fois en suivant le texte. Inutile de retenir : on reprend chaque réplique juste après.</p>${next('Commencer')}`, 'today');
   }
   if (st.t === 'comp') {
     const others = shuffle([...new Set(L.map(x => x.fr))].filter(f => f !== l.fr)).slice(0, 3);
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">${esc(l.who)} te dit :</div><div class="ro" style="font-size:1.35rem">${esc(l.ro)}</div>${say}<div id="fb"></div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">${esc(l.who)} te dit :</div><div class="ro" style="font-size:1.35rem">${rz(l.ro)}</div>${say}<div id="fb" aria-live="polite"></div></div>
       <p class="center small mut">Qu'est-ce que ça veut dire ?</p>
       <div class="opts">${shuffle([l.fr, ...others]).map(f => `<button data-act="dpick" data-ok="${f === l.fr ? 1 : 0}">${esc(f)}</button>`).join('')}</div><div id="nx"></div>`, 'today');
     return play(l.id, l.th);
   }
   if (st.t === 'mine') {
-    render(`${head}<div class="flash"><div class="mut small">À toi de dire :</div><div class="fr">${esc(l.fr)}</div><div class="ro" style="font-size:1.35rem">${esc(l.ro)}</div>${gloss(l)}</div>${say}
+    render(`${head}<div class="flash"><div class="mut small">À toi de dire :</div><div class="fr">${esc(l.fr)}</div><div class="ro" style="font-size:1.35rem">${rz(l.ro)}</div>${gloss(l)}</div>${say}
       <p class="center small mut">Regarde le mot à mot, écoute, puis répète deux fois à voix haute.</p>${recRow(l.th)}<div style="height:10px"></div>${next("C'est répété")}`, 'today');
     return play(l.id, l.th);
   }
@@ -675,7 +713,7 @@ function drawD() {
     const t = dtoks(l.ro), extra = shuffle([...new Set(L.flatMap(x => dtoks(x.ro)))].filter(w => !t.includes(w))).slice(0, 2);
     let bank; do { bank = shuffle([...t, ...extra]); } while (bank.slice(0, t.length).join(' ') === t.join(' '));
     ctx.bank = bank; ctx.sel = [];
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Construis ta réplique</div><div class="fr">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Construis ta réplique</div><div class="fr">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb" aria-live="polite"></div></div>
       <div class="bank" id="bank"></div><div class="row" id="bbtn" style="margin-top:12px"><button class="ghost" data-act="bclear">Effacer</button><button class="primary grow" data-act="bcheck" disabled>Valider</button></div><div id="nx"></div>`, 'today');
     return drawBuild();
   }
@@ -683,9 +721,9 @@ function drawD() {
   const prev = st.j > 0 && L[st.j - 1].who !== 'moi' ? L[st.j - 1] : null;
   const pool = [...new Set([...L.filter(x => x.who === 'moi'), ...L].map(x => x.ro))].filter(r => r !== l.ro);
   const opts = shuffle([l.ro, ...shuffle(pool.slice(0, Math.max(3, L.filter(x => x.who === 'moi').length - 1))).slice(0, 2)]);
-  render(`${head}<div class="flash" style="min-height:150px">${prev ? `<div class="mut small">${esc(prev.who)} te dit :</div><div class="row" style="justify-content:center"><button class="primary" data-act="dsay" data-r="1">▶ Réécouter</button><button data-act="dsay" data-r="0.7">▶ Lent</button></div><div class="small mut">${esc(prev.fr)}</div>` : `<div class="mut small">C'est toi qui commences.</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div>`}<div id="fb"></div></div>
+  render(`${head}<div class="flash" style="min-height:150px">${prev ? `<div class="mut small">${esc(prev.who)} te dit :</div><div class="row" style="justify-content:center"><button class="primary" data-act="dsay" data-r="1">▶ Réécouter</button><button data-act="dsay" data-r="0.7">▶ Lent</button></div><div class="small mut">${esc(prev.fr)}</div>` : `<div class="mut small">C'est toi qui commences.</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div>`}<div id="fb" aria-live="polite"></div></div>
     <p class="center small mut">Que réponds-tu ?</p>
-    <div class="opts">${opts.map(r => `<button data-act="dpick" data-ok="${r === l.ro ? 1 : 0}"><b>${esc(r)}</b></button>`).join('')}</div><div id="nx"></div>`, 'today');
+    <div class="opts">${opts.map(r => `<button data-act="dpick" data-ok="${r === l.ro ? 1 : 0}"><b>${rz(r)}</b></button>`).join('')}</div><div id="nx"></div>`, 'today');
   if (prev) play(prev.id, prev.th);
 }
 function dialAgain() { const st = ctx.steps[ctx.k]; ctx.err++; if (!st.redo) ctx.steps.splice(Math.min(ctx.steps.length - 1, ctx.k + 3), 0, { ...st, redo: true }); }
@@ -693,7 +731,7 @@ function dialFinish() {
   const d = ctx.d; setDone('dial', d.id);
   if (dayMeta().dialogue === d.id) markTask('dial');
   const day = (D.meta.days.find(x => x.dialogue === d.id) || {}).n;
-  render(`<h1>Scène jouée</h1><div class="card center">${day ? `<div class="bigstars st">${starStr(stars(day))}</div><div class="small mut">Jour ${day}</div>` : ''}
+  render(`<h1>Scène jouée</h1><div class="card center">${day ? `<div class="bigstars st">${starStr(stars(day))}</div><div class="small mut">Niveau ${day}</div>` : ''}
     <p>${ctx.err ? `${ctx.err} erreur${ctx.err > 1 ? 's' : ''}, reprise${ctx.err > 1 ? 's' : ''} en cours de route.` : 'Sans faute.'}</p>
     <p class="small mut">Pour aller plus loin : rejoue-la en cachant tes répliques, à voix haute, jusqu'à ne plus hésiter.</p>
     <p><a class="btn" href="#/dial/${esc(d.id)}">Revoir le texte</a> ${sessCard()}${nextUp()}</p></div>`, 'today');
@@ -711,9 +749,9 @@ function vHymne(mode = 'learn') {
     <h2>Le texte complet</h2>
     <div class="chips">${[['learn', 'Apprendre'], ['mask', 'Premières lettres'], ['blind', 'Par cœur']].map(([k, t]) => `<button class="chip ${mode === k ? 'on' : ''}" data-act="hmode" data-m="${k}">${t}</button>`).join('')}</div>
     ${H.intro ? `<div class="card small">${esc(H.intro)}</div>` : ''}
-    <div class="card">${H.lines.map((l, i) => `<div class="line"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="hplay" data-i="${i}">▶</button><div class="grow">
+    <div class="card">${H.lines.map((l, i) => `<div class="line"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="hplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow">
         <div class="small mut">Vers ${i + 1}</div>
-        ${mode === 'learn' ? `<div class="ro">${esc(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>${l.words ? `<div class="words">${l.words.map(w => `<span><b>${esc(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}`
+        ${mode === 'learn' ? `<div class="ro">${rz(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>${l.words ? `<div class="words">${l.words.map(w => `<span><b>${rz(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}`
         : `<div class="ro" data-act="hreveal" data-i="${i}" data-ro="${esc(l.ro)}">${mode === 'mask' ? esc(mask(l.ro)) : '· · · · ·'}</div><div class="small mut">touche pour vérifier</div>`}
       </div></div></div>`).join('')}</div>
     <div class="row"><button data-act="hall">▶ Tout écouter (parlé, lent)</button></div>
@@ -771,20 +809,20 @@ function drawH() {
   const head = `${back('#/hymne')}<div class="bar"><i style="width:${Math.round(ctx.k / ctx.steps.length * 100)}%"></i></div><div class="small mut">Hymne · étape ${ctx.k + 1} sur ${ctx.steps.length} · ${HTITLE[st.t]}${st.redo ? ' (on reprend)' : ''}</div>`;
   const next = (t = 'Suivant') => `<button class="primary wide" data-act="hnext">${t}</button>`;
   if (st.t === 'intro') {
-    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1}</div><div class="ro">${esc(l.ro)}</div><div class="th">${esc(l.th)}</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div>
-      ${l.words ? `<div class="words">${l.words.map(w => `<span><b>${esc(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}</div>
+    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1}</div><div class="ro">${rz(l.ro)}</div><div class="th" lang="th">${esc(l.th)}</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div>
+      ${l.words ? `<div class="words">${l.words.map(w => `<span><b>${rz(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}</div>
       <div class="row" style="justify-content:center"><button data-act="hsay" data-r="0.85">▶ Écouter</button><button data-act="hsay" data-r="0.65">▶ Lent</button></div>
       <p class="center small mut">Écoute deux fois en suivant le mot à mot. On vérifie les mots juste après.</p>${next()}`, 'hymne');
     return play(l.id, l.th, 0.85);
   }
   if (st.t === 'sens') {
     const others = shuffle([...new Set(H.flatMap(x => (x.words || []).map(w => w.fr)))].filter(f => f !== st.w.fr && !/^\(/.test(f))).slice(0, 3);
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — que veut dire ce mot ?</div><div class="ro">${esc(st.w.ro)}</div><div class="small mut">${esc(l.ro)}</div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — que veut dire ce mot ?</div><div class="ro">${esc(st.w.ro)}</div><div class="small mut">${rz(l.ro)}</div></div>
       <div class="opts two">${shuffle([st.w.fr, ...others]).map(f => `<button data-act="hpick" data-ok="${f === st.w.fr ? 1 : 0}">${esc(f)}</button>`).join('')}</div><div id="nx"></div>`, 'hymne');
     return;
   }
   if (st.t === 'rep') {
-    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1} — répète avec la voix</div><div class="ro">${esc(l.ro)}</div><div class="small">${esc(l.fr)}</div></div>
+    render(`${head}<div class="flash"><div class="mut small">Vers ${st.i + 1} — répète avec la voix</div><div class="ro">${rz(l.ro)}</div><div class="small">${esc(l.fr)}</div></div>
       <div class="row" style="justify-content:center"><button data-act="hsay" data-r="0.65">▶ Lent</button><button data-act="hsay" data-r="0.85">▶ Normal</button></div>
       <p class="center small mut">Trois fois à voix haute : d'abord en même temps que la voix, puis seul. Scande en rythme, sans chanter. Enregistre-toi pour comparer.</p>
       ${recRow(l.th)}<div style="height:10px"></div>${next("C'est répété")}`, 'hymne');
@@ -793,19 +831,19 @@ function drawH() {
   if (st.t === 'ordre') {
     const t = toks(l.ro); let bank; do { bank = shuffle(t); } while (bank.join(' ') === l.ro);
     ctx.bank = bank; ctx.sel = [];
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — remets les mots dans l'ordre</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — remets les mots dans l'ordre</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb" aria-live="polite"></div></div>
       <div class="bank" id="bank"></div><div class="row" id="bbtn" style="margin-top:12px"><button class="ghost" data-act="bclear">Effacer</button><button class="primary grow" data-act="bcheck" disabled>Valider</button></div><div id="nx"></div>`, 'hymne');
     return drawBuild();
   }
   if (st.t === 'suite') {
     ctx.toks = toks(l.ro); ctx.pos = 0; ctx.miss = 0;
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} de mémoire — quel mot vient ensuite ?</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb"></div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} de mémoire — quel mot vient ensuite ?</div><div class="fr" style="font-size:1.1rem">${esc(l.fr)}</div><div class="build" id="ans"></div><div id="fb" aria-live="polite"></div></div>
       <div class="opts" id="hw"></div><div id="nx"></div>`, 'hymne');
     return drawSuite();
   }
   if (st.t === 'lien') {
     const opts = shuffle([st.i + 1, ...shuffle(H.map((_, j) => j).filter(j => j !== st.i && j !== st.i + 1 && j < Math.max(ctx.upto, 3))).slice(0, 2)]);
-    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Quel vers vient juste après ?</div><div class="ro" style="font-size:1.25rem">${esc(l.ro)}</div></div>
+    render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Quel vers vient juste après ?</div><div class="ro" style="font-size:1.25rem">${rz(l.ro)}</div></div>
       <div class="opts">${opts.map(j => `<button data-act="hpick" data-ok="${j === st.i + 1 ? 1 : 0}" data-line="${j}"><b>${esc(H[j].ro)}</b></button>`).join('')}</div><div id="nx"></div>`, 'hymne');
     return;
   }
@@ -864,7 +902,7 @@ function drawCarnet() {
   }
   const n = L.length; L = L.slice(0, 120);
   $('#res').innerHTML = `<div class="small mut">${n} résultat${n > 1 ? 's' : ''}${n > 120 ? ' (120 affichés)' : ''}</div>` +
-    L.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}">▶</button><div class="t"><div>${esc(i.fr)} ${regTag(i.reg)}</div><span class="ro">${esc(i.ro)}</span><span class="th">${esc(i.th)}</span>${i.note ? `<div class="small mut">${esc(i.note)}</div>` : ''}</div><span class="dot ${S.srs[i.id] ? 'on' : ''}" title="${S.srs[i.id] ? 'appris' : 'pas encore vu'}"></span></div>`).join('');
+    L.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(i.id)}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><div>${esc(i.fr)} ${regTag(i.reg)}</div><span class="ro">${rz(i.ro)}</span><span class="th" lang="th">${esc(i.th)}</span>${i.note ? `<div class="small mut">${esc(i.note)}</div>` : ''}</div><span class="dot ${S.srs[i.id] ? 'on' : ''}" title="${S.srs[i.id] ? 'appris' : 'pas encore vu'}"></span></div>`).join('');
 }
 
 /* ----- Culture ----- */
@@ -881,8 +919,8 @@ function vPlus() {
   const days = workedDays();
   render(`<h1>Plus</h1>
     <div class="hero"><div class="stat"><div class="num">${L}</div><div class="small mut">appris sur ${D.items.length}</div></div><div class="stat"><div class="num">${mature}</div><div class="small mut">bien ancrés</div></div><div class="stat"><div class="num">${days}</div><div class="small mut">jours travaillés</div></div></div>
-    <div class="card"><div class="task"><a href="#/dial">Tous les dialogues</a><a class="go" href="#/dial">›</a></div><div class="task"><a href="#/culture">Fiches culture</a><a class="go" href="#/culture">›</a></div><div class="task"><a href="#/programme">Le programme des ${PROG_DAYS} jours</a><a class="go" href="#/programme">›</a></div><div class="task"><a href="#/ressources">Quoi regarder et écouter</a><a class="go" href="#/ressources">›</a></div><div class="task"><a href="#/test">Mes tests oraux</a><a class="go" href="#/test">›</a></div><div class="task"><a href="#/plan">Mes moments de la journée</a><a class="go" href="#/plan">›</a></div></div>
-    <div class="card"><div class="task"><span class="qi">🛂</span><a href="#/passeport">Passeport : rang, série, trophées</a><a class="go" href="#/passeport">›</a></div><div class="task"><span class="qi">${S.mute ? '🔇' : '🔔'}</span><a>Sons du jeu</a><button data-act="mute" style="min-height:0">${S.mute ? 'Activer' : 'Couper'}</button></div></div>
+    <div class="card"><div class="task"><a href="#/dial">Tous les dialogues</a><a class="go" href="#/dial">›</a></div><div class="task"><a href="#/culture">Fiches culture</a><a class="go" href="#/culture">›</a></div><div class="task"><a href="#/programme">Le programme des ${PROG_DAYS} jours</a><a class="go" href="#/programme">›</a></div><div class="task"><a href="#/ressources">Quoi regarder et écouter</a><a class="go" href="#/ressources">›</a></div><div class="task"><a href="#/test">Mes tests oraux</a><a class="go" href="#/test">›</a></div>${S.hymneOn ? '' : `<div class="task"><a href="#/hymne">L'hymne national</a><a class="go" href="#/hymne">›</a></div>`}</div>
+    <div class="card"><div class="task"><span class="qi k-pass">${ICO('pass')}</span><a href="#/passeport">Passeport : rang, série, trophées</a><a class="go" href="#/passeport">›</a></div><div class="task"><span class="qi k-book">${ICO('repeat')}</span><a href="#/reglages">Réglages<span class="mut small">${S.genre === 'f' ? 'féminin' : 'masculin'} · ${S.cal ? 'intensif' : 'à mon rythme'}${S.hymneOn ? ' · hymne' : ''}</span></a><a class="go" href="#/reglages">›</a></div><div class="task"><span class="qi">${ICO('sun')}</span><a href="#/plan">Mes moments de la journée</a><a class="go" href="#/plan">›</a></div><div class="task"><span class="qi k-ear">${ICO('lotus')}</span><a href="#/apropos">À propos, données et vie privée</a><a class="go" href="#/apropos">›</a></div></div>
     ${accountCard()}
     <h2>Hors ligne</h2>
     <div class="card"><p class="small">Télécharge tout l'audio dans l'appareil pour utiliser l'app sans réseau.</p><button data-act="dl">Télécharger l'audio</button> <span id="dlst" class="small mut"></span></div>
@@ -893,22 +931,74 @@ function vPlus() {
     <h2>Zone sensible</h2><div class="card"><button class="r0" data-act="reset">Tout remettre à zéro</button></div>`, 'plus');
 }
 function vProgramme() {
-  render(`${back('#/plus')}<h1>Programme</h1>${D.meta.days.map(d => `<div class="card ${d.n < dayN() ? 'done' : ''}"><div class="small mut">Jour ${d.n}${d.n === dayN() ? ' · aujourd\'hui' : ''}</div><b>${esc(d.titre)}</b>${d.focus ? `<div class="small">${esc(d.focus)}</div>` : ''}</div>`).join('') || '<p>En préparation.</p>'}`, 'plus');
+  render(`${back('#/plus')}<h1>Programme</h1>${D.meta.days.map(d => `<div class="card ${d.n < dayN() ? 'done' : ''}"><div class="small mut">Niveau ${d.n}${d.n === dayN() ? ' · en cours' : ''}</div><b>${esc(d.titre)}</b>${d.focus ? `<div class="small">${esc(d.focus)}</div>` : ''}</div>`).join('') || '<p>En préparation.</p>'}`, 'plus');
 }
 function vRessources() {
   render(`${back('#/plus')}<h1>Regarder et écouter</h1>${(D.meta.ressources || []).map(r => `<div class="card"><b>${esc(r.t)}</b><p class="small">${esc(r.txt)}</p>${r.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(r.url)}">Ouvrir ↗</a>` : ''}</div>`).join('') || '<p>En préparation.</p>'}`, 'plus');
 }
 
-/* ----- Premier lancement : plans « si… alors… » ----- */
+/* ----- Premier lancement : trois écrans, puis directement la première leçon ----- */
+function vWelcome(step = 0) {
+  document.body.classList.add('play');
+  const o = ctx.ob = ctx.ob || { genre: null, cal: false, depart: '', hymne: false }; ctx.obStep = step;
+  const dots = `<div class="dots">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (step === 0) return render(`<div class="card pic welcome">${pic('scene-bangkok', 'cover')}<div class="in">
+      <div class="kick">Thaï 24</div><h1>Parle thaï en 24 niveaux</h1>
+      <div class="task"><span class="qi k-ear">${ICO('ear')}</span><a>Tout à l'oral<span class="mut small">Tu écoutes, tu répètes, tu réponds. Aucun alphabet à déchiffrer.</span></a></div>
+      <div class="task"><span class="qi k-tone">${ICO('tone')}</span><a>Les cinq tons, à l'oreille<span class="mut small">Le vrai obstacle du thaï, entraîné tous les jours.</span></a></div>
+      <div class="task"><span class="qi k-chat">${ICO('chat')}</span><a>Les phrases de la rue<span class="mut small">Commander, négocier, plaisanter : ce qui se dit vraiment à Bangkok.</span></a></div>
+      <div class="task"><span class="qi k-lotus">${ICO('lotus')}</span><a>Gratuit, sans pub, sans compte<span class="mut small">Ta progression reste dans ton appareil.</span></a></div>
+      <button class="primary wide" style="margin-top:12px" data-act="ob" data-step="1">Commencer</button>
+      <p class="center small" style="margin-bottom:0"><a href="#/compte">J'ai déjà une progression sauvegardée</a></p></div></div>${dots}`, '');
+  if (step === 1) return render(`<a class="back" href="#/" data-act="ob" data-step="0">‹ Retour</a><h1>Qui parle ?</h1>
+    <p>En thaï, la politesse dépend de la personne qui parle : un homme finit ses phrases par <b class="rom">${rz('khráp')}</b>, une femme par <b class="rom">${rz('khâ')}</b>. L'app adapte les phrases et la voix modèle.</p>
+    <div class="opts"><button class="${o.genre === 'm' ? 'sel' : ''}" data-act="obg" data-g="m"><b>${rz('khráp · phǒm')}</b><span>Je parle au masculin</span></button>
+      <button class="${o.genre === 'f' ? 'sel' : ''}" data-act="obg" data-g="f"><b>${rz('khâ · chǎn')}</b><span>Je parle au féminin</span></button></div>
+    <p class="small mut center">Modifiable à tout moment dans « Plus ».</p>${dots}`, '');
+  render(`<a class="back" href="#/" data-act="ob" data-step="1">‹ Retour</a><h1>Ton rythme</h1>
+    <div class="opts"><button class="${!o.cal ? 'sel' : ''}" data-act="obr" data-c="0"><b style="font-family:var(--ui)">À mon rythme</b><span>Un niveau s'ouvre quand le précédent est appris. 15 à 30 minutes par jour suffisent.</span></button>
+      <button class="${o.cal ? 'sel' : ''}" data-act="obr" data-c="1"><b style="font-family:var(--ui)">Intensif — 24 jours</b><span>Un nouveau niveau chaque jour, quoi qu'il arrive. Compte 60 à 90 minutes par jour.</span></button></div>
+    <div class="card"><label for="obd"><b>Tu pars en Thaïlande ?</b> <span class="mut small">facultatif</span></label><p class="small mut">Donne la date : l'app affiche le compte à rebours.</p><input type="date" id="obd" min="${today()}" value="${esc(o.depart)}"></div>
+    <label class="card check"><input type="checkbox" id="obh" ${o.hymne ? 'checked' : ''}><span><b>Défi bonus : l'hymne national</b><span class="mut small">Deux vers tous les deux jours, jusqu'à le chanter par cœur.</span></span></label>
+    <button class="primary wide" data-act="obgo">C'est parti — première leçon</button>${dots}`, '');
+}
+/* moments de la journée : facultatif, accessible depuis « Plus » */
 function vPlan() {
   const P = S.plan || {};
-  render(`<h1>Avant de commencer</h1>
-    <div class="card"><p>Trois blocs de 30 minutes par jour. On tient bien mieux un programme quand chaque bloc est accroché à un moment précis de la journée.</p><p class="small mut">Complète : « Juste après …, je fais mon bloc. »</p></div>
+  render(`${back('#/plus')}<h1>Mes moments</h1>
+    <div class="card"><p>On tient bien mieux un programme quand chaque séance est accrochée à un moment précis de la journée.</p><p class="small mut">Complète : « Juste après …, je fais ma séance. »</p></div>
     <div class="card"><p><b>Matin — réviser</b></p><input type="text" id="p1" placeholder="ex. après mon café" value="${esc(P.matin || '')}">
-      <p><b>Midi — parler</b></p><input type="text" id="p2" placeholder="ex. après le déjeuner" value="${esc(P.midi || '')}">
-      <p><b>Soir — apprendre</b></p><input type="text" id="p3" placeholder="ex. après la douche, avant de dormir" value="${esc(P.soir || '')}"></div>
-    <p class="small mut">Les jours chargés, le minimum est : les révisions du matin (10 à 20 minutes).</p>
-    <button class="primary wide" data-act="plansave">C'est parti</button>`, 'today');
+      <p><b>Midi — apprendre</b></p><input type="text" id="p2" placeholder="ex. après le déjeuner" value="${esc(P.midi || '')}">
+      <p><b>Soir — parler</b></p><input type="text" id="p3" placeholder="ex. après la douche, avant de dormir" value="${esc(P.soir || '')}"></div>
+    <p class="small mut">Les jours chargés, le minimum : les révisions du jour (10 minutes).</p>
+    <button class="primary wide" data-act="plansave">Enregistrer</button>`, 'plus');
+}
+/* réglages du programme */
+function vReglages() {
+  render(`${back('#/plus')}<h1>Réglages</h1>
+    <h2>Qui parle</h2><div class="opts two"><button class="${S.genre !== 'f' ? 'sel' : ''}" data-act="setg" data-g="m"><b>${rz('khráp · phǒm')}</b><span>masculin</span></button><button class="${S.genre === 'f' ? 'sel' : ''}" data-act="setg" data-g="f"><b>${rz('khâ · chǎn')}</b><span>féminin</span></button></div>
+    <h2>Rythme</h2><div class="opts"><button class="${!S.cal ? 'sel' : ''}" data-act="setr" data-c="0"><b style="font-family:var(--ui)">À mon rythme</b><span>Le niveau suivant s'ouvre quand les mots du niveau en cours sont appris.</span></button><button class="${S.cal ? 'sel' : ''}" data-act="setr" data-c="1"><b style="font-family:var(--ui)">Intensif</b><span>Un nouveau niveau chaque jour.</span></button></div>
+    <h2>Départ</h2><div class="card"><label for="setd" class="small mut">Date de ton départ en Thaïlande (facultatif)</label><input type="date" id="setd" value="${esc(S.depart || '')}"></div>
+    <h2>Contenu</h2><label class="card check"><input type="checkbox" id="seth" ${S.hymneOn ? 'checked' : ''}><span><b>L'hymne national au programme</b><span class="mut small">Une séance guidée par jour, comptée dans chaque niveau.</span></span></label>
+    <label class="card check"><input type="checkbox" id="setm" ${S.mute ? '' : 'checked'}><span><b>Sons du jeu</b><span class="mut small">Les petits sons de bonne et de mauvaise réponse.</span></span></label>`, 'plus');
+  $('#setd').onchange = e => { S.depart = e.target.value || null; save(); };
+  $('#seth').onchange = e => { S.hymneOn = e.target.checked; save(); vReglages(); };
+  $('#setm').onchange = e => { S.mute = !e.target.checked; save(); if (!S.mute) sfx('ok'); };
+}
+function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<p class="small mut">La sauvegarde en ligne est facultative. Elle passe par textdb.online, un service tiers : seuls ton avancement et tes réglages y sont envoyés, sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
+function vApropos() {
+  render(`${back('#/plus')}<h1>À propos</h1>
+    <div class="card"><p><b>Thaï 24</b> est une application gratuite, sans publicité et sans traceur, pour apprendre le thaï parlé quand on parle français.</p><p class="small">Romanisation : système Paiboon+, toujours le même, avec les tons et la longueur des voyelles. Thaï de Bangkok, registre courant, quelques mots d'isan et d'argot signalés comme tels.</p></div>
+    <h2>Tes données</h2><div class="card small" style="border-style:solid;box-shadow:var(--sh)">
+      <p><b>Par défaut, rien ne quitte ton appareil.</b> Ta progression est rangée dans le navigateur ; tes enregistrements de voix aussi, et ils ne sont jamais envoyés.</p>
+      <p><b>Sauvegarde en ligne (facultative).</b> Si tu crées un identifiant dans « Plus », ton avancement et tes réglages sont copiés chez textdb.online, un service tiers de stockage de texte, sans chiffrement. Aucun nom, aucune adresse, aucun enregistrement n'y va. N'utilise pas un mot de passe qui te sert ailleurs.</p>
+      <p><b>Test de prononciation (facultatif).</b> Il utilise la dictée de ton téléphone ou de ton navigateur : selon l'appareil, ta voix peut être envoyée à Apple ou à Google pour être transcrite. Le résultat est indicatif, pas une note.</p>
+      <p><b>Tout effacer :</b> « Plus », puis « Tout remettre à zéro ».</p></div>
+    <h2>Les voix et le contenu</h2><div class="card small" style="border-style:solid;box-shadow:var(--sh)">
+      <p>Les voix sont des voix de synthèse. Le ton des mots des exercices de tons a été contrôlé par mesure acoustique ; les phrases ont été vérifiées par transcription automatique.</p>
+      <p><b>Le contenu n'a pas encore été relu en entier par une personne dont le thaï est la langue maternelle.</b> Si quelque chose sonne faux, crois d'abord ce que tu entends en Thaïlande, et signale-le.</p>
+      <p>Les illustrations ont été réalisées pour l'app. Polices : Chonburi, Mitr et Andika (licence libre OFL).</p></div>
+    <p><a class="btn" style="width:100%" target="_blank" rel="noopener" href="https://github.com/zfx013/thai-24/issues">Signaler une erreur ↗</a></p>`, 'plus');
 }
 
 /* ----- Test oral enregistré (J1, J8, J16, J24), gardé dans l'appareil ----- */
@@ -921,10 +1011,10 @@ async function vTest() {
   const urls = Object.entries(all).sort((a, b) => a[0] - b[0]).map(([k, b]) => [k, URL.createObjectURL(b)]);
   ctx = { mode: 'test-oral' };
   render(`${back()}<h1>Test oral</h1>
-    <div class="card"><p>Enregistre-toi une minute, sans notes, en thaï : présente-toi, dis d'où tu viens, ce que tu aimes, commande un plat, demande un prix. Dis tout ce que tu sais dire.</p><p class="small mut">Le même test revient aux jours 1, 8, 16 et 24 : tu entendras ta progression.</p>
-      <div class="row"><button class="rec" data-act="trec">● Enregistrer le test du jour ${n}</button></div></div>
+    <div class="card"><p>Enregistre-toi une minute, sans notes, en thaï : présente-toi, dis d'où tu viens, ce que tu aimes, commande un plat, demande un prix. Dis tout ce que tu sais dire.</p><p class="small mut">Le même test revient aux niveaux 1, 8, 16 et 24 : tu entendras ta progression.</p>
+      <div class="row"><button class="rec" data-act="trec">● Enregistrer le test du niveau ${n}</button></div></div>
     <h2>Tes enregistrements</h2>
-    <div class="card">${urls.map(([k, u]) => `<p class="small">Jour ${k}</p><audio controls src="${u}" style="width:100%"></audio>`).join('') || '<p class="small mut">Aucun pour l\'instant.</p>'}</div>`, 'today');
+    <div class="card">${urls.map(([k, u]) => `<p class="small">Niveau ${k}</p><audio controls src="${u}" style="width:100%"></audio>`).join('') || '<p class="small mut">Aucun pour l\'instant.</p>'}</div>`, 'today');
 }
 let trec = null;
 async function toggleTest(btn) {
@@ -958,7 +1048,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
   // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
-  if (!['rec', 'trec', 'asr', 'mute', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  if (!['rec', 'trec', 'asr', 'mute', 'ob', 'obg', 'obr', 'obgo', 'setg', 'setr', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
   const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
@@ -968,6 +1058,7 @@ document.addEventListener('click', async e => {
     setAuth({ user, key: await accountKey(user, pass) });
     const found = await syncNow();
     if (found === null) { setAuth(null); msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
+    if (!S.start) { location.hash = '#/'; route(); return; }
     vPlus();
     alertBox(found ? `Progression retrouvée : ${learned().length} mots et phrases.` : `Nouveau compte « ${user} » créé${had ? ' avec la progression de cet appareil' : ''}. Si tu avais déjà un compte, vérifie l'identifiant et le mot de passe.`);
     return;
@@ -979,7 +1070,16 @@ document.addEventListener('click', async e => {
   if (a === 'mute') { S.mute = !S.mute; save(); if (!S.mute) sfx('ok'); return vPlus(); }
   if (a === 'tagain') return vTonesGo(ctx.only);
   if (a === 'trec') return toggleTest(b);
-  if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); return route(); }
+  if (a === 'plansave') { S.plan = { matin: $('#p1').value.trim(), midi: $('#p2').value.trim(), soir: $('#p3').value.trim() }; save(); location.hash = '#/'; return; }
+  if (a === 'ob') { e.preventDefault(); return vWelcome(+b.dataset.step); }
+  if (a === 'obg') { ctx.ob.genre = b.dataset.g; return vWelcome(2); }
+  if (a === 'obr') { ctx.ob.depart = $('#obd').value; ctx.ob.hymne = $('#obh').checked; ctx.ob.cal = b.dataset.c === '1'; return vWelcome(2); }
+  if (a === 'obgo') {
+    const o = ctx.ob; S.start = today(); S.genre = o.genre || 'm'; S.cal = o.cal; S.depart = $('#obd').value || null; S.hymneOn = $('#obh').checked; S.cur = { n: 1, d: today() }; S.plan = S.plan || {};
+    save(); applyGenre(); location.hash = '#/new'; return;
+  }
+  if (a === 'setg') { S.genre = b.dataset.g; save(); applyGenre(); return vReglages(); }
+  if (a === 'setr') { const c = b.dataset.c === '1'; if (c !== !!S.cal) { const n = dayN(); if (c) { const d = new Date(); d.setDate(d.getDate() - n + 1); S.start = dstr(d); } else S.cur = { n, d: today() }; S.cal = c; save(); } return vReglages(); }
   if (a === 'myplay') return recUrl && playSrc(recUrl);
   if (a === 'tplay') return play(b.dataset.id, b.dataset.th);
   if (a === 'play' || a === 'slow') { const x = ctx.mode === 'listen' ? byId[ctx.ans] : it; return x && play(x.id, x.th, a === 'slow' ? 0.7 : 1); }
@@ -999,7 +1099,7 @@ document.addEventListener('click', async e => {
     $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
     score(ok, 10);
     if (!ok) dialAgain();
-    $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — la bonne phrase :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div>${ok ? '' : gloss(l)}`;
+    $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — la bonne phrase :'}</div><div class="ro" style="font-size:1.2rem">${rz(l.ro)}</div>${ok ? '' : gloss(l)}`;
     $('#nx').innerHTML = `<p class="center small mut">Redis-la à voix haute.</p><button class="primary wide" data-act="dnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
     return later(() => play(l.id, l.th));
   }
@@ -1012,7 +1112,7 @@ document.addEventListener('click', async e => {
     b.classList.add(ok ? 'good' : 'wrong'); const g = view.querySelector('[data-ok="1"]'); if (g) g.classList.add('good');
     if (!ok) dialAgain();
     $('#fb').innerHTML = st.t === 'comp' ? `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté'}</div><div class="small">${esc(l.fr)}</div>${gloss(l)}`
-      : `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — ta réplique :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div><div class="small">${esc(l.fr)}</div>`;
+      : `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — ta réplique :'}</div><div class="ro" style="font-size:1.2rem">${rz(l.ro)}</div><div class="small">${esc(l.fr)}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">${st.t === 'comp' ? 'Regarde le mot à mot.' : 'Dis ta réplique à voix haute.'}</p><button class="primary wide" data-act="dnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
     if (st.t === 'reply') later(() => play(l.id, l.th));
     return;
@@ -1023,7 +1123,7 @@ document.addEventListener('click', async e => {
     $('#ans').classList.add(ok ? 'good' : 'wrong'); $('#bank').innerHTML = ''; $('#bbtn').innerHTML = '';
     score(ok, 10);
     if (!ok) { hymnErr(); hymnAgain(); }
-    $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — le bon ordre :'}</div><div class="ro" style="font-size:1.2rem">${esc(l.ro)}</div>`;
+    $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Pas encore — le bon ordre :'}</div><div class="ro" style="font-size:1.2rem">${rz(l.ro)}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">Redis-le à voix haute.</p><button class="primary wide" data-act="hnext">${ok ? 'Suivant' : 'Suivant (on y reviendra)'}</button>`;
     return play(l.id, l.th, 0.85);
   }
@@ -1048,7 +1148,7 @@ document.addEventListener('click', async e => {
     ctx.locked = true; const l = D.hymne.lines[ctx.steps[ctx.k].i], m = ctx.miss;
     if (m) { hymnErr(); addXp(5); } else score(true, 15);
     if (m >= 2) hymnAgain();
-    $('#ans').innerHTML = `<span class="ro" style="font-size:1.2rem">${esc(l.ro)}</span>`; $('#hw').innerHTML = '';
+    $('#ans').innerHTML = `<span class="ro" style="font-size:1.2rem">${rz(l.ro)}</span>`; $('#hw').innerHTML = '';
     $('#fb').innerHTML = `<div class="verdict ${m ? 'ko' : 'ok'}">${m ? `${m} hésitation${m > 1 ? 's' : ''}` : 'Sans faute ✓'}</div>`;
     $('#nx').innerHTML = `<p class="center small mut">Redis le vers en entier, à voix haute.</p><button class="primary wide" data-act="hnext">${m >= 2 && !ctx.steps[ctx.k].redo ? 'Suivant (on y reviendra)' : 'Suivant'}</button>`;
     return play(l.id, l.th, 0.85);
@@ -1078,7 +1178,7 @@ document.addEventListener('click', async e => {
     b.classList.add(ok ? 'good' : 'wrong');
     const good = view.querySelector(`[data-id="${CSS.escape(ctx.ans)}"]`); if (good) good.classList.add('good');
     if (a === 'tpick') { S.tones.n++; if (ok) { S.tones.ok++; S.tones.miss[ctx.set.id] = Math.max(0, (S.tones.miss[ctx.set.id] || 0) - 1); } else S.tones.miss[ctx.set.id] = (S.tones.miss[ctx.set.id] || 0) + 1; save(); }
-    else { const x = byId[ctx.ans]; $('#fb').innerHTML = `<div class="ro">${esc(x.ro)}</div><div class="small">${esc(x.fr)}</div>`; if (!ok) grade(x.id, 0); }
+    else { const x = byId[ctx.ans]; $('#fb').innerHTML = `<div class="ro">${rz(x.ro)}</div><div class="small">${esc(x.fr)}</div>`; if (!ok) grade(x.id, 0); }
     // juste : on enchaîne ; faux : on écoute la différence, puis on passe quand on veut
     if (ok) { const i0 = ctx.i; setTimeout(() => { if (ctx !== c0 || ctx.i !== i0) return; halt(); ctx.i++; a === 'pick' ? drawListen() : drawTone(); }, 800); return; }
     $('#nx').innerHTML = `<p class="center small mut">${a === 'tpick' ? 'Écoute la différence : le bon, puis ton choix. Touche un mot pour le réentendre.' : 'Réécoute, puis continue.'}</p><button class="primary wide" data-act="qgo">Suivant</button>`;
@@ -1105,7 +1205,7 @@ document.addEventListener('click', async e => {
   }
   if (a === 'reset') { if (confirm('Effacer toute ta progression sur cet appareil ?')) { localStorage.removeItem(KEY); S = load(); route(); } return; }
   if (a === 'dl') {
-    const ids = [...D.items.map(i => i.id), ...D.tones.sets.flatMap(s => s.items.flatMap(i => [i.id, i.id + '.f'])), ...D.dialogues.flatMap(d => d.lines.map(l => l.id)), ...D.hymne.lines.map(l => l.id)];
+    const ids = [...D.items.map(i => afile(i.id)), ...D.tones.sets.flatMap(s => s.items.flatMap(i => [i.id, i.id + '.f'])), ...D.dialogues.flatMap(d => d.lines.map(l => afile(l.id))), ...D.hymne.lines.map(l => l.id)];
     const st = $('#dlst'); let n = 0, ko = 0; b.disabled = true;
     try { const c = await caches.open('thai24-audio-v3'); for (const id of ids) { try { const u = `audio/${id}.m4a`; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); else ko++; } } catch (x) { ko++; } st.textContent = `${++n} / ${ids.length}`; } st.textContent = ko ? `Terminé, ${ko} fichiers manquants` : 'Audio disponible hors ligne ✓'; }
     catch (x) { st.textContent = 'Téléchargement impossible dans ce navigateur.'; }
@@ -1118,8 +1218,9 @@ function route() {
   const [, p, arg, arg2] = (location.hash || '#/').split('/');
   document.body.classList.toggle('play', ['rev', 'new', 'ecoute', 'test'].includes(p) || (p === 'tons' && arg === 'go') || (p === 'sons' && !!arg) || (p === 'dial' && arg2 === 'go') || (p === 'hymne' && arg === 'go'));
   halt();
+  if (!S.start && p !== 'compte') { const k0 = { ob: ctx.ob }; ctx = k0; return vWelcome(0); }
   const keep = { cq: ctx.cq, cdom: ctx.cdom }; ctx = keep;
-  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, passeport: vPasseport, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), sons: () => arg ? vTonesGo([arg]) : vSons(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
+  ({ '': vToday, rev: vRev, new: () => vNew(arg), parcours: vParcours, passeport: vPasseport, jour: () => vJour(arg), ecoute: vListen, tons: () => arg === 'go' ? vTonesGo() : vTones(), sons: () => arg ? vTonesGo([arg]) : vSons(), dial: () => arg ? vDial(arg, arg2 === 'go') : vDialList(), hymne: () => arg === 'go' ? vHymneGo() : vHymne(), carnet: vCarnet, test: vTest, boucle: vBoucle, plan: vPlan, culture: () => vCulture(arg), plus: vPlus, reglages: vReglages, apropos: vApropos, compte: vCompte, programme: vProgramme, ressources: vRessources }[p || ''] || vToday)();
 }
 window.addEventListener('hashchange', route);
 loadData().then(route).then(() => syncNow()).then(() => { if (A && (location.hash || '#/') === '#/') route(); });
