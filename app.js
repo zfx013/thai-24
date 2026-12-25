@@ -15,11 +15,11 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 /* pictogrammes (dessinés dans index.html), illustrations, romanisation colorée selon le ton */
 const ICO = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const pic = () => '';   // plus d'illustrations : l'interface reste sobre et lisible
+const pic = (n, cls = '') => `<img class="${cls}" src="img/${n}.webp" alt="" decoding="async">`;
 const THEME = 'thai24.theme';
 const setTheme = () => { const t = localStorage.getItem(THEME) === 'clair' ? 'clair' : 'sombre'; document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'clair' ? '#f7f7f5' : '#0f1217'; return t; };
 setTheme();
-const lico = n => 'niveau-' + String(n).padStart(2, '0');
+const lico = n => 'n' + String(n).padStart(2, '0'), eico = n => 'e' + String(n).padStart(2, '0');   // couverture et emblème d'un niveau
 const tcls = x => { const n = x.normalize('NFD'); return n.includes('\u0302') ? 'f' : n.includes('\u030c') ? 'r' : n.includes('\u0300') ? 'l' : n.includes('\u0301') ? 'h' : 'm'; };
 const LEGEND = `<div class="legend"><span class="t-m">moyen</span><span class="t-l">bas</span><span class="t-f">descendant</span><span class="t-h">haut</span><span class="t-r">montant</span></div>`;
 const rz = ro => String(ro ?? '').split(/([\s\-,?!.…/()«»]+)/).map((x, i) => i % 2 ? esc(x) : x ? `<span class="t-${tcls(x)}">${esc(x)}</span>` : '').join('');
@@ -137,7 +137,7 @@ const accountCard = () => A ? `<h2>Sauvegarde en ligne</h2><div class="card"><p>
 /* ---------- jeu : XP, rang, série, combo, sons ----------
    Principes tirés de recherche/06-gamification.md : la récompense suit la justesse et non le volume, la série
    pardonne deux jours manqués, pas de classement, pas d'effets pendant l'hymne. */
-const RANKS = [[0, 'niveau-19', 'Touriste'], [400, 'niveau-07', 'Curieux'], [1500, 'niveau-06', 'Voyageur'], [4000, 'niveau-04', 'Habitué du soi'], [8000, 'niveau-13', 'Farang bavard'], [13000, 'niveau-15', 'Presque local'], [20000, 'chang-bravo', 'Khon Krung Thêep']];
+const RANKS = [[0, 'r1', 'Touriste'], [400, 'r2', 'Curieux'], [1500, 'r3', 'Voyageur'], [4000, 'r4', 'Habitué du soi'], [8000, 'r5', 'Farang bavard'], [13000, 'r6', 'Presque local'], [20000, 'r7', 'Khon Krung Thêep']];
 const XP = () => { if (S.xp == null) S.xp = Object.values(S.log).reduce((a, l) => a + (l.n || 0) * 8, 0); return S.xp; };
 const rank = () => { const x = XP(); let k = 0; RANKS.forEach((r, i) => { if (x >= r[0]) k = i; }); const nx = RANKS[k + 1]; return { k, ico: RANKS[k][1], name: RANKS[k][2], next: nx, p: nx ? Math.round(100 * (x - RANKS[k][0]) / (nx[0] - RANKS[k][0])) : 100 }; };
 let combo = 0, sess = { xp: 0, ok: 0, ko: 0, max: 0 };
@@ -368,7 +368,7 @@ const home = () => fromDay ? '#/jour/' + fromDay : '#/';
 const back = h => `<a class="back" href="${h || home()}">‹ Retour</a>`;
 
 /* ----- Aujourd'hui ----- */
-const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}">${/^niveau/.test(ico) ? `<span class="qi num">${+ico.slice(7)}</span>` : `<span class="qi k-${ico}">${ICO(ico)}</span>`}<a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
+const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}">${/^[er]\d/.test(ico) ? `<span class="qi img">${pic(ico)}</span>` : `<span class="qi k-${ico}">${ICO(ico)}</span>`}<a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
 function vToday() {
   fromDay = 0;
   const n = dayN(), m = dayMeta(), L0 = logDay(), left = daysLeft();
@@ -396,7 +396,7 @@ function vToday() {
     <div class="card pic today">${pic(lico(n), 'cover')}<div class="in"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><div class="kick">${left > 0 ? `Niveau ${n} sur ${PROG_DAYS} · départ J-${left}` : `Niveau ${n} sur ${PROG_DAYS}`}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
       ${m.focus ? `<p class="small mut">${esc(m.focus)}</p>` : ''}
       ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">Voir le parcours</a>`}</div></div>
-    ${late.length ? `<div class="card"><h2 style="margin-top:0">${ICO('hour')} À rattraper</h2>${late.slice(0, 3).map(d => quest(lico(d.n), `Niveau ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
+    ${late.length ? `<div class="card"><h2 style="margin-top:0">${ICO('hour')} À rattraper</h2>${late.slice(0, 3).map(d => quest(eico(d.n), `Niveau ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
     ${S.cal || P.matin || P.midi || P.soir ? blocks.map(([t, plan], k) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${plan ? `<div class="small mut">Ton plan : ${esc(plan)}</div>` : ''}${Q.filter(q => q[5] === k).map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}</div>`).join('')
       : `<div class="card"><h2 style="margin-top:0">${ICO('sun')} Au programme aujourd'hui</h2>${[...Q.filter(q => q[0] === 'new'), ...Q.filter(q => q[0] !== 'new')].map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}<p class="small mut" style="margin-bottom:0">Peu de temps ? Fais au moins les révisions : c'est elles qui fixent la mémoire.</p></div>`}
     <div class="hero">${left != null ? `<div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant le départ</div></div>` : `<div class="stat"><div class="num">${streak().n}</div><div class="small mut">jours de suite</div></div>`}<div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div></div>
@@ -453,7 +453,7 @@ function vPasseport() {
     <h2>Ce que tu sais dire</h2><div class="card">${Object.entries(D.meta.domains).map(([k, t]) => { const all = D.items.filter(i => i.dom === k && (i.day || 1) <= PROG_DAYS), got = all.filter(i => S.srs[i.id]).length; return all.length ? `<div class="dom"><span>${esc(t)}</span><span class="bar"><i style="width:${Math.round(100 * got / all.length)}%"></i></span><b>${got}</b><span class="mut">/ ${all.length}</span></div>` : ''; }).join('')}</div>
     <h2>Trophées · ${BADGES().filter(b => b[3]()).length} sur ${BADGES().length}</h2>
     <div class="badges">${BADGES().map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${ICO(b[0])}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
-    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi num">${i + 1}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
+    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi img">${pic(x[1])}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
     <p class="small mut">${full} niveau${full > 1 ? 'x' : ''} à 100 % · ${D.meta.days.reduce((a, d) => a + stars(d.n), 0)} étoiles sur ${D.meta.days.length * 3}</p>`, 'plus');
 }
 const starStr = k => `<span role="img" aria-label="${k} étoile${k > 1 ? 's' : ''} sur 3">${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i></span>`;
@@ -467,7 +467,7 @@ function vParcours() {
   const nodes = days.map(d => {
     const st = stars(d.n), open = unlocked(d.n), p = open ? pct(d.n) : 0; total += st;
     const cls = !open ? 'lock' : p >= 100 ? 'full' : d.n < cur ? 'late' : d.n === cur ? 'cur' : '';
-    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(lico(d.n))}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
+    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(eico(d.n))}</span><span class="n">${open ? d.n : ICO('lock')}</span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
   });
   const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
   render(`<div class="trip">${pic('scene-vol', 'cover')}<div class="in"><b>En route pour Bangkok</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>

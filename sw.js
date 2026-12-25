@@ -1,10 +1,10 @@
 /* Hors ligne : l'app et les données passent par le réseau d'abord (pour recevoir les mises à jour),
    l'audio par le cache d'abord. */
-const SHELL = 'thai24-shell-v17', AUDIO = 'thai24-audio-v3', STATIC = 'thai24-static-v2';
+const SHELL = 'thai24-shell-v18', AUDIO = 'thai24-audio-v3', STATIC = 'thai24-static-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json',
   'data/items.json', 'data/meta.json', 'data/tones.json', 'data/tones-voix.json', 'data/gloses.json', 'data/feminin.json', 'data/dialogues.json', 'data/hymne.json', 'data/culture.json'];
 
-const ASSETS = ['fonts/Andika-Bold.woff2', 'fonts/Andika-Regular.woff2'];
+const ASSETS = ['fonts/Andika-Bold.woff2', 'fonts/Andika-Regular.woff2', 'fonts/Bricolage.woff2', 'img/chang-bravo.webp', 'img/chang-courage.webp', 'img/chang-salut.webp', 'img/e01.webp', 'img/e02.webp', 'img/e03.webp', 'img/e04.webp', 'img/e05.webp', 'img/e06.webp', 'img/e07.webp', 'img/e08.webp', 'img/e09.webp', 'img/e10.webp', 'img/e11.webp', 'img/e12.webp', 'img/e13.webp', 'img/e14.webp', 'img/e15.webp', 'img/e16.webp', 'img/e17.webp', 'img/e18.webp', 'img/e19.webp', 'img/e20.webp', 'img/e21.webp', 'img/e22.webp', 'img/e23.webp', 'img/e24.webp', 'img/n01.webp', 'img/n02.webp', 'img/n03.webp', 'img/n04.webp', 'img/n05.webp', 'img/n06.webp', 'img/n07.webp', 'img/n08.webp', 'img/n09.webp', 'img/n10.webp', 'img/n11.webp', 'img/n12.webp', 'img/n13.webp', 'img/n14.webp', 'img/n15.webp', 'img/n16.webp', 'img/n17.webp', 'img/n18.webp', 'img/n19.webp', 'img/n20.webp', 'img/n21.webp', 'img/n22.webp', 'img/n23.webp', 'img/n24.webp', 'img/r1.webp', 'img/r2.webp', 'img/r3.webp', 'img/r4.webp', 'img/r5.webp', 'img/r6.webp', 'img/r7.webp', 'img/scene-bangkok.webp', 'img/scene-fin.webp', 'img/scene-vol.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([caches.open(SHELL).then(c => Promise.allSettled(FILES.map(f => c.add(f)))), caches.open(STATIC).then(c => Promise.allSettled(ASSETS.map(async f => (await c.match(f)) || c.add(f))))]).then(() => self.skipWaiting()));
 });
