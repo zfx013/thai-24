@@ -32,25 +32,43 @@ const tnum = () => dnum(today());
 function dayN() {
   if (S.cal || !S.start) return Math.max(1, Math.min(PROG_DAYS, tnum() - dnum(S.start || today()) + 1));
   const c = S.cur = S.cur || { n: 1, d: today() };
-  if (c.d !== today() && c.n < PROG_DAYS && D.items.length && D.items.filter(i => i.day === c.n).every(i => S.srs[i.id])) { c.n++; c.d = today(); }
-  return c.n;
+  if (c.n < PROG_DAYS && D.items.length && D.items.filter(i => i.day === c.n).every(i => S.srs[i.id])) {
+    if (!c.f || c.f < today()) { if (!c.f) c.f = today(); else S.cur = { n: c.n + 1, d: today() }; localStorage.setItem(KEY, JSON.stringify(S)); }
+  }
+  return S.cur.n;
 }
 const daysLeft = () => S.depart ? dnum(S.depart) - tnum() : null;
 
 /* ---------- état ---------- */
-let S = load();
+let S;
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const isDate = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+/* Rend sûr un état venu d'ailleurs (ancienne version, autre appareil, code collé) : types forcés, puis mise à niveau. */
+function upgrade(s) {
+  if (!isObj(s) || !isObj(s.srs)) return null;
+  const num = (x, d = 0) => Number.isFinite(+x) ? +x : d, obj = x => isObj(x) ? x : {};
+  for (const [id, c] of Object.entries(s.srs)) { if (!isObj(c)) { delete s.srs[id]; continue; } for (const k of ['step', 'ivl', 'due', 'last', 'lapses']) if (k in c) c[k] = num(c[k]); }
+  s.log = obj(s.log); for (const [d, l] of Object.entries(s.log)) { if (!isDate(d) || !isObj(l)) { delete s.log[d]; continue; } for (const k of ['n', 'miss', 'xp']) if (k in l) l[k] = num(l[k]); }
+  const t = obj(s.tones); s.tones = { ok: num(t.ok), n: num(t.n), miss: Object.fromEntries(Object.entries(obj(t.miss)).map(([k, v]) => [k, num(v)])) };
+  s.done = obj(s.done); s.hymne = obj(s.hymne); s.seen = obj(s.seen); s.badges = obj(s.badges); s.updated = num(s.updated);
+  if (s.xp != null) s.xp = Math.max(0, Math.round(num(s.xp)));
+  s.plan = isObj(s.plan) ? Object.fromEntries(['matin', 'midi', 'soir'].map(k => [k, String(s.plan[k] || '').slice(0, 120)])) : undefined;
+  s.start = isDate(s.start) ? s.start : undefined; s.depart = isDate(s.depart) ? s.depart : null;
+  s.genre = s.genre === 'f' ? 'f' : s.genre === 'm' ? 'm' : undefined; s.cal = !!s.cal; s.hymneOn = !!s.hymneOn; s.mute = !!s.mute; s.hymneFrom = Math.max(1, Math.round(num(s.hymneFrom, 1)));
+  s.cur = isObj(s.cur) ? { n: Math.max(1, Math.min(PROG_DAYS, Math.round(num(s.cur.n, 1)))), d: isDate(s.cur.d) ? s.cur.d : dstr(), f: isDate(s.cur.f) ? s.cur.f : undefined } : undefined;
+  s.lv = Object.fromEntries(Object.entries(obj(s.lv)).filter(([k, v]) => +k >= 1 && +k <= PROG_DAYS && isObj(v)).map(([k, v]) => [k, Object.fromEntries(Object.keys(v).filter(x => /^[a-z]{2,8}$/.test(x)).map(x => [x, 1]))]));
+  // progression d'avant la version publique : programme daté du 23 décembre 2026, voix d'homme, hymne au programme
+  if (!s.start && (s.plan || Object.keys(s.srs).length)) {
+    s.start = '2026-12-23'; s.depart = '2027-01-15'; s.cal = true; s.genre = 'm'; s.hymneOn = true; s.plan = s.plan || {}; s.old = 1;
+    for (const [d, l] of Object.entries(s.log)) { const n = dnum(d) - dnum(s.start) + 1; if (n >= 1 && n <= PROG_DAYS) for (const k of ['ecoute', 'tons', 'hymne', 'test']) if (l[k]) (s.lv[n] = s.lv[n] || {})[k] = 1; }
+  }
+  return s;
+}
 function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.srs) {
-      // progression d'avant la version publique : programme daté, voix d'homme, hymne au programme
-      if (!s.start && s.plan) { s.start = '2026-12-23'; s.depart = '2027-01-15'; s.cal = true; s.genre = 'm'; s.hymneOn = true; }
-      if (!s.lv && s.start) { s.lv = {}; for (const [d, l] of Object.entries(s.log || {})) { const n = dnum(d) - dnum(s.start) + 1; if (n >= 1 && n <= PROG_DAYS) for (const k of ['ecoute', 'tons', 'hymne']) if (l[k]) (s.lv[n] = s.lv[n] || {})[k] = 1; } }
-      return s;
-    }
-  } catch (e) { }
+  try { const s = upgrade(JSON.parse(localStorage.getItem(KEY))); if (s) return s; } catch (e) { }
   return { srs: {}, log: {}, tones: { ok: 0, n: 0, miss: {} }, updated: 0 };
 }
+S = load();
 function save() { S.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); schedulePush(); }
 const logDay = (d = today()) => (S.log[d] = S.log[d] || {});
 const LV = n => (S.lv || {})[n] || {};   // étapes faites dans chaque niveau
@@ -61,8 +79,8 @@ const DONE = () => (S.done = S.done || {});
 const isDone = (k, id) => !!DONE()[k + ':' + id];
 function setDone(k, id) { DONE()[k + ':' + id] = 1; save(); }
 /* les anciennes coches « du jour » deviennent des étapes terminées du niveau correspondant */
-function migrate() { for (const [d, l] of Object.entries(S.log)) { const m = S.cal && S.start && D.meta.days.find(x => x.n === dnum(d) - dnum(S.start) + 1); if (!m) continue; if (l.dial && m.dialogue) DONE()['dial:' + m.dialogue] = 1; if (l.cult && m.culture) DONE()['cult:' + m.culture] = 1; } }
-const workedDays = () => Object.values(S.log).filter(l => l.rev || l.new || l.n).length;
+function migrate() { if (!S.old) return; delete S.old; for (const [d, l] of Object.entries(S.log)) { const m = D.meta.days.find(x => x.n === dnum(d) - dnum(S.start) + 1); if (!m) continue; if (l.dial && m.dialogue) DONE()['dial:' + m.dialogue] = 1; if (l.cult && m.culture) DONE()['cult:' + m.culture] = 1; } }
+const workedDays = () => Object.values(S.log).filter(l => l.n || l.xp).length;
 
 /* ---------- compte et sauvegarde en ligne ----------
    Volontairement basique : identifiant + mot de passe donnent une clé (empreinte SHA-256), et la progression
@@ -89,7 +107,7 @@ async function cloudPut(key, data) {
 }
 /* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
 function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, start: [a.start, b.start].filter(Boolean).sort()[0], depart: newer.depart, cal: newer.cal, genre: newer.genre || a.genre || b.genre, hymneOn: newer.hymneOn, cur: !a.cur ? b.cur : !b.cur ? a.cur : a.cur.n >= b.cur.n ? a.cur : b.cur, lv: Object.fromEntries([...new Set([...Object.keys(a.lv || {}), ...Object.keys(b.lv || {})])].map(k => [k, { ...(b.lv || {})[k], ...(a.lv || {})[k] }])), hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
+  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, start: newer.start || a.start || b.start, depart: newer.depart, cal: newer.cal, old: a.old || b.old, hymneFrom: newer.hymneFrom, genre: newer.genre || a.genre || b.genre, hymneOn: newer.hymneOn, cur: !a.cur ? b.cur : !b.cur ? a.cur : a.cur.n >= b.cur.n ? a.cur : b.cur, lv: Object.fromEntries([...new Set([...Object.keys(a.lv || {}), ...Object.keys(b.lv || {})])].map(k => [k, { ...(b.lv || {})[k], ...(a.lv || {})[k] }])), hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
   for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
   for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
   for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss', 'xp']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
@@ -100,8 +118,8 @@ async function syncNow() {
   let found = false;
   try {
     syncState = 'en cours…';
-    const remote = await cloudGet(A.key); found = !!remote;
-    if (remote) { S = merge(S, remote); migrate(); localStorage.setItem(KEY, JSON.stringify(S)); }
+    const remote = upgrade(await cloudGet(A.key)); found = !!remote;
+    if (remote) { const g = S.genre; S = merge(S, remote); migrate(); if (S.genre !== g) applyGenre(); localStorage.setItem(KEY, JSON.stringify(S)); }
     await cloudPut(A.key, S);
     syncState = 'sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   } catch (e) { syncState = navigator.onLine ? 'sauvegarde impossible pour le moment' : 'hors ligne, sera envoyé plus tard'; found = null; }
@@ -111,7 +129,7 @@ async function syncNow() {
 function schedulePush() { if (!A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if (A && (location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
 const accountCard = () => A ? `<h2>Sauvegarde en ligne</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
-  : `<h2>Sauvegarde en ligne</h2><div class="card"><p class="small">Facultatif. Choisis un identifiant et un mot de passe : ta progression est copiée en ligne (chez textdb.online, voir « À propos »). Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
+  : `<h2>Sauvegarde en ligne</h2><div class="card"><p class="small">Facultatif. Choisis un identifiant et un mot de passe : ta progression est copiée en ligne (chez textdb.online, voir « À propos »). Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" aria-label="Identifiant" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" aria-label="Mot de passe" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
 
 /* ---------- jeu : XP, rang, série, combo, sons ----------
    Principes tirés de recherche/06-gamification.md : la récompense suit la justesse et non le volume, la série
@@ -158,7 +176,7 @@ function updateHud(gain) {
   const h = $('#hud'); if (!h) return;
   if (!S.start) { h.innerHTML = ''; return; }
   const st = streak(), r = rank();
-  h.innerHTML = `<span class="pill fire ${active(today()) ? '' : 'off'}">${ICO('flame')}<b>${st.n}</b></span><a class="rank" href="#/passeport">${pic(r.ico, 'ri')}<span class="rc"><span class="rn">${r.name}</span><span class="rbar"><i style="width:${r.p}%"></i></span></span></a>${combo > 1 && document.body.classList.contains('play') ? `<span class="pill combo">x${combo}</span>` : ''}<span class="pill xp">${ICO('bolt')}<b>${XP().toLocaleString('fr-FR')}</b>${gain ? `<span class="xpfly">+${gain}</span>` : ''}</span>`;
+  h.innerHTML = `<span class="pill fire ${active(today()) ? '' : 'off'}" role="img" aria-label="${st.n} jour${st.n > 1 ? 's' : ''} de suite">${ICO('flame')}<b>${st.n}</b></span><a class="rank" href="#/passeport">${pic(r.ico, 'ri')}<span class="rc"><span class="rn">${r.name}</span><span class="rbar"><i style="width:${r.p}%"></i></span></span></a>${combo > 1 && document.body.classList.contains('play') ? `<span class="pill combo">x${combo}</span>` : ''}<span class="pill xp" role="img" aria-label="${XP()} points">${ICO('bolt')}<b>${XP().toLocaleString('fr-FR')}</b>${gain ? `<span class="xpfly">+${gain}</span>` : ''}</span>`;
 }
 const chang = (th, fr, mood = 'salut') => `<div class="chang">${pic('chang-' + mood, 'el')}<div class="bub">${th ? `<i>${rz(th)}</i>` : ''}${fr}</div></div>`;
 /* bilan affiché à la fin de chaque séance */
@@ -211,14 +229,15 @@ async function loadData() {
 /* Locutrice : ce que dit l'apprenante passe à khâ / khá / chǎn, avec la voix de femme (fichiers id.w). */
 const W = new Set();
 function applyGenre() {
-  const f = S.genre === 'f'; W.clear();
+  const f = S.genre === 'f' && Object.keys(D.fem || {}).length > 0; W.clear();
   for (const x of [...D.items, ...D.dialogues.flatMap(d => d.lines.filter(l => l.who === 'moi'))]) {
-    x.m0 = x.m0 || { th: x.th, ro: x.ro, fr: x.fr };
+    x.m0 = x.m0 || { th: x.th, ro: x.ro, fr: x.fr, note: x.note };
     Object.assign(x, x.m0, f ? D.fem[x.id] : null);
     if (f) W.add(x.id);
   }
 }
 const pol = () => S.genre === 'f' ? 'khâ' : 'khráp';
+const dialDone = n => { const id = dayMeta(n).dialogue; if (!id) return false; return D.meta.days.find(x => x.dialogue === id).n === n ? isDone('dial', id) : !!LV(n).dial; };
 const dayMeta = (n = dayN()) => D.meta.days.find(d => d.n === n) || { n, titre: `Jour ${n}` };
 
 /* ---------- audio ----------
@@ -352,7 +371,7 @@ function vToday() {
   const n = dayN(), m = dayMeta(), L0 = logDay(), left = daysLeft();
   const due = dueItems().length, nw = newItems().length;
   if (due === 0 && learned().length && !L0.rev) markTask('rev');
-  const l = { ...L0, rev: L0.rev || !due, new: !nw, dial: m.dialogue && isDone('dial', m.dialogue), cult: m.culture && isDone('cult', m.culture) };
+  const l = { ...L0, rev: L0.rev || !due, new: !nw, dial: dialDone(n), test: !!LV(n).test, cult: m.culture && isDone('cult', m.culture) };
   const late = D.meta.days.filter(d => d.n < n && pct(d.n) < 100);
   const P = S.plan || {}, test = TEST_DAYS.includes(n);
   // les quêtes du jour, dans l'ordre conseillé
@@ -366,7 +385,7 @@ function vToday() {
     ['tons', 'tone', 'Entraînement aux tons', '#/tons/go', `${TONE_Q} questions`, 2],
     m.culture ? ['cult', 'lotus', 'Fiche culture', `#/culture/${m.culture}`, '', 2] : null
   ].filter(Boolean);
-  const todo = Q.filter(q => !l[q[0]]), nextQ = todo[0], p = pct(n);
+  const todo = Q.filter(q => !l[q[0]]), nextQ = todo.find(q => q[0] === 'rev') || todo.find(q => q[0] === 'new') || todo[0], p = pct(n);
   const msg = !todo.length ? ['yɔ̂ɔt yîam !', 'Journée bouclée. À demain !'] : todo.length === Q.length ? [`sà-wàt-dii ${pol()} !`, `Niveau ${n} : ${esc(m.titre || '')}. On y va ?`] : ['sûu sûu !', `Encore ${todo.length} quête${todo.length > 1 ? 's' : ''} aujourd'hui.`];
   const blocks = [[`${ICO('sun')} Matin — réviser`, P.matin], [`${ICO('bowl')} Midi — apprendre`, P.midi], [`${ICO('moon')} Soir — parler`, P.soir]];
   render(`
@@ -375,7 +394,8 @@ function vToday() {
       ${m.focus ? `<p class="small mut">${esc(m.focus)}</p>` : ''}
       ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">Voir le parcours</a>`}</div></div>
     ${late.length ? `<div class="card"><h2 style="margin-top:0">${ICO('hour')} À rattraper</h2>${late.slice(0, 3).map(d => quest(lico(d.n), `Niveau ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
-    ${blocks.map(([t, plan], k) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${plan ? `<div class="small mut">Ton plan : ${esc(plan)}</div>` : ''}${Q.filter(q => q[5] === k).map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}</div>`).join('')}
+    ${S.cal || P.matin || P.midi || P.soir ? blocks.map(([t, plan], k) => `<div class="card"><h2 style="margin-top:0">${t}</h2>${plan ? `<div class="small mut">Ton plan : ${esc(plan)}</div>` : ''}${Q.filter(q => q[5] === k).map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}</div>`).join('')
+      : `<div class="card"><h2 style="margin-top:0">${ICO('sun')} Au programme aujourd'hui</h2>${[...Q.filter(q => q[0] === 'new'), ...Q.filter(q => q[0] !== 'new')].map(q => quest(q[1], q[2], q[4], q[3], l[q[0]], 'refaire')).join('')}<p class="small mut" style="margin-bottom:0">Peu de temps ? Fais au moins les révisions : c'est elles qui fixent la mémoire.</p></div>`}
     <div class="hero">${left != null ? `<div class="stat"><div class="num">${Math.max(0, left)}</div><div class="small mut">jours avant le départ</div></div>` : `<div class="stat"><div class="num">${streak().n}</div><div class="small mut">jours de suite</div></div>`}<div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${learned().length}</div><div class="small mut">mots et phrases</div></div></div>
     ${learned().length >= 5 ? `<div class="card"><h2 style="margin-top:0">${ICO('radio')} En fond sonore</h2><p class="small">Rejoue en boucle ce que tu as déjà appris : français affiché, thaï à l'oreille.</p><a class="btn" href="#/boucle">▶ Lancer la boucle</a></div>` : ''}
     ${m.ecoute ? `<div class="card"><h2 style="margin-top:0">${ICO('tv')} Écoute libre</h2><p class="small">${esc(m.ecoute.txt)}</p>${m.ecoute.url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(m.ecoute.url)}">Ouvrir ↗</a>` : ''}</div>` : ''}
@@ -389,11 +409,11 @@ function dayParts(n) {
   const m = dayMeta(n), its = D.items.filter(i => i.day === n), parts = [], got = its.filter(i => S.srs[i.id]).length, lg = LV(n);
   if (its.length) parts.push({ ico: 'spark', short: 'mots', label: 'Nouveaux mots et phrases', href: `#/new/${n}`, done: got === its.length, frac: got / its.length, extra: `${got} / ${its.length}` });
   const d = m.dialogue && D.dialogues.find(x => x.id === m.dialogue), c = m.culture && D.culture.find(x => x.id === m.culture);
-  if (d) parts.push({ ico: 'chat', short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: isDone('dial', d.id), extra: d.titre });
+  if (d) parts.push({ ico: 'chat', short: 'jeu de rôle', label: 'Jeu de rôle', href: `#/dial/${d.id}`, done: dialDone(n), extra: d.titre });
   if (c) parts.push({ ico: 'lotus', short: 'fiche culture', label: 'Fiche culture', href: `#/culture/${c.id}`, done: isDone('cult', c.id), extra: c.titre });
   parts.push({ ico: 'ear', short: "quiz d'écoute", label: "Quiz d'écoute", href: '#/ecoute', done: !!lg.ecoute, extra: `${LISTEN_Q} questions` },
     { ico: 'tone', short: 'tons', label: 'Entraînement aux tons', href: '#/tons/go', done: !!lg.tons, extra: `${TONE_Q} questions` });
-  if (S.hymneOn) parts.push({ ico: 'music', short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
+  if (S.hymneOn && n >= (S.hymneFrom || 1)) parts.push({ ico: 'music', short: 'hymne', label: "L'hymne", href: '#/hymne/go', done: !!lg.hymne, extra: 'séance guidée' });
   return parts;
 }
 const pct = n => { const p = dayParts(n); return Math.round(100 * p.reduce((a, x) => a + (x.frac != null ? x.frac : x.done ? 1 : 0), 0) / p.length); };
@@ -427,13 +447,13 @@ function vPasseport() {
       <div class="bar"><i style="width:${r.p}%"></i></div><div class="small mut">${XP().toLocaleString('fr-FR')} XP${r.next ? ` · prochain rang « ${r.next[2]} » à ${r.next[0].toLocaleString('fr-FR')} XP` : ' · rang maximal'}</div></div>
     <div class="hero"><div class="stat"><div class="num">${st.n}</div><div class="small mut">jours de suite · ${st.jok} joker${st.jok > 1 ? 's' : ''}</div></div><div class="stat"><div class="num">${workedDays()}</div><div class="small mut">jours faits</div></div><div class="stat"><div class="num">${L}</div><div class="small mut">mots et phrases</div></div></div>
     <p class="small mut">La série pardonne deux jours manqués. Les XP récompensent les bonnes réponses, les séances finies et les niveaux à 100 %.</p>
-    <h2>Ce que tu sais dire</h2><div class="card">${Object.entries(D.meta.domains).map(([k, t]) => { const all = D.items.filter(i => i.dom === k), got = all.filter(i => S.srs[i.id]).length; return all.length ? `<div class="dom"><span>${esc(t)}</span><span class="bar"><i style="width:${Math.round(100 * got / all.length)}%"></i></span><b>${got}</b><span class="mut">/ ${all.length}</span></div>` : ''; }).join('')}</div>
+    <h2>Ce que tu sais dire</h2><div class="card">${Object.entries(D.meta.domains).map(([k, t]) => { const all = D.items.filter(i => i.dom === k && (i.day || 1) <= PROG_DAYS), got = all.filter(i => S.srs[i.id]).length; return all.length ? `<div class="dom"><span>${esc(t)}</span><span class="bar"><i style="width:${Math.round(100 * got / all.length)}%"></i></span><b>${got}</b><span class="mut">/ ${all.length}</span></div>` : ''; }).join('')}</div>
     <h2>Trophées · ${BADGES().filter(b => b[3]()).length} sur ${BADGES().length}</h2>
     <div class="badges">${BADGES().map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${ICO(b[0])}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
     <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi">${pic(x[1])}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
     <p class="small mut">${full} niveau${full > 1 ? 'x' : ''} à 100 % · ${D.meta.days.reduce((a, d) => a + stars(d.n), 0)} étoiles sur ${D.meta.days.length * 3}</p>`, 'plus');
 }
-const starStr = k => `${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i>`;
+const starStr = k => `<span role="img" aria-label="${k} étoile${k > 1 ? 's' : ''} sur 3">${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i></span>`;
 const unlocked = n => n <= dayN() || (n === dayN() + 1 && stars(dayN()) === 3);
 const dayDate = n => { const [y, mo, d] = S.start.split('-').map(Number); return new Date(y, mo - 1, d + n - 1).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 function vParcours() {
@@ -444,7 +464,7 @@ function vParcours() {
   const nodes = days.map(d => {
     const st = stars(d.n), open = unlocked(d.n), p = open ? pct(d.n) : 0; total += st;
     const cls = !open ? 'lock' : p >= 100 ? 'full' : d.n < cur ? 'late' : d.n === cur ? 'cur' : '';
-    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${open ? pic(lico(d.n)) : ICO('lock')}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}${cls === 'late' ? ' · à finir' : ''}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}</span></span></a>`;
+    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(lico(d.n))}<span class="n">${open ? d.n : ICO('lock')}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
   });
   const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
   render(`<div class="trip">${pic('scene-vol', 'cover')}<div class="in"><b>En route pour Bangkok</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>
@@ -477,11 +497,13 @@ function vRev() {
   drawFlash();
 }
 const toks = ro => ro.trim().split(/\s+/);
+const core = x => norm(x.ro).replace(/\b(khrap|kha|na|kha)\b/g, '').replace(/\s+/g, ' ').trim(), frn = x => norm(x.fr).replace(/\(.*?\)/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+const same = (a, b) => core(a) === core(b) || frn(a) === frn(b);
 /* mauvaises réponses plausibles : même domaine, même longueur, déjà vues de préférence */
 function distractors(it, n) {
   const k = toks(it.ro).length, out = [], fr = new Set([it.fr]), ro = new Set([it.ro]);
   const cand = D.items.filter(x => x.id !== it.id && (S.srs[x.id] || (x.day || 1) <= dayN()))
-    .map(x => [x, (x.dom === it.dom ? 0 : 2) + Math.abs(toks(x.ro).length - k) * 1.5 + Math.abs(x.ro.length - it.ro.length) / 6 + (S.srs[x.id] ? 0 : 3) + Math.random() * 1.5])
+    .filter(x => !same(x, it)).map(x => [x, (x.dom === it.dom ? 0 : 2) + Math.abs(toks(x.ro).length - k) * 1.5 + Math.abs(x.ro.length - it.ro.length) / 6 + (S.srs[x.id] ? 0 : 3) + Math.random() * 1.5])
     .sort((a, b) => a[1] - b[1]);
   for (const [x] of cand) { if (out.length >= n) break; if (fr.has(x.fr) || ro.has(x.ro)) continue; fr.add(x.fr); ro.add(x.ro); out.push(x); }
   return out;
@@ -572,7 +594,7 @@ function vListen() {
 function drawListen() {
   if (ctx.i >= ctx.q.length) { markTask('ecoute'); return render(`<h1>Quiz d'écoute</h1><div class="card center"><div class="hero"><div class="stat"><div class="num">${ctx.ok} / ${ctx.q.length}</div><div class="small mut">bonnes réponses</div></div></div><p>${sessCard()}${nextUp()}</p></div>`, 'today'); }
   const it = byId[ctx.q[ctx.i]];
-  const opts = shuffle([it, ...shuffle(ctx.pool.filter(x => x.id !== it.id && x.fr !== it.fr)).slice(0, 3)]);
+  const opts = shuffle([it, ...shuffle(ctx.pool.filter(x => x.id !== it.id && !same(x, it))).slice(0, 3)]);
   ctx.ans = it.id; ctx.locked = false;
   render(`${back()}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.q.length * 100)}%"></i></div>
     <div class="flash" style="min-height:140px"><div class="mut small">Qu'est-ce que tu entends ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="play">▶ Réécouter</button><button data-act="slow">▶ Lent</button></div><div id="fb" aria-live="polite"></div></div>
@@ -602,7 +624,7 @@ function vSons() {
       <p class="small">1. Écoute en « Lent » deux fois, sans parler.<br>2. Dis-la par morceaux en partant de la fin : le dernier mot, puis les deux derniers, puis toute la phrase.<br>3. Enregistre-toi et compare à la voix.<br>4. « Tester ma prononciation » : le téléphone écrit ce qu'il a compris. S'il comprend un autre mot, c'est souvent le ton ou le souffle (p / ph, t / th, k / kh).</p></div>
     <a class="card" style="display:block;text-decoration:none;color:inherit;border-color:var(--acc)" href="#/tons"><b>Les cinq tons</b><div class="small mut">L'explication, ton score et l'entraînement par questions ›</div></a>
     <h2>Les sons qui posent problème</h2>
-    ${SONS.map(([t, txt, id]) => { const set = id && D.tones.sets.find(s => s.id === id); return `<div class="card"><b>${t}</b><p class="small">${txt}</p>${set ? set.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><span class="ro">${rz(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>`).join('') + `<p><a class="btn" style="width:100%" href="#/sons/${id}">Quiz : lequel entends-tu ?</a></p>` : ''}</div>`; }).join('')}`, 'tons');
+    ${SONS.map(([t, txt, id]) => { const set = id && D.tones.sets.find(s => s.id === id); return `<div class="card"><b>${t}</b><p class="small">${txt}</p>${set ? set.items.map(i => `<div class="entry"><button class="play" data-act="tplay" data-id="${esc(tfile(i.id))}" data-th="${esc(i.th)}" aria-label="Écouter">▶</button><div class="t"><span class="ro">${rz(i.ro)}</span><div class="small">${esc(i.fr)}</div></div></div>`).join('') + (set.items.filter(i => tvoices(i.id).length).length > 1 ? `<p><a class="btn" style="width:100%" href="#/sons/${id}">Quiz : lequel entends-tu ?</a></p>` : '') : ''}</div>`; }).join('')}`, 'tons');
 }
 
 /* ----- Tons ----- */
@@ -643,7 +665,7 @@ function drawTone() {
   const set = pool[k], it = set.items[Math.floor(Math.random() * set.items.length)];
   ctx.set = set; ctx.ans = it.id; ctx.it = it; ctx.file = tfile(it.id); ctx.locked = false;
   render(`${back(ctx.only ? '#/sons' : fromDay ? home() : '#/tons')}<div class="bar"><i style="width:${Math.round(ctx.i / ctx.n * 100)}%"></i></div>
-    <div class="flash" style="min-height:140px"><div class="mut small">Lequel entends-tu ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="tq">▶ Réécouter</button></div></div>
+    <div class="flash" style="min-height:140px"><div class="mut small">Lequel entends-tu ?</div><div class="row" style="justify-content:center"><button class="primary" data-act="tq">▶ Réécouter</button></div><div id="fb" aria-live="polite"></div></div>
     <div class="opts ${set.items.length > 3 ? 'two' : ''}">${set.items.map(o => `<button data-act="tpick" data-id="${esc(o.id)}"><b>${rz(o.ro)}</b><span class="small">${esc(o.fr)}</span><span class="small mut">${TONES[o.tone] || ''}</span></button>`).join('')}</div><div id="nx"></div>`, 'tons');
   play(ctx.file, it.th);
 }
@@ -669,7 +691,7 @@ function drawDial() {
       <a class="btn primary" style="width:100%" href="#/dial/${esc(d.id)}/go">${done ? 'Rejouer la scène guidée' : 'Commencer'} (environ ${Math.round(d.lines.length * .8)} min)</a></div>
     <h2>Le texte de la scène</h2>
     <div class="row"><button data-act="dall">▶ Tout écouter</button><button data-act="dhide">${ctx.hide ? 'Montrer mes répliques' : 'Cacher mes répliques'}</button></div>
-    <div class="card">${d.lines.map((l, i) => `<div class="line ${l.who === 'moi' ? 'me' : ''}"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="dplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow"><div class="small mut">${l.who === 'moi' ? 'Toi' : esc(l.who)}</div>
+    <div class="card">${d.lines.map((l, i) => `<div class="line ${l.who === 'moi' ? 'me' : ''}"><div class="row"><button class="play" data-act="dplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow"><div class="small mut">${l.who === 'moi' ? 'Toi' : esc(l.who)}</div>
       ${ctx.hide && l.who === 'moi' ? `<div class="fr">${esc(l.fr)}</div><div class="small mut">à toi : dis-le, puis écoute</div>` : `<div class="ro">${rz(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>`}</div></div></div>`).join('')}</div>
     ${recRow()}`, 'today');
 }
@@ -729,8 +751,8 @@ function drawD() {
 function dialAgain() { const st = ctx.steps[ctx.k]; ctx.err++; if (!st.redo) ctx.steps.splice(Math.min(ctx.steps.length - 1, ctx.k + 3), 0, { ...st, redo: true }); }
 function dialFinish() {
   const d = ctx.d; setDone('dial', d.id);
-  if (dayMeta().dialogue === d.id) markTask('dial');
-  const day = (D.meta.days.find(x => x.dialogue === d.id) || {}).n;
+  const here = fromDay || dayN(), day = dayMeta(here).dialogue === d.id ? here : (D.meta.days.find(x => x.dialogue === d.id) || {}).n;
+  if (day === here) markTask('dial');
   render(`<h1>Scène jouée</h1><div class="card center">${day ? `<div class="bigstars st">${starStr(stars(day))}</div><div class="small mut">Niveau ${day}</div>` : ''}
     <p>${ctx.err ? `${ctx.err} erreur${ctx.err > 1 ? 's' : ''}, reprise${ctx.err > 1 ? 's' : ''} en cours de route.` : 'Sans faute.'}</p>
     <p class="small mut">Pour aller plus loin : rejoue-la en cachant tes répliques, à voix haute, jusqu'à ne plus hésiter.</p>
@@ -749,10 +771,10 @@ function vHymne(mode = 'learn') {
     <h2>Le texte complet</h2>
     <div class="chips">${[['learn', 'Apprendre'], ['mask', 'Premières lettres'], ['blind', 'Par cœur']].map(([k, t]) => `<button class="chip ${mode === k ? 'on' : ''}" data-act="hmode" data-m="${k}">${t}</button>`).join('')}</div>
     ${H.intro ? `<div class="card small">${esc(H.intro)}</div>` : ''}
-    <div class="card">${H.lines.map((l, i) => `<div class="line"><div class="row"><button class="play" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%" data-act="hplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow">
+    <div class="card">${H.lines.map((l, i) => `<div class="line"><div class="row"><button class="play" data-act="hplay" data-i="${i}" aria-label="Écouter">▶</button><div class="grow">
         <div class="small mut">Vers ${i + 1}</div>
         ${mode === 'learn' ? `<div class="ro">${rz(l.ro)}</div><div class="small mut">${esc(l.th)}</div><div class="small">${esc(l.fr)}</div>${l.words ? `<div class="words">${l.words.map(w => `<span><b>${rz(w.ro)}</b>${esc(w.fr)}</span>`).join('')}</div>` : ''}`
-        : `<div class="ro" data-act="hreveal" data-i="${i}" data-ro="${esc(l.ro)}">${mode === 'mask' ? esc(mask(l.ro)) : '· · · · ·'}</div><div class="small mut">touche pour vérifier</div>`}
+        : `<div class="ro" role="button" tabindex="0" data-act="hreveal" data-i="${i}" data-ro="${esc(l.ro)}">${mode === 'mask' ? esc(mask(l.ro)) : '· · · · ·'}</div><div class="small mut">touche pour vérifier</div>`}
       </div></div></div>`).join('')}</div>
     <div class="row"><button data-act="hall">▶ Tout écouter (parlé, lent)</button></div>
     ${recRow()}
@@ -816,7 +838,8 @@ function drawH() {
     return play(l.id, l.th, 0.85);
   }
   if (st.t === 'sens') {
-    const others = shuffle([...new Set(H.flatMap(x => (x.words || []).map(w => w.fr)))].filter(f => f !== st.w.fr && !/^\(/.test(f))).slice(0, 3);
+    const mine = new Set(H.flatMap(x => (x.words || []).filter(w => w.ro === st.w.ro).map(w => w.fr)));
+    const others = shuffle([...new Set(H.flatMap(x => (x.words || []).map(w => w.fr)))].filter(f => !mine.has(f) && !/^\(/.test(f))).slice(0, 3);
     render(`${head}<div class="flash" style="min-height:150px"><div class="mut small">Vers ${st.i + 1} — que veut dire ce mot ?</div><div class="ro">${esc(st.w.ro)}</div><div class="small mut">${rz(l.ro)}</div></div>
       <div class="opts two">${shuffle([st.w.fr, ...others]).map(f => `<button data-act="hpick" data-ok="${f === st.w.fr ? 1 : 0}">${esc(f)}</button>`).join('')}</div><div id="nx"></div>`, 'hymne');
     return;
@@ -886,7 +909,7 @@ function vCarnet() {
   fromDay = 0;
   ctx = { mode: 'carnet', q: ctx.cq || '', dom: ctx.cdom || 'all' };
   render(`<h1>Carnet</h1>
-    <input type="search" id="q" placeholder="Chercher en français ou en thaï romanisé…" value="${esc(ctx.q)}" autocomplete="off" autocapitalize="off">
+    <input type="search" id="q" aria-label="Chercher dans le carnet" placeholder="Chercher en français ou en thaï romanisé…" value="${esc(ctx.q)}" autocomplete="off" autocapitalize="off">
     <div class="chips" id="chips"></div><div id="res"></div>`, 'carnet');
   drawCarnet();
   $('#q').addEventListener('input', e => { ctx.q = ctx.cq = e.target.value; drawCarnet(); });
@@ -918,16 +941,17 @@ function vPlus() {
   const L = learned().length, mature = learned().filter(i => S.srs[i.id].ivl >= 7).length;
   const days = workedDays();
   render(`<h1>Plus</h1>
-    <div class="hero"><div class="stat"><div class="num">${L}</div><div class="small mut">appris sur ${D.items.length}</div></div><div class="stat"><div class="num">${mature}</div><div class="small mut">bien ancrés</div></div><div class="stat"><div class="num">${days}</div><div class="small mut">jours travaillés</div></div></div>
+    <div class="hero"><div class="stat"><div class="num">${L}</div><div class="small mut">appris sur ${D.items.filter(i => (i.day || 1) <= PROG_DAYS).length}</div></div><div class="stat"><div class="num">${mature}</div><div class="small mut">bien ancrés</div></div><div class="stat"><div class="num">${days}</div><div class="small mut">jours travaillés</div></div></div>
     <div class="card"><div class="task"><a href="#/dial">Tous les dialogues</a><a class="go" href="#/dial">›</a></div><div class="task"><a href="#/culture">Fiches culture</a><a class="go" href="#/culture">›</a></div><div class="task"><a href="#/programme">Le programme des ${PROG_DAYS} jours</a><a class="go" href="#/programme">›</a></div><div class="task"><a href="#/ressources">Quoi regarder et écouter</a><a class="go" href="#/ressources">›</a></div><div class="task"><a href="#/test">Mes tests oraux</a><a class="go" href="#/test">›</a></div>${S.hymneOn ? '' : `<div class="task"><a href="#/hymne">L'hymne national</a><a class="go" href="#/hymne">›</a></div>`}</div>
     <div class="card"><div class="task"><span class="qi k-pass">${ICO('pass')}</span><a href="#/passeport">Passeport : rang, série, trophées</a><a class="go" href="#/passeport">›</a></div><div class="task"><span class="qi k-book">${ICO('repeat')}</span><a href="#/reglages">Réglages<span class="mut small">${S.genre === 'f' ? 'féminin' : 'masculin'} · ${S.cal ? 'intensif' : 'à mon rythme'}${S.hymneOn ? ' · hymne' : ''}</span></a><a class="go" href="#/reglages">›</a></div><div class="task"><span class="qi">${ICO('sun')}</span><a href="#/plan">Mes moments de la journée</a><a class="go" href="#/plan">›</a></div><div class="task"><span class="qi k-ear">${ICO('lotus')}</span><a href="#/apropos">À propos, données et vie privée</a><a class="go" href="#/apropos">›</a></div></div>
     ${accountCard()}
-    <h2>Hors ligne</h2>
-    <div class="card"><p class="small">Télécharge tout l'audio dans l'appareil pour utiliser l'app sans réseau.</p><button data-act="dl">Télécharger l'audio</button> <span id="dlst" class="small mut"></span></div>
+    <h2>Sur ton téléphone</h2>
+    <div class="card"><p class="small"><b>Installer l'app.</b> iPhone : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Android : menu du navigateur, puis « Installer l'application ».</p><p class="small"><b>Sans réseau.</b> Télécharge tout l'audio dans l'appareil pour t'entraîner dans l'avion ou le métro.</p><button data-act="dl">Télécharger l'audio</button> <span id="dlst" class="small mut"></span></div>
     <h2>Passer d'un appareil à l'autre</h2>
     <div class="card"><p class="small">Copie le code sur un appareil, colle-le sur l'autre : ta progression suit.</p>
       <div class="row"><button data-act="exp">Copier ma progression</button><button data-act="imp">Coller une progression</button></div>
-      <textarea id="code" placeholder="Le code apparaît ou se colle ici" style="margin-top:10px"></textarea></div>
+      <textarea id="code" aria-label="Code de progression" placeholder="Le code apparaît ou se colle ici" style="margin-top:10px"></textarea></div>
+    <p><button class="wide" data-act="share">Faire connaître l'app</button></p>
     <h2>Zone sensible</h2><div class="card"><button class="r0" data-act="reset">Tout remettre à zéro</button></div>`, 'plus');
 }
 function vProgramme() {
@@ -967,9 +991,9 @@ function vPlan() {
   const P = S.plan || {};
   render(`${back('#/plus')}<h1>Mes moments</h1>
     <div class="card"><p>On tient bien mieux un programme quand chaque séance est accrochée à un moment précis de la journée.</p><p class="small mut">Complète : « Juste après …, je fais ma séance. »</p></div>
-    <div class="card"><p><b>Matin — réviser</b></p><input type="text" id="p1" placeholder="ex. après mon café" value="${esc(P.matin || '')}">
-      <p><b>Midi — apprendre</b></p><input type="text" id="p2" placeholder="ex. après le déjeuner" value="${esc(P.midi || '')}">
-      <p><b>Soir — parler</b></p><input type="text" id="p3" placeholder="ex. après la douche, avant de dormir" value="${esc(P.soir || '')}"></div>
+    <div class="card"><p><b>Matin — réviser</b></p><input type="text" id="p1" aria-label="Mon moment du matin" placeholder="ex. après mon café" value="${esc(P.matin || '')}">
+      <p><b>Midi — apprendre</b></p><input type="text" id="p2" aria-label="Mon moment du midi" placeholder="ex. après le déjeuner" value="${esc(P.midi || '')}">
+      <p><b>Soir — parler</b></p><input type="text" id="p3" aria-label="Mon moment du soir" placeholder="ex. après la douche, avant de dormir" value="${esc(P.soir || '')}"></div>
     <p class="small mut">Les jours chargés, le minimum : les révisions du jour (10 minutes).</p>
     <button class="primary wide" data-act="plansave">Enregistrer</button>`, 'plus');
 }
@@ -982,7 +1006,7 @@ function vReglages() {
     <h2>Contenu</h2><label class="card check"><input type="checkbox" id="seth" ${S.hymneOn ? 'checked' : ''}><span><b>L'hymne national au programme</b><span class="mut small">Une séance guidée par jour, comptée dans chaque niveau.</span></span></label>
     <label class="card check"><input type="checkbox" id="setm" ${S.mute ? '' : 'checked'}><span><b>Sons du jeu</b><span class="mut small">Les petits sons de bonne et de mauvaise réponse.</span></span></label>`, 'plus');
   $('#setd').onchange = e => { S.depart = e.target.value || null; save(); };
-  $('#seth').onchange = e => { S.hymneOn = e.target.checked; save(); vReglages(); };
+  $('#seth').onchange = e => { S.hymneOn = e.target.checked; if (S.hymneOn) S.hymneFrom = dayN(); save(); vReglages(); };
   $('#setm').onchange = e => { S.mute = !e.target.checked; save(); if (!S.mute) sfx('ok'); };
 }
 function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<p class="small mut">La sauvegarde en ligne est facultative. Elle passe par textdb.online, un service tiers : seuls ton avancement et tes réglages y sont envoyés, sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
@@ -1044,21 +1068,27 @@ async function vBoucle() {
 }
 
 /* ---------- actions ---------- */
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
   // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
-  if (!['rec', 'trec', 'asr', 'mute', 'ob', 'obg', 'obr', 'obgo', 'setg', 'setr', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  if (!['rec', 'trec', 'asr', 'mute', 'ob', 'obg', 'obr', 'obgo', 'setg', 'setr', 'share', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
   const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
     if (user.length < 3 || pass.length < 4) { msg.textContent = 'Identifiant de 3 caractères et mot de passe de 4 caractères au moins.'; return; }
     b.disabled = true; msg.textContent = '…';
     const had = learned().length;
+    if (!S.start) {
+      const key = await accountKey(user, pass); let remote;
+      try { remote = upgrade(await cloudGet(key)); } catch (x) { msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
+      if (!remote || !remote.start) { msg.textContent = 'Aucune progression trouvée avec cet identifiant et ce mot de passe. Vérifie-les, ou reviens en arrière pour commencer.'; b.disabled = false; return; }
+      setAuth({ user, key }); S = remote; applyGenre(); migrate(); localStorage.setItem(KEY, JSON.stringify(S)); location.hash = '#/'; route(); return;
+    }
     setAuth({ user, key: await accountKey(user, pass) });
     const found = await syncNow();
     if (found === null) { setAuth(null); msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
-    if (!S.start) { location.hash = '#/'; route(); return; }
     vPlus();
     alertBox(found ? `Progression retrouvée : ${learned().length} mots et phrases.` : `Nouveau compte « ${user} » créé${had ? ' avec la progression de cet appareil' : ''}. Si tu avais déjà un compte, vérifie l'identifiant et le mot de passe.`);
     return;
@@ -1067,6 +1097,7 @@ document.addEventListener('click', async e => {
   if (a === 'syncnow') { await syncNow(); return vPlus(); }
   if (a === 'rec') return toggleRec(b);
   if (a === 'asr') return asr(b);
+  if (a === 'share') { const d = { title: 'Thaï 24', text: 'Apprendre le thaï à l\'oral, gratuitement : 24 niveaux, les tons à l\'oreille.', url: location.href.split('#')[0] }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); b.textContent = 'Lien copié ✓'; } } catch (x) { } return; }
   if (a === 'mute') { S.mute = !S.mute; save(); if (!S.mute) sfx('ok'); return vPlus(); }
   if (a === 'tagain') return vTonesGo(ctx.only);
   if (a === 'trec') return toggleTest(b);
@@ -1075,8 +1106,8 @@ document.addEventListener('click', async e => {
   if (a === 'obg') { ctx.ob.genre = b.dataset.g; return vWelcome(2); }
   if (a === 'obr') { ctx.ob.depart = $('#obd').value; ctx.ob.hymne = $('#obh').checked; ctx.ob.cal = b.dataset.c === '1'; return vWelcome(2); }
   if (a === 'obgo') {
-    const o = ctx.ob; S.start = today(); S.genre = o.genre || 'm'; S.cal = o.cal; S.depart = $('#obd').value || null; S.hymneOn = $('#obh').checked; S.cur = { n: 1, d: today() }; S.plan = S.plan || {};
-    save(); applyGenre(); location.hash = '#/new'; return;
+    const o = ctx.ob; S.start = today(); S.genre = o.genre || 'm'; S.cal = o.cal; S.depart = $('#obd').value || null; S.hymneOn = $('#obh').checked; S.hymneFrom = 1; S.cur = { n: 1, d: today() }; S.plan = S.plan || {};
+    save(); applyGenre(); if (location.hash === '#/new') route(); else location.hash = '#/new'; return;
   }
   if (a === 'setg') { S.genre = b.dataset.g; save(); applyGenre(); return vReglages(); }
   if (a === 'setr') { const c = b.dataset.c === '1'; if (c !== !!S.cal) { const n = dayN(); if (c) { const d = new Date(); d.setDate(d.getDate() - n + 1); S.start = dstr(d); } else S.cur = { n, d: today() }; S.cal = c; save(); } return vReglages(); }
@@ -1135,6 +1166,7 @@ document.addEventListener('click', async e => {
     ctx.locked = true; const ok = b.dataset.ok === '1', k0 = ctx.k;
     score(ok, 5);
     b.classList.add(ok ? 'good' : 'wrong'); const g = view.querySelector('[data-ok="1"]'); if (g) g.classList.add('good');
+    const fl = view.querySelector('.flash'); if (fl) fl.insertAdjacentHTML('beforeend', `<div class="verdict ${ok ? 'ok' : 'ko'}" role="status">${ok ? 'Juste ✓' : 'Raté'}</div>`);
     if (ctx.steps[ctx.k].t === 'lien') { const l = D.hymne.lines[ctx.steps[ctx.k].i + 1]; play(l.id, l.th, 0.85); }
     if (ok && ctx.steps[ctx.k].t === 'sens') { setTimeout(() => { if (ctx !== c0 || ctx.k !== k0) return; halt(); ctx.k++; drawH(); }, 700); return; }
     if (!ok) { if (ctx.steps[ctx.k].t === 'lien') hymnErr(); hymnAgain(); }
@@ -1177,8 +1209,8 @@ document.addEventListener('click', async e => {
     score(ok, 5);
     b.classList.add(ok ? 'good' : 'wrong');
     const good = view.querySelector(`[data-id="${CSS.escape(ctx.ans)}"]`); if (good) good.classList.add('good');
-    if (a === 'tpick') { S.tones.n++; if (ok) { S.tones.ok++; S.tones.miss[ctx.set.id] = Math.max(0, (S.tones.miss[ctx.set.id] || 0) - 1); } else S.tones.miss[ctx.set.id] = (S.tones.miss[ctx.set.id] || 0) + 1; save(); }
-    else { const x = byId[ctx.ans]; $('#fb').innerHTML = `<div class="ro">${rz(x.ro)}</div><div class="small">${esc(x.fr)}</div>`; if (!ok) grade(x.id, 0); }
+    if (a === 'tpick') { $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté — c\'était : ' + rz(ctx.it.ro)}</div>`; S.tones.n++; if (ok) { S.tones.ok++; S.tones.miss[ctx.set.id] = Math.max(0, (S.tones.miss[ctx.set.id] || 0) - 1); } else S.tones.miss[ctx.set.id] = (S.tones.miss[ctx.set.id] || 0) + 1; save(); }
+    else { const x = byId[ctx.ans]; $('#fb').innerHTML = `<div class="verdict ${ok ? 'ok' : 'ko'}">${ok ? 'Juste ✓' : 'Raté'}</div><div class="ro">${rz(x.ro)}</div><div class="small">${esc(x.fr)}</div>`; if (!ok) grade(x.id, 0); }
     // juste : on enchaîne ; faux : on écoute la différence, puis on passe quand on veut
     if (ok) { const i0 = ctx.i; setTimeout(() => { if (ctx !== c0 || ctx.i !== i0) return; halt(); ctx.i++; a === 'pick' ? drawListen() : drawTone(); }, 800); return; }
     $('#nx').innerHTML = `<p class="center small mut">${a === 'tpick' ? 'Écoute la différence : le bon, puis ton choix. Touche un mot pour le réentendre.' : 'Réécoute, puis continue.'}</p><button class="primary wide" data-act="qgo">Suivant</button>`;
@@ -1200,10 +1232,16 @@ document.addEventListener('click', async e => {
   if (a === 'cdom') { ctx.dom = ctx.cdom = b.dataset.d; return drawCarnet(); }
   if (a === 'exp') { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#code').value = c; try { await navigator.clipboard.writeText(c); b.textContent = 'Copié ✓'; } catch (x) { $('#code').select(); } return; }
   if (a === 'imp') {
-    try { const s = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!s.srs) throw 0; if ((s.updated || 0) < (S.updated || 0) && !confirm('Ce code est plus ancien que la progression de cet appareil. Remplacer quand même ?')) return; S = s; save(); b.textContent = 'Importé ✓'; }
+    try { const s = upgrade(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))))); if (!s) throw 0; if ((s.updated || 0) < (S.updated || 0) && !confirm('Ce code est plus ancien que la progression de cet appareil. Remplacer quand même ?')) return; S = s; applyGenre(); migrate(); save(); b.textContent = 'Importé ✓'; }
     catch (x) { alertBox('Code invalide : colle le code complet copié depuis l\'autre appareil.'); } return;
   }
-  if (a === 'reset') { if (confirm('Effacer toute ta progression sur cet appareil ?')) { localStorage.removeItem(KEY); S = load(); route(); } return; }
+  if (a === 'reset') {
+    if (!confirm(A ? 'Effacer toute ta progression, sur cet appareil et dans la sauvegarde en ligne ?' : 'Effacer toute ta progression et tes enregistrements sur cet appareil ?')) return;
+    clearTimeout(pushTimer);
+    if (A) { try { await cloudPut(A.key, {}); } catch (x) { } setAuth(null); }
+    try { const db = await idb(); db.transaction('tests', 'readwrite').objectStore('tests').clear(); } catch (x) { }
+    localStorage.removeItem(KEY); S = load(); applyGenre(); location.hash = '#/'; route(); return;
+  }
   if (a === 'dl') {
     const ids = [...D.items.map(i => afile(i.id)), ...D.tones.sets.flatMap(s => s.items.flatMap(i => [i.id, i.id + '.f'])), ...D.dialogues.flatMap(d => d.lines.map(l => afile(l.id))), ...D.hymne.lines.map(l => l.id)];
     const st = $('#dlst'); let n = 0, ko = 0; b.disabled = true;
