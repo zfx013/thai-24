@@ -283,3 +283,7 @@ audio{width:100%}
 #fb .ro{font:700 1.8rem/1.3 var(--rom)}
 .card>.chang{flex-direction:column;text-align:center;gap:6px}.card>.chang .el{width:124px;height:124px}
 .result span{display:block;line-height:1.3;margin-top:2px}
+
+.cover.bare{height:clamp(150px,44vw,260px);margin:0 0 6px}
+:root[data-theme=clair] .cover.bare,:root[data-theme=clair] img.stamp:not(.card.pic *){background:#000;border-radius:16px;mix-blend-mode:normal}
+:root[data-theme=clair] img.stamp:not(.card.pic *){border-radius:50%}

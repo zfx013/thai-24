@@ -241,6 +241,7 @@ function applyGenre() {
 }
 const pol = () => S.genre === 'f' ? 'khâ' : 'khráp';
 const dialDone = n => { const id = dayMeta(n).dialogue; if (!id) return false; return D.meta.days.find(x => x.dialogue === id).n === n ? isDone('dial', id) : !!LV(n).dial; };
+const lvOf = (k, id) => (D.meta.days.find(x => x[k] === id) || {}).n;   // niveau auquel appartient un dialogue ou une fiche
 const dayMeta = (n = dayN()) => D.meta.days.find(d => d.n === n) || { n, titre: `Jour ${n}` };
 
 /* ---------- audio ----------
@@ -393,7 +394,7 @@ function vToday() {
   const blocks = [[`${ICO('sun')} Matin — réviser`, P.matin], [`${ICO('bowl')} Midi — apprendre`, P.midi], [`${ICO('moon')} Soir — parler`, P.soir]];
   render(`
     ${chang(msg[0], msg[1])}
-    <div class="card pic today">${pic(lico(n), 'cover')}<div class="in"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><div class="kick">${left > 0 ? `Niveau ${n} sur ${PROG_DAYS} · départ J-${left}` : `Niveau ${n} sur ${PROG_DAYS}`}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
+    <div class="card pic today">${pic(todo.length ? lico(n) : 'scene-repos', 'cover')}<div class="in"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><div class="kick">${left > 0 ? `Niveau ${n} sur ${PROG_DAYS} · départ J-${left}` : `Niveau ${n} sur ${PROG_DAYS}`}</div><div class="tt">${esc(m.titre || '')}</div><div class="st">${starStr(stars(n))}</div></div>${ring(p)}</div>
       ${m.focus ? `<p class="small mut">${esc(m.focus)}</p>` : ''}
       ${nextQ ? `<a class="btn primary" style="width:100%;margin-top:8px" href="${nextQ[3]}">▶ ${todo.length === Q.length ? 'Commencer' : 'Continuer'} : ${nextQ[2]}</a>` : `<a class="btn primary" style="width:100%;margin-top:8px" href="#/parcours">Voir le parcours</a>`}</div></div>
     ${late.length ? `<div class="card"><h2 style="margin-top:0">${ICO('hour')} À rattraper</h2>${late.slice(0, 3).map(d => quest(eico(d.n), `Niveau ${d.n} · ${pct(d.n)} %`, dayParts(d.n).filter(x => !x.done).map(x => x.short).join(', '), `#/jour/${d.n}`, false)).join('')}</div>` : ''}
@@ -470,7 +471,7 @@ function vParcours() {
     return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(eico(d.n))}</span><span class="n">${open ? d.n : ICO('lock')}</span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
   });
   const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
-  render(`<div class="trip">${pic('scene-vol', 'cover')}<div class="in"><b>En route pour Bangkok</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>
+  render(`<div class="trip">${pic(prog >= 100 ? 'scene-fin' : 'scene-vol', 'cover')}<div class="in"><b>${prog >= 100 ? 'Voyage terminé' : 'En route pour Bangkok'}</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>
     <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${days.length * 3}</div></div><div class="stat"><div class="num">${days.filter(d => pct(d.n) >= 100).length}</div><div class="small mut">niveaux à 100 %</div></div><div class="stat"><div class="num">${cur}</div><div class="small mut">niveau du jour</div></div></div>
     <p class="small mut">Touche un niveau pour le jouer, le finir ou le refaire. ${S.cal ? 'Un niveau à 100 % ouvre le suivant un jour plus tôt.' : 'Le niveau suivant s\'ouvre le lendemain du jour où tu as appris tous les mots ; tout de suite si tu finis le niveau à 100 %.'}</p>
     <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
@@ -494,7 +495,7 @@ function vJour(n) {
    Juste du premier coup = la carte monte d'un cran ; faux = elle repart de zéro et revient dans la séance. */
 function vRev() {
   const q = dueItems().map(i => i.id);
-  if (!q.length) { if (learned().length) markTask('rev'); return render(`${back()}<h1>Révisions</h1><div class="card center"><p>Rien à réviser pour l'instant. ${learned().length ? 'Tu es à jour.' : 'Commence par les nouveaux mots.'}</p><a class="btn primary" href="#/new">Nouveaux mots</a></div>`, 'today'); }
+  if (!q.length) { if (learned().length) markTask('rev'); return render(`${back()}<h1>Révisions</h1><div class="card pic center">${pic('scene-repos', 'cover')}<div class="in"><p>Rien à réviser pour l'instant. ${learned().length ? 'Tu es à jour.' : 'Commence par les nouveaux mots.'}</p><a class="btn primary" href="#/new">Nouveaux mots</a></div></div>`, 'today'); }
   startSess();
   ctx = { mode: 'rev', q, total: q.length, done: 0, miss: 0 };
   drawFlash();
@@ -638,7 +639,7 @@ const TONES = { m: 'moyen', l: 'bas', f: 'descendant', h: 'haut', r: 'montant' }
 function vTones() {
   fromDay = 0;
   const t = S.tones, pct = t.n ? Math.round(t.ok / t.n * 100) : 0;
-  render(`${back('#/sons')}<h1>Les tons</h1>
+  render(`${back('#/sons')}${pic('scene-tons', 'cover bare')}<h1>Les tons</h1>
     <div class="card"><p>Le thaï a cinq tons. Un même son avec un autre ton est un autre mot. L'oreille s'entraîne : on te fait écouter, tu choisis.</p>
       <table class="tones">
         <tr class="t-m"><td><b>a</b></td><td><svg class="contour" viewBox="0 0 44 22"><path d="M3 11h38"/></svg></td><td>moyen</td><td class="mut">voix posée, plate</td></tr>
@@ -688,7 +689,7 @@ function vDial(id, go) {
 }
 function drawDial() {
   const d = ctx.d, done = isDone('dial', d.id);
-  render(`${back()}<h1>${esc(d.titre)}</h1><p class="mut small">${esc(d.contexte || '')}</p>
+render(`${back()}${lvOf('dialogue', d.id) ? pic(lico(lvOf('dialogue', d.id)), 'cover bare') : ''}<h1>${esc(d.titre)}</h1><p class="mut small">${esc(d.contexte || '')}</p>
     <div class="card"><b>Scène guidée</b> ${done ? '<span class="tag" style="color:var(--ok);border-color:var(--ok)">faite ✓</span>' : ''}
       <p class="small">On travaille la scène réplique par réplique : comprendre ce qu'on te dit, apprendre tes réponses mot à mot, puis jouer la scène. L'app corrige.</p>
       <a class="btn primary" style="width:100%" href="#/dial/${esc(d.id)}/go">${done ? 'Rejouer la scène guidée' : 'Commencer'} (environ ${Math.round(d.lines.length * .8)} min)</a></div>
@@ -769,7 +770,7 @@ function vHymne(mode = 'learn') {
   if (!H.lines.length) return render(`<h1>L'hymne national</h1><p>Contenu en préparation.</p>`, 'hymne');
   ctx = { mode: 'hymne', hm: mode, open: {} };
   const mask = ro => ro.split(' ').map(w => w[0] + '·'.repeat(Math.max(0, w.length - 1))).join(' ');
-  render(`<h1>Phleng Châat Thai</h1>
+  render(`${pic('scene-hymne', 'cover bare')}<h1>Phleng Châat Thai</h1>
     ${hymnCard()}
     <h2>Le texte complet</h2>
     <div class="chips">${[['learn', 'Apprendre'], ['mask', 'Premières lettres'], ['blind', 'Par cœur']].map(([k, t]) => `<button class="chip ${mode === k ? 'on' : ''}" data-act="hmode" data-m="${k}">${t}</button>`).join('')}</div>
@@ -935,7 +936,7 @@ function drawCarnet() {
 function vCulture(id) {
   if (!id) return render(`${back('#/plus')}<h1>Culture</h1>${D.culture.map(c => `<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/culture/${esc(c.id)}"><b>${esc(c.titre)}</b></a>`).join('') || '<p>Contenu en préparation.</p>'}`, 'plus');
   const c = D.culture.find(x => x.id === id); if (!c) return vCulture();
-  render(`${back()}<h1>${esc(c.titre)}</h1><div class="card">${c.texte.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div><p><button class="primary wide" data-act="cdone" data-id="${esc(c.id)}">${isDone('cult', c.id) ? 'Déjà lue ✓ — retour' : "C'est lu"}</button></p>`, 'today');
+  render(`${back()}${lvOf('culture', c.id) ? pic(eico(lvOf('culture', c.id)), 'stamp') : ''}<h1 class="center">${esc(c.titre)}</h1><div class="card">${c.texte.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div><p><button class="primary wide" data-act="cdone" data-id="${esc(c.id)}">${isDone('cult', c.id) ? 'Déjà lue ✓ — retour' : "C'est lu"}</button></p>`, 'today');
 }
 
 /* ----- Plus ----- */
