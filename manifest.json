@@ -4,8 +4,8 @@
   "description": "Apprendre le thaï à l'oral en 24 jours",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6ecd6",
-  "theme_color": "#1b2a49",
+  "background_color": "#0f1217",
+  "theme_color": "#0f1217",
   "lang": "fr",
   "icons": [
     {

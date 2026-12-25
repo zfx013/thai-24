@@ -1,10 +1,10 @@
 /* Hors ligne : l'app et les données passent par le réseau d'abord (pour recevoir les mises à jour),
    l'audio par le cache d'abord. */
-const SHELL = 'thai24-shell-v15', AUDIO = 'thai24-audio-v3', STATIC = 'thai24-static-v1';
+const SHELL = 'thai24-shell-v16', AUDIO = 'thai24-audio-v3', STATIC = 'thai24-static-v2';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json',
   'data/items.json', 'data/meta.json', 'data/tones.json', 'data/tones-voix.json', 'data/gloses.json', 'data/feminin.json', 'data/dialogues.json', 'data/hymne.json', 'data/culture.json'];
 
-const ASSETS = ['fonts/Andika-Bold.woff2', 'fonts/Andika-Regular.woff2', 'fonts/Chonburi-Regular.woff2', 'fonts/Mitr-Medium.woff2', 'fonts/Mitr-Regular.woff2', 'fonts/Mitr-SemiBold.woff2', 'img/chang-bravo.webp', 'img/chang-courage.webp', 'img/chang-salut.webp', 'img/niveau-01.webp', 'img/niveau-02.webp', 'img/niveau-03.webp', 'img/niveau-04.webp', 'img/niveau-05.webp', 'img/niveau-06.webp', 'img/niveau-07.webp', 'img/niveau-08.webp', 'img/niveau-09.webp', 'img/niveau-10.webp', 'img/niveau-11.webp', 'img/niveau-12.webp', 'img/niveau-13.webp', 'img/niveau-14.webp', 'img/niveau-15.webp', 'img/niveau-16.webp', 'img/niveau-17.webp', 'img/niveau-18.webp', 'img/niveau-19.webp', 'img/niveau-20.webp', 'img/niveau-21.webp', 'img/niveau-22.webp', 'img/niveau-23.webp', 'img/niveau-24.webp', 'img/scene-bangkok.webp', 'img/scene-vol.webp'];
+const ASSETS = ['fonts/Andika-Bold.woff2', 'fonts/Andika-Regular.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([caches.open(SHELL).then(c => Promise.allSettled(FILES.map(f => c.add(f)))), caches.open(STATIC).then(c => Promise.allSettled(ASSETS.map(async f => (await c.match(f)) || c.add(f))))]).then(() => self.skipWaiting()));
 });

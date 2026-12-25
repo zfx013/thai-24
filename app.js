@@ -15,7 +15,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 /* pictogrammes (dessinés dans index.html), illustrations, romanisation colorée selon le ton */
 const ICO = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const pic = (n, cls = '') => `<img class="${cls}" src="img/${n}.webp" alt="" decoding="async">`;
+const pic = () => '';   // plus d'illustrations : l'interface reste sobre et lisible
+const THEME = 'thai24.theme';
+const setTheme = () => { const t = localStorage.getItem(THEME) === 'clair' ? 'clair' : 'sombre'; document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'clair' ? '#f7f7f5' : '#0f1217'; return t; };
+setTheme();
 const lico = n => 'niveau-' + String(n).padStart(2, '0');
 const tcls = x => { const n = x.normalize('NFD'); return n.includes('\u0302') ? 'f' : n.includes('\u030c') ? 'r' : n.includes('\u0300') ? 'l' : n.includes('\u0301') ? 'h' : 'm'; };
 const LEGEND = `<div class="legend"><span class="t-m">moyen</span><span class="t-l">bas</span><span class="t-f">descendant</span><span class="t-h">haut</span><span class="t-r">montant</span></div>`;
@@ -190,7 +193,7 @@ function sessCard() {
 function party(html, confetti, sound) {
   document.querySelectorAll('.party').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'party';
-  const cols = ['#f5a623', '#0f7c7a', '#e5432d', '#f28ba8', '#fffaf0'];
+  const cols = ['#f6b93b', '#3ecf8e', '#ff7a6b', '#5cc8ff', '#c792ff'];
   o.innerHTML = `${confetti ? Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('') : ''}<div class="box">${html}</div>`;
   o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), confetti ? 3400 : 2100);
   if (sound) sfx(sound);
@@ -365,7 +368,7 @@ const home = () => fromDay ? '#/jour/' + fromDay : '#/';
 const back = h => `<a class="back" href="${h || home()}">‹ Retour</a>`;
 
 /* ----- Aujourd'hui ----- */
-const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}">${/^(niveau|chang)/.test(ico) ? `<span class="qi">${pic(ico)}</span>` : `<span class="qi k-${ico}">${ICO(ico)}</span>`}<a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
+const quest = (ico, label, extra, href, done, go) => `<div class="task ${done ? 'ok' : ''}">${/^niveau/.test(ico) ? `<span class="qi num">${+ico.slice(7)}</span>` : `<span class="qi k-${ico}">${ICO(ico)}</span>`}<a href="${href}">${label}${extra ? ` <span class="mut small">${esc(extra)}</span>` : ''}</a>${done ? `<a class="go" href="${href}" style="color:var(--mut);font-size:.75rem">${go || ''}</a><span class="chk">✓</span>` : `<a class="go" href="${href}">›</a>`}</div>`;
 function vToday() {
   fromDay = 0;
   const n = dayN(), m = dayMeta(), L0 = logDay(), left = daysLeft();
@@ -450,7 +453,7 @@ function vPasseport() {
     <h2>Ce que tu sais dire</h2><div class="card">${Object.entries(D.meta.domains).map(([k, t]) => { const all = D.items.filter(i => i.dom === k && (i.day || 1) <= PROG_DAYS), got = all.filter(i => S.srs[i.id]).length; return all.length ? `<div class="dom"><span>${esc(t)}</span><span class="bar"><i style="width:${Math.round(100 * got / all.length)}%"></i></span><b>${got}</b><span class="mut">/ ${all.length}</span></div>` : ''; }).join('')}</div>
     <h2>Trophées · ${BADGES().filter(b => b[3]()).length} sur ${BADGES().length}</h2>
     <div class="badges">${BADGES().map(b => `<div class="badge ${b[3]() ? 'on' : 'off'}"><span class="bi">${ICO(b[0])}</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>
-    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi">${pic(x[1])}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
+    <h2>Rangs</h2><div class="card">${RANKS.map((x, i) => `<div class="task rk ${i <= r.k ? 'on' : 'off'}"><span class="qi num">${i + 1}</span><a>${x[2]} <span class="mut small">${x[0].toLocaleString('fr-FR')} XP</span></a><span class="chk">${i <= r.k ? '✓' : ''}</span></div>`).join('')}</div>
     <p class="small mut">${full} niveau${full > 1 ? 'x' : ''} à 100 % · ${D.meta.days.reduce((a, d) => a + stars(d.n), 0)} étoiles sur ${D.meta.days.length * 3}</p>`, 'plus');
 }
 const starStr = k => `<span role="img" aria-label="${k} étoile${k > 1 ? 's' : ''} sur 3">${'★'.repeat(k)}<i>${'★'.repeat(3 - k)}</i></span>`;
@@ -464,13 +467,13 @@ function vParcours() {
   const nodes = days.map(d => {
     const st = stars(d.n), open = unlocked(d.n), p = open ? pct(d.n) : 0; total += st;
     const cls = !open ? 'lock' : p >= 100 ? 'full' : d.n < cur ? 'late' : d.n === cur ? 'cur' : '';
-    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(lico(d.n))}<span class="n">${open ? d.n : ICO('lock')}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
+    return `<a class="lvl ${cls}" style="--cx:${CX[(d.n - 1) % 4]}" ${open ? `href="#/jour/${d.n}"` : ''} id="lv${d.n}">${cls === 'cur' ? '<span class="gob">GO !</span>' : ''}<span class="ringd" style="--p:${p}"><span class="disc">${pic(lico(d.n))}<span class="n">${d.n}</span></span></span><span class="inf"><span class="ln">Niveau ${d.n}${TEST_DAYS.includes(d.n) ? ' · test oral' : ''}</span><span class="lt">${esc(d.titre || '')}</span><span class="st">${starStr(st)}${open ? `<em>${p} %</em>` : ''}${cls === 'late' ? '<em class="todo">à finir</em>' : ''}</span></span></a>`;
   });
   const prog = Math.round(days.reduce((a, d) => a + pct(d.n), 0) / days.length);
   render(`<div class="trip">${pic('scene-vol', 'cover')}<div class="in"><b>En route pour Bangkok</b><span class="small">${daysLeft() == null ? `Niveau ${cur} sur ${PROG_DAYS}` : daysLeft() > 0 ? `Décollage dans ${daysLeft()} jour${daysLeft() > 1 ? 's' : ''}` : 'Tu y es !'} · ${prog} % du voyage</span><div class="tbar"><i style="width:${Math.max(3, prog)}%"></i></div></div></div>
     <div class="hero"><div class="stat"><div class="num">${total}</div><div class="small mut">étoiles sur ${days.length * 3}</div></div><div class="stat"><div class="num">${days.filter(d => pct(d.n) >= 100).length}</div><div class="small mut">niveaux à 100 %</div></div><div class="stat"><div class="num">${cur}</div><div class="small mut">niveau du jour</div></div></div>
     <p class="small mut">Touche un niveau pour le jouer, le finir ou le refaire. ${S.cal ? 'Un niveau à 100 % ouvre le suivant un jour plus tôt.' : 'Le niveau suivant s\'ouvre le lendemain du jour où tu as appris tous les mots ; tout de suite si tu finis le niveau à 100 %.'}</p>
-    <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="#1b2a4940" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="#e5432d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
+    <div class="path"><svg viewBox="0 0 100 ${days.length * ROW}" height="${days.length * ROW}" preserveAspectRatio="none"><path d="${curve(days.length)}" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/><path d="${curve(reached)}" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div>`, 'parcours');
   const el = $('#lv' + cur); if (el) el.scrollIntoView({ block: 'center' });
 }
 function vJour(n) {
@@ -1000,6 +1003,7 @@ function vPlan() {
 /* réglages du programme */
 function vReglages() {
   render(`${back('#/plus')}<h1>Réglages</h1>
+    <h2>Apparence</h2><div class="opts two"><button class="${setTheme() === 'sombre' ? 'sel' : ''}" data-act="theme" data-t="sombre"><b style="font-family:var(--ui)">Sombre</b></button><button class="${setTheme() === 'clair' ? 'sel' : ''}" data-act="theme" data-t="clair"><b style="font-family:var(--ui)">Clair</b></button></div>
     <h2>Qui parle</h2><div class="opts two"><button class="${S.genre !== 'f' ? 'sel' : ''}" data-act="setg" data-g="m"><b>${rz('khráp · phǒm')}</b><span>masculin</span></button><button class="${S.genre === 'f' ? 'sel' : ''}" data-act="setg" data-g="f"><b>${rz('khâ · chǎn')}</b><span>féminin</span></button></div>
     <h2>Rythme</h2><div class="opts"><button class="${!S.cal ? 'sel' : ''}" data-act="setr" data-c="0"><b style="font-family:var(--ui)">À mon rythme</b><span>Le niveau suivant s'ouvre quand les mots du niveau en cours sont appris.</span></button><button class="${S.cal ? 'sel' : ''}" data-act="setr" data-c="1"><b style="font-family:var(--ui)">Intensif</b><span>Un nouveau niveau chaque jour.</span></button></div>
     <h2>Départ</h2><div class="card"><label for="setd" class="small mut">Date de ton départ en Thaïlande (facultatif)</label><input type="date" id="setd" value="${esc(S.depart || '')}"></div>
@@ -1021,7 +1025,7 @@ function vApropos() {
     <h2>Les voix et le contenu</h2><div class="card small" style="border-style:solid;box-shadow:var(--sh)">
       <p>Les voix sont des voix de synthèse. Le ton des mots des exercices de tons a été contrôlé par mesure acoustique ; les phrases ont été vérifiées par transcription automatique.</p>
       <p><b>Le contenu n'a pas encore été relu en entier par une personne dont le thaï est la langue maternelle.</b> Si quelque chose sonne faux, crois d'abord ce que tu entends en Thaïlande, et signale-le.</p>
-      <p>Les illustrations ont été réalisées pour l'app. Polices : Chonburi, Mitr et Andika (licence libre OFL).</p></div>
+      <p>Police de la romanisation : Andika (licence libre OFL).</p></div>
     <p><a class="btn" style="width:100%" target="_blank" rel="noopener" href="https://github.com/zfx013/thai-24/issues">Signaler une erreur ↗</a></p>`, 'plus');
 }
 
@@ -1073,7 +1077,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, it = ctx.q && byId[ctx.q[0]] || ctx.batch && byId[ctx.batch[ctx.i]];
   // tout geste qui lance un son ou change de carte coupe d'abord ce qui joue (et un enregistrement en cours)
-  if (!['rec', 'trec', 'asr', 'mute', 'ob', 'obg', 'obr', 'obgo', 'setg', 'setr', 'share', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
+  if (!['rec', 'trec', 'asr', 'mute', 'ob', 'obg', 'obr', 'obgo', 'setg', 'setr', 'share', 'theme', 'hrate', 'hreveal', 'bw', 'bdel', 'bclear', 'cdom', 'exp', 'imp', 'dl', 'login', 'logout', 'syncnow', 'plansave', 'reset'].includes(a)) halt();
   const s = scene, c0 = ctx;
   if (a === 'login') {
     const user = $('#aem').value.trim(), pass = $('#apw').value, msg = $('#amsg');
@@ -1109,6 +1113,7 @@ document.addEventListener('click', async e => {
     const o = ctx.ob; S.start = today(); S.genre = o.genre || 'm'; S.cal = o.cal; S.depart = $('#obd').value || null; S.hymneOn = $('#obh').checked; S.hymneFrom = 1; S.cur = { n: 1, d: today() }; S.plan = S.plan || {};
     save(); applyGenre(); if (location.hash === '#/new') route(); else location.hash = '#/new'; return;
   }
+  if (a === 'theme') { localStorage.setItem(THEME, b.dataset.t); setTheme(); return vReglages(); }
   if (a === 'setg') { S.genre = b.dataset.g; save(); applyGenre(); return vReglages(); }
   if (a === 'setr') { const c = b.dataset.c === '1'; if (c !== !!S.cal) { const n = dayN(); if (c) { const d = new Date(); d.setDate(d.getDate() - n + 1); S.start = dstr(d); } else S.cur = { n, d: today() }; S.cal = c; save(); } return vReglages(); }
   if (a === 'myplay') return recUrl && playSrc(recUrl);
