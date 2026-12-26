@@ -103,6 +103,13 @@ async function cloudGet(key) {
   const t = (await r.text()).trim(); if (!t) return null;
   try { const d = JSON.parse(t); return d && d.srs ? d : null; } catch (e) { return null; }
 }
+async function cloudAlive() {
+  try {
+    const k = 't24ping' + Math.random().toString(36).slice(2, 12), v = String(Date.now());
+    await fetch(STORE + '/update', { method: 'POST', body: new URLSearchParams({ key: k, value: v }) });
+    return (await (await fetch(`${STORE}/${k}?t=${v}`, { cache: 'no-store' })).text()).trim() === v;
+  } catch (e) { return false; }
+}
 async function cloudPut(key, data) {
   const r = await fetch(STORE + '/update', { method: 'POST', body: new URLSearchParams({ key, value: JSON.stringify(data) }) });
   const j = await r.json().catch(() => ({}));
@@ -124,6 +131,7 @@ async function syncNow() {
     const remote = upgrade(await cloudGet(A.key)); found = !!remote;
     if (remote) { const g = S.genre; S = merge(S, remote); migrate(); if (S.genre !== g) applyGenre(); localStorage.setItem(KEY, JSON.stringify(S)); }
     await cloudPut(A.key, S);
+    const back = await cloudGet(A.key); if (!back || back.updated !== S.updated) { syncState = 'le service de sauvegarde en ligne est en panne : ta progression reste dans cet appareil'; const e2 = $('#syncst'); if (e2) e2.textContent = syncState; return null; }
     syncState = 'sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   } catch (e) { syncState = navigator.onLine ? 'sauvegarde impossible pour le moment' : 'hors ligne, sera envoyé plus tard'; found = null; }
   const el = $('#syncst'); if (el) el.textContent = syncState;
@@ -1014,7 +1022,7 @@ function vReglages() {
   $('#seth').onchange = e => { S.hymneOn = e.target.checked; if (S.hymneOn) S.hymneFrom = dayN(); save(); vReglages(); };
   $('#setm').onchange = e => { S.mute = !e.target.checked; save(); if (!S.mute) sfx('ok'); };
 }
-function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<p class="small mut">La sauvegarde en ligne est facultative. Elle passe par textdb.online, un service tiers : seuls ton avancement et tes réglages y sont envoyés, sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
+function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<h2>Avec un code, sans service en ligne</h2><div class="card"><p class="small">Sur l'appareil où se trouve ta progression : « Plus », puis « Copier ma progression ». Envoie-toi le code (message, note, mail) et colle-le ici.</p><textarea id="code" aria-label="Code de progression" placeholder="Colle le code ici"></textarea><p style="margin-bottom:0"><button class="primary wide" data-act="imp">Retrouver ma progression avec ce code</button></p></div><p class="small mut">La sauvegarde en ligne est facultative. Elle passe par textdb.online, un service tiers : seuls ton avancement et tes réglages y sont envoyés, sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
 function vApropos() {
   render(`${back('#/plus')}<h1>À propos</h1>
     <div class="card"><p><b>Thaï 24</b> est une application gratuite, sans publicité et sans traceur, pour apprendre le thaï parlé quand on parle français.</p><p class="small">Romanisation : système Paiboon+, toujours le même, avec les tons et la longueur des voyelles. Thaï de Bangkok, registre courant, quelques mots d'isan et d'argot signalés comme tels.</p></div>
@@ -1088,12 +1096,12 @@ document.addEventListener('click', async e => {
     if (!S.start) {
       const key = await accountKey(user, pass); let remote;
       try { remote = upgrade(await cloudGet(key)); } catch (x) { msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
-      if (!remote || !remote.start) { msg.textContent = 'Aucune progression trouvée avec cet identifiant et ce mot de passe. Vérifie-les, ou reviens en arrière pour commencer.'; b.disabled = false; return; }
+      if (!remote || !remote.start) { msg.textContent = (await cloudAlive()) ? 'Aucune progression trouvée avec cet identifiant et ce mot de passe. Vérifie-les, ou reviens en arrière pour commencer.' : 'Le service de sauvegarde en ligne est en panne : il ne rend plus les progressions. Utilise le code ci-dessous pour passer ta progression d\'un appareil à l\'autre.'; b.disabled = false; return; }
       setAuth({ user, key }); S = remote; applyGenre(); migrate(); localStorage.setItem(KEY, JSON.stringify(S)); location.hash = '#/'; route(); return;
     }
     setAuth({ user, key: await accountKey(user, pass) });
     const found = await syncNow();
-    if (found === null) { setAuth(null); msg.textContent = 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
+    if (found === null) { setAuth(null); msg.textContent = navigator.onLine ? 'Le service de sauvegarde en ligne ne répond pas correctement pour le moment. Ta progression reste dans cet appareil ; pour changer d\'appareil, utilise « Copier ma progression ».' : 'Connexion impossible. Vérifie le réseau et réessaie.'; b.disabled = false; return; }
     vPlus();
     alertBox(found ? `Progression retrouvée : ${learned().length} mots et phrases.` : `Nouveau compte « ${user} » créé${had ? ' avec la progression de cet appareil' : ''}. Si tu avais déjà un compte, vérifie l'identifiant et le mot de passe.`);
     return;
@@ -1238,7 +1246,7 @@ document.addEventListener('click', async e => {
   if (a === 'cdom') { ctx.dom = ctx.cdom = b.dataset.d; return drawCarnet(); }
   if (a === 'exp') { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#code').value = c; try { await navigator.clipboard.writeText(c); b.textContent = 'Copié ✓'; } catch (x) { $('#code').select(); } return; }
   if (a === 'imp') {
-    try { const s = upgrade(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))))); if (!s) throw 0; if ((s.updated || 0) < (S.updated || 0) && !confirm('Ce code est plus ancien que la progression de cet appareil. Remplacer quand même ?')) return; S = s; applyGenre(); migrate(); save(); b.textContent = 'Importé ✓'; }
+    try { const s = upgrade(JSON.parse(decodeURIComponent(escape(atob($('#code').value.replace(/\s+/g, '')))))); if (!s) throw 0; if ((s.updated || 0) < (S.updated || 0) && !confirm('Ce code est plus ancien que la progression de cet appareil. Remplacer quand même ?')) return; const fresh = !S.start; S = s; applyGenre(); migrate(); save(); b.textContent = 'Importé ✓'; if (fresh) { location.hash = '#/'; route(); } }
     catch (x) { alertBox('Code invalide : colle le code complet copié depuis l\'autre appareil.'); } return;
   }
   if (a === 'reset') {
