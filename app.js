@@ -87,9 +87,9 @@ const workedDays = () => Object.values(S.log).filter(l => l.n || l.xp).length;
 
 /* ---------- compte et sauvegarde en ligne ----------
    Volontairement basique : identifiant + mot de passe donnent une clé (empreinte SHA-256), et la progression
-   est rangée sous cette clé dans textdb.online, un service gratuit de stockage de texte. Aucune donnée
+   est rangée sous cette clé dans la base Supabase de l'app. Aucune donnée
    personnelle n'y est envoyée, seulement l'état des révisions. La copie locale reste la référence. */
-const STORE = 'https://textdb.online', AKEY = 'thai24.compte';
+const STORE = 'https://ptgpmgrnhscnbqrqaiuq.supabase.co', STORE_KEY = 'sb_publishable_ms4u4EvjQRtRADo2bNH6ww_OgbMPqLh', AKEY = 'thai24.compte';
 let A = null; try { A = JSON.parse(localStorage.getItem(AKEY)); } catch (e) { }
 let syncState = '', pushTimer = null;
 const setAuth = a => { A = a; a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); };
@@ -97,32 +97,16 @@ async function accountKey(user, pass) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('thai24|' + user.trim().toLowerCase() + '|' + pass));
   return 't24' + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 44);
 }
-async function cloudGet(key) {
-  const r = await fetch(`${STORE}/${key}?t=${Date.now()}`, { cache: 'no-store' });
+/* Sauvegarde en ligne : projet Supabase de l'app. La clé ci-dessous est la clé publique, faite pour être dans le code ;
+   elle ne donne accès qu'à deux fonctions (lire et écrire une progression dont on connaît la clé). */
+const rpc = async (fn, body) => {
+  const r = await fetch(`${STORE}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: { apikey: STORE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('Sauvegarde : erreur ' + r.status);
-  const t = (await r.text()).trim(); if (!t) return null;
-  try { const d = JSON.parse(t); return d && d.srs ? d : null; } catch (e) { return null; }
-}
-async function cloudAlive() {
-  try {
-    const k = 't24ping' + Math.random().toString(36).slice(2, 12), v = String(Date.now());
-    await fetch(STORE + '/update', { method: 'POST', body: new URLSearchParams({ key: k, value: v }) });
-    return (await (await fetch(`${STORE}/${k}?t=${v}`, { cache: 'no-store' })).text()).trim() === v;
-  } catch (e) { return false; }
-}
-async function cloudPut(key, data) {
-  const r = await fetch(STORE + '/update', { method: 'POST', body: new URLSearchParams({ key, value: JSON.stringify(data) }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.status !== 1) throw new Error('Sauvegarde refusée');
-}
-/* fusion de deux progressions : pour chaque carte, la révision la plus récente gagne */
-function merge(a, b) {
-  const newer = (a.updated || 0) >= (b.updated || 0) ? a : b, o = { srs: {}, log: {}, tones: (a.tones.n || 0) >= (b.tones.n || 0) ? a.tones : b.tones, plan: newer.plan || a.plan || b.plan, start: newer.start || a.start || b.start, depart: newer.depart, cal: newer.cal, old: a.old || b.old, hymneFrom: newer.hymneFrom, genre: newer.genre || a.genre || b.genre, hymneOn: newer.hymneOn, cur: !a.cur ? b.cur : !b.cur ? a.cur : a.cur.n >= b.cur.n ? a.cur : b.cur, lv: Object.fromEntries([...new Set([...Object.keys(a.lv || {}), ...Object.keys(b.lv || {})])].map(k => [k, { ...(b.lv || {})[k], ...(a.lv || {})[k] }])), hymne: {}, done: { ...(b.done || {}), ...(a.done || {}) }, xp: Math.max(a.xp || 0, b.xp || 0), mute: newer.mute, badges: { ...(b.badges || {}), ...(a.badges || {}) }, seen: Object.fromEntries([...new Set([...Object.keys(a.seen || {}), ...Object.keys(b.seen || {})])].map(k => [k, Math.max((a.seen || {})[k] || 0, (b.seen || {})[k] || 0)])), updated: Math.max(a.updated || 0, b.updated || 0) };
-  for (const id of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) { const x = a.srs[id], y = b.srs[id]; o.srs[id] = !y ? x : !x ? y : (x.last || 0) > (y.last || 0) || ((x.last || 0) === (y.last || 0) && x.step >= y.step) ? x : y; }
-  for (const i of new Set([...Object.keys(a.hymne || {}), ...Object.keys(b.hymne || {})])) { const x = (a.hymne || {})[i], y = (b.hymne || {})[i]; o.hymne[i] = !y ? x : !x ? y : (x.last || 0) >= (y.last || 0) ? x : y; }
-  for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) { const x = a.log[d] || {}, y = b.log[d] || {}; o.log[d] = { ...y, ...x }; for (const k of ['n', 'miss', 'xp']) if (x[k] || y[k]) o.log[d][k] = Math.max(x[k] || 0, y[k] || 0); }
-  return o;
-}
+  return r.status === 204 ? null : r.json();
+};
+async function cloudGet(key) { const d = await rpc('get_progress', { k: key }); return d && d.srs ? d : null; }
+async function cloudAlive() { try { await rpc('get_progress', { k: 't24ping' }); return true; } catch (e) { return false; } }
+async function cloudPut(key, data) { await rpc('put_progress', { k: key, d: data }); }
 async function syncNow() {
   if (!A) return null;
   let found = false;
@@ -140,7 +124,7 @@ async function syncNow() {
 function schedulePush() { if (!A) return; clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 4000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow().then(() => { if (A && (location.hash || '#/') === '#/') route(); }); else if (pushTimer) { clearTimeout(pushTimer); syncNow(); } });
 const accountCard = () => A ? `<h2>Sauvegarde en ligne</h2><div class="card"><p>Connecté : <b>${esc(A.user)}</b></p><p class="small mut">Ta progression est sauvegardée en ligne et suit sur tous tes appareils. <span id="syncst">${esc(syncState)}</span></p><div class="row"><button data-act="syncnow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div></div>`
-  : `<h2>Sauvegarde en ligne</h2><div class="card"><p class="small">Facultatif. Choisis un identifiant et un mot de passe : ta progression est copiée en ligne (chez textdb.online, voir « À propos »). Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" aria-label="Identifiant" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" aria-label="Mot de passe" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
+  : `<h2>Sauvegarde en ligne</h2><div class="card"><p class="small">Facultatif. Choisis un identifiant et un mot de passe : ta progression est copiée en ligne (voir « À propos »). Entre les mêmes sur un autre appareil pour la retrouver.</p><input type="text" id="aem" aria-label="Identifiant" placeholder="Identifiant" autocomplete="username" autocapitalize="off"><input type="password" id="apw" aria-label="Mot de passe" placeholder="Mot de passe" style="margin-top:8px" autocomplete="current-password"><div class="row" style="margin-top:10px"><button class="primary" data-act="login">Se connecter</button></div><p class="small mut" id="amsg">Première fois ? Le compte se crée tout seul.</p></div>`;
 
 /* ---------- jeu : XP, rang, série, combo, sons ----------
    Principes tirés de recherche/06-gamification.md : la récompense suit la justesse et non le volume, la série
@@ -1022,13 +1006,13 @@ function vReglages() {
   $('#seth').onchange = e => { S.hymneOn = e.target.checked; if (S.hymneOn) S.hymneFrom = dayN(); save(); vReglages(); };
   $('#setm').onchange = e => { S.mute = !e.target.checked; save(); if (!S.mute) sfx('ok'); };
 }
-function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<h2>Avec un code, sans service en ligne</h2><div class="card"><p class="small">Sur l'appareil où se trouve ta progression : « Plus », puis « Copier ma progression ». Envoie-toi le code (message, note, mail) et colle-le ici.</p><textarea id="code" aria-label="Code de progression" placeholder="Colle le code ici"></textarea><p style="margin-bottom:0"><button class="primary wide" data-act="imp">Retrouver ma progression avec ce code</button></p></div><p class="small mut">La sauvegarde en ligne est facultative. Elle passe par textdb.online, un service tiers : seuls ton avancement et tes réglages y sont envoyés, sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
+function vCompte() { document.body.classList.add('play'); render(`<a class="back" href="#/">‹ Retour</a><h1>Retrouver ma progression</h1>${accountCard()}<h2>Avec un code, sans service en ligne</h2><div class="card"><p class="small">Sur l'appareil où se trouve ta progression : « Plus », puis « Copier ma progression ». Envoie-toi le code (message, note, mail) et colle-le ici.</p><textarea id="code" aria-label="Code de progression" placeholder="Colle le code ici"></textarea><p style="margin-bottom:0"><button class="primary wide" data-act="imp">Retrouver ma progression avec ce code</button></p></div><p class="small mut">La sauvegarde en ligne est facultative. Seuls ton avancement et tes réglages sont envoyés, dans la base de données de l'app (hébergée chez Supabase, en Europe), sous une clé dérivée de ton identifiant et de ton mot de passe.</p>`, ''); }
 function vApropos() {
   render(`${back('#/plus')}<h1>À propos</h1>
     <div class="card"><p><b>Thaï 24</b> est une application gratuite, sans publicité et sans traceur, pour apprendre le thaï parlé quand on parle français.</p><p class="small">Romanisation : système Paiboon+, toujours le même, avec les tons et la longueur des voyelles. Thaï de Bangkok, registre courant, quelques mots d'isan et d'argot signalés comme tels.</p></div>
     <h2>Tes données</h2><div class="card small" style="border-style:solid;box-shadow:var(--sh)">
       <p><b>Par défaut, rien ne quitte ton appareil.</b> Ta progression est rangée dans le navigateur ; tes enregistrements de voix aussi, et ils ne sont jamais envoyés.</p>
-      <p><b>Sauvegarde en ligne (facultative).</b> Si tu crées un identifiant dans « Plus », ton avancement et tes réglages sont copiés chez textdb.online, un service tiers de stockage de texte, sans chiffrement. Aucun nom, aucune adresse, aucun enregistrement n'y va. N'utilise pas un mot de passe qui te sert ailleurs.</p>
+      <p><b>Sauvegarde en ligne (facultative).</b> Si tu crées un identifiant dans « Plus », ton avancement et tes réglages sont copiés dans la base de données de l'app, hébergée chez Supabase (Europe). Aucun nom, aucune adresse, aucun enregistrement n'y va. N'utilise pas un mot de passe qui te sert ailleurs.</p>
       <p><b>Test de prononciation (facultatif).</b> Il utilise la dictée de ton téléphone ou de ton navigateur : selon l'appareil, ta voix peut être envoyée à Apple ou à Google pour être transcrite. Le résultat est indicatif, pas une note.</p>
       <p><b>Tout effacer :</b> « Plus », puis « Tout remettre à zéro ».</p></div>
     <h2>Les voix et le contenu</h2><div class="card small" style="border-style:solid;box-shadow:var(--sh)">
